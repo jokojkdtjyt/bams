@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAMS Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--white:#fff;--bg:#f4f6fa;--text:#1d2433;--sub:#6b7488;--line:#e3e7ef;--hair:#eef1f6;--pri:#2f6bff;--p550:#2459e0;--ok:#1fa971;--bad:#d64545;--warn:#d98a1a}
+*{box-sizing:border-box}body{margin:0;font-family:'PT Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+header{height:56px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:5}
+header b{font-size:20px;letter-spacing:.5px}header .tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.sp{flex:1}.who{font-size:13px;color:var(--sub)}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:20px;font:inherit;color:var(--sub);cursor:pointer}.tabs button.on{background:var(--white);color:var(--text);border:1px solid var(--line);font-weight:700}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;color:var(--sub);font-size:14px}.crumbs a{color:var(--pri);cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--hair)}.row:last-child{border:0}
+.row .t{flex:1;min-width:0;cursor:pointer}.row .t small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.pill{font-size:11px;border-radius:20px;padding:2px 9px;border:1px solid var(--line);color:var(--sub)}.pill.pub{color:var(--ok);border-color:#bfe8d6;background:#f0fbf6}.pill.draft{color:var(--warn);border-color:#f2dcb4;background:#fff9ee}
+button.b,a.b{font:inherit;border:1px solid var(--line);background:var(--white);border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--text)}
+button.b:hover{background:var(--bg)}button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.pri:hover{background:var(--p550)}button.dng{color:var(--bad)}
+button.sm{padding:3px 9px;font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.bar h2{margin:0;font-size:18px;flex:1}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}
+textarea{min-height:90px;resize:vertical}label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
+.modal{position:fixed;inset:0;background:rgba(20,28,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.login{max-width:400px;margin:9vh auto;text-align:center}.login h1{margin:0 0 4px}.login p{color:var(--sub);margin:0 0 20px}
+.gbtn{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.or{color:var(--sub);font-size:12px;margin:16px 0}.msg{font-size:13px;margin-top:10px;min-height:18px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+#ts{display:flex;justify-content:center;margin:12px 0}.code{letter-spacing:8px;text-align:center;font-size:22px}
+.empty{color:var(--sub);padding:20px;text-align:center}
+@media(max-width:600px){.row{flex-wrap:wrap}}
+</style></head><body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://eyrsbpoohooaxnylnizu.supabase.co';
+const SB_KEY='sb_publishable_77k6m8kE5kPDz7nNql0-bA_bzeZC6Ty'; // publishable key: safe in the browser
+const TURNSTILE_SITEKEY=''; // paste your Cloudflare Turnstile SITE key here (public). Never the secret key.
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,role=null,tab='content',nav={year:null,unit:null,mod:null,view:'lessons'},cap='',loginStep='start',loginEmail='';
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){return loginView();}
+  me=session.user;
+  const {data,error}=await sb.from('team_members').select('role').eq('email',(me.email||'').toLowerCase()).maybeSingle();
+  role=data?.role||null;
+  if(!role)return denied();
+  shell();
+}
+sb.auth.onAuthStateChange((e)=>{if(e==='SIGNED_IN'&&!me)boot();});
+
+/* ---------- login ---------- */
+function loadTurnstile(){
+  if(!TURNSTILE_SITEKEY)return;
+  const mount=()=>{cap='';const el=$('#ts');if(el&&window.turnstile)turnstile.render(el,{sitekey:TURNSTILE_SITEKEY,callback:t=>cap=t,'expired-callback':()=>cap=''});};
+  if(window.turnstile)return mount();
+  const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=mount;document.head.appendChild(s);
+}
+function loginView(msg='',cls=''){
+  app.innerHTML=`<div class="card login"><h1>BAMS</h1><p>Sign in to continue</p>
+  <button class="gbtn" id="g"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4-13.5-9.7l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+  <div class="or">or with a code sent to your email</div>
+  ${loginStep==='start'?`<input id="em" type="email" placeholder="you@gmail.com" autocomplete="email" value="${esc(loginEmail)}"><div id="ts"></div><button class="b pri" style="width:100%" id="send">Send verification code</button>`
+  :`<p style="margin:0 0 10px">Enter the 6-digit code we sent to <b>${esc(loginEmail)}</b></p><input id="cd" class="code" inputmode="numeric" maxlength="8" autocomplete="one-time-code"><button class="b pri" style="width:100%;margin-top:12px" id="ver">Verify</button><button class="b" style="width:100%;margin-top:8px" id="bk">Use a different email</button>`}
+  <div class="msg ${cls}" id="m">${esc(msg)}</div></div>`;
+  $('#g').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(loginStep==='start'){loadTurnstile();$('#send').onclick=async()=>{
+    const em=$('#em').value.trim().toLowerCase();if(!em)return;
+    if(TURNSTILE_SITEKEY&&!cap)return setMsg('Please complete the security check first.','err');
+    loginEmail=em;const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,captchaToken:cap||undefined}});
+    if(error){if(window.turnstile)turnstile.reset();cap='';return setMsg(error.message,'err');}
+    loginStep='code';loginView('Code sent. Check your inbox (and spam).','ok');};}
+  else{$('#ver').onclick=async()=>{const {error}=await sb.auth.verifyOtp({email:loginEmail,token:$('#cd').value.trim(),type:'email'});
+    if(error)return setMsg(error.message,'err');boot();};$('#bk').onclick=()=>{loginStep='start';loginView();};}
+}
+function setMsg(t,c){const m=$('#m');m.textContent=t;m.className='msg '+c;}
+function denied(){app.innerHTML=`<div class="card login"><h1>No access</h1><p>${esc(me.email)} is not on the BAMS team. Ask an admin to add this email.</p><button class="b" onclick="out()">Sign out</button></div>`;}
+async function out(){await sb.auth.signOut();me=null;role=null;loginStep='start';boot();}
+
+/* ---------- shell ---------- */
+function shell(){
+  app.innerHTML=`<header><b>BAMS</b><span class="tag">Admin · ${role}</span><span class="sp"></span><span class="who">${esc(me.email)}</span><button class="b sm" onclick="out()">Sign out</button></header>
+  <main><div class="tabs"><button data-t="content">Content</button>${role==='admin'?'<button data-t="team">Team</button>':''}</div><div id="body"></div></main>`;
+  document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.onclick=()=>{tab=b.dataset.t;shell();};});
+  tab==='team'&&role==='admin'?teamView():contentView();
+}
+const pill=s=>`<span class="pill ${s==='published'?'pub':'draft'}">${s}</span>`;
+async function q(p){const {data,error}=await p;if(error){alert(error.message);return null;}return data;}
+
+/* ---------- content ---------- */
+async function contentView(){
+  const b=$('#body');let html='',rows=[],level;
+  const years=await q(sb.from('years').select('*').order('position'));if(!years)return;
+  const yr=years.find(y=>y.id===nav.year);
+  let crumbs=[`<a onclick="go({})">Years</a>`];
+  if(!yr){level='year';rows=years;}
+  else{
+    crumbs.push(`<a onclick="go({year:'${yr.id}'})">${esc(yr.name)}</a>`);
+    let unit=null;
+    if(yr.has_units){
+      const units=await q(sb.from('units').select('*').eq('year_id',yr.id).order('position'));if(!units)return;
+      unit=units.find(u=>u.id===nav.unit);
+      if(!unit){level='unit';rows=units;}
+      else crumbs.push(`<a onclick="go({year:'${yr.id}',unit:'${unit.id}'})">${esc(unit.name)}</a>`);
+    }
+    if(!level){
+      const mq=sb.from('modules').select('*').eq('year_id',yr.id).order('position');
+      const mods=await q(unit?mq.eq('unit_id',unit.id):mq.is('unit_id',null));if(!mods)return;
+      const mod=mods.find(m=>m.id===nav.mod);
+      if(!mod){level='module';rows=mods;}
+      else{
+        crumbs.push(esc(mod.name));level=nav.view==='questions'?'question':'lesson';
+        rows=await q(sb.from(level==='lesson'?'lessons':'questions').select('*').eq('module_id',mod.id).order('position'));if(!rows)return;
+      }
+    }
+  }
+  const label={year:'Years',unit:'Units',module:'Modules',lesson:'Lessons',question:'Questions'}[level];
+  const table={year:'years',unit:'units',module:'modules',lesson:'lessons',question:'questions'}[level];
+  const switcher=(level==='lesson'||level==='question')?`<button class="b sm ${level==='lesson'?'pri':''}" onclick="nav.view='lessons';contentView()">Lessons</button><button class="b sm ${level==='question'?'pri':''}" onclick="nav.view='questions';contentView()">Questions</button>`:'';
+  html=`<div class="crumbs">${crumbs.join(' › ')}</div><div class="card"><div class="bar"><h2>${label}</h2>${switcher}<button class="b pri sm" onclick="edit('${level}')">+ Add</button></div>`;
+  html+=rows.length?rows.map((r,i)=>{
+    const name=r.name||r.title||r.stem;const drill=['year','unit','module'].includes(level);
+    return `<div class="row"><div class="t" ${drill?`onclick="drill('${level}','${r.id}')"`:`onclick="edit('${level}','${r.id}')"`}>${esc(String(name).slice(0,110))}<small>${level==='year'?(r.has_units?'Units → modules → lessons':'Modules → lessons'):''}${level==='module'?'icon: '+esc(r.icon||'—'):''}${level==='unit'?'icon: '+esc(r.icon||'—'):''}</small></div>
+    ${pill(r.status)}<button class="b sm" onclick="mv('${table}','${r.id}',-1)">↑</button><button class="b sm" onclick="mv('${table}','${r.id}',1)">↓</button>
+    <button class="b sm" onclick="tog('${table}','${r.id}','${r.status}')">${r.status==='published'?'Unpublish':'Publish'}</button>
+    <button class="b sm" onclick="edit('${level}','${r.id}')">Edit</button>${role==='admin'?`<button class="b sm dng" onclick="del('${table}','${r.id}')">Delete</button>`:''}</div>`;}).join(''):'<div class="empty">Nothing here yet.</div>';
+  html+='</div>';b.innerHTML=html;window._rows=rows;window._level=level;
+}
+function go(n){nav={year:null,unit:null,mod:null,view:'lessons',...n};contentView();}
+function drill(level,id){if(level==='year')nav={year:id,unit:null,mod:null,view:'lessons'};else if(level==='unit')nav.unit=id;else nav.mod=id;contentView();}
+async function tog(t,id,s){if(await q(sb.from(t).update({status:s==='published'?'draft':'published'}).eq('id',id)))contentView();}
+async function del(t,id){if(!confirm('Delete this and everything inside it? This cannot be undone.'))return;if(await q(sb.from(t).delete().eq('id',id).select()))contentView();}
+async function mv(t,id,d){
+  const rows=window._rows,i=rows.findIndex(r=>r.id===id),j=i+d;if(j<0||j>=rows.length)return;
+  const a=rows[i],c=rows[j];const pa=a.position,pc=c.position;
+  await q(sb.from(t).update({position:pc===pa?pc+d:pc}).eq('id',a.id));await q(sb.from(t).update({position:pa}).eq('id',c.id));contentView();
+}
+const ICONS=['heart','lungs','brain','gut','kidney','bone','blood','microbe','pill','flask','shield','book'];
+function edit(level,id){
+  const r=id?window._rows.find(x=>x.id===id):{};
+  const F=[];const fld=(k,l,v,ty='text')=>F.push(`<label>${l}</label>`+(ty==='area'?`<textarea data-k="${k}">${esc(v)}</textarea>`:`<input data-k="${k}" value="${esc(v)}">`));
+  if(level==='year'){fld('name','Name',r.name||'');F.push(`<label>Has units?</label><select data-k="has_units"><option value="true" ${r.has_units?'selected':''}>Yes (units → modules)</option><option value="false" ${r.has_units===false?'selected':''}>No (modules directly)</option></select>`);}
+  else if(level==='unit'||level==='module'){fld('name','Name',r.name||'');F.push(`<label>Icon</label><input data-k="icon" list="ic" value="${esc(r.icon||'')}"><datalist id="ic">${ICONS.map(i=>`<option>${i}`).join('')}</datalist>`);}
+  else if(level==='lesson'){fld('title','Title',r.title||'');fld('content','Content (JSON)',JSON.stringify(r.content||{},null,2),'area');}
+  else{fld('stem','Question',r.stem||'','area');fld('options','Options (one per line)',(r.options||[]).join('\n'),'area');fld('correct','Correct option numbers (0-based, comma separated)',(r.correct||[]).join(','));fld('explanation','Explanation',r.explanation||'','area');fld('takeaway','Takeaway',r.takeaway||'');}
+  F.push(`<label>Status</label><select data-k="status"><option ${r.status!=='published'?'selected':''}>draft</option><option ${r.status==='published'?'selected':''}>published</option></select>`);
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h2 style="margin-top:0">${id?'Edit':'New'} ${level}</h2>${F.join('')}<div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end"><button class="b" id="x">Cancel</button><button class="b pri" id="s">Save</button></div></div>`;
+  document.body.appendChild(m);$('#x').onclick=()=>m.remove();
+  $('#s').onclick=async()=>{
+    const v={};m.querySelectorAll('[data-k]').forEach(e=>v[e.dataset.k]=e.value);
+    try{
+      if(level==='year')v.has_units=v.has_units==='true';
+      if(level==='lesson')v.content=JSON.parse(v.content||'{}');
+      if(level==='question'){v.options=v.options.split('\n').map(s=>s.trim()).filter(Boolean);v.correct=v.correct.split(',').map(s=>parseInt(s)).filter(n=>!isNaN(n));}
+    }catch(e){return alert('Invalid input: '+e.message);}
+    const table={year:'years',unit:'units',module:'modules',lesson:'lessons',question:'questions'}[level];
+    if(!id){
+      v.position=(window._rows.reduce((a,x)=>Math.max(a,x.position||0),0))+1;
+      if(level==='unit')v.year_id=nav.year;
+      if(level==='module'){v.year_id=nav.year;if(nav.unit)v.unit_id=nav.unit;}
+      if(level==='lesson'||level==='question')v.module_id=nav.mod;
+    }
+    const res=await q(id?sb.from(table).update(v).eq('id',id).select():sb.from(table).insert(v).select());
+    if(res){m.remove();contentView();}
+  };
+}
+
+/* ---------- team ---------- */
+async function teamView(){
+  const rows=await q(sb.from('team_members').select('*').order('created_at'));if(!rows)return;
+  $('#body').innerHTML=`<div class="card"><div class="bar"><h2>Team</h2></div>
+  <label>Paste emails (one per line, or separated by commas/spaces)</label><textarea id="em" placeholder="name@gmail.com"></textarea>
+  <label>Role</label><select id="rl"><option value="editor">Editor – can add and edit content</option><option value="admin">Admin – can also delete and manage the team</option></select>
+  <div style="margin-top:12px"><button class="b pri" id="add">Add to team</button></div></div>
+  <div class="card" style="margin-top:14px">${rows.map(r=>`<div class="row"><div class="t">${esc(r.email)}</div>
+  <select style="width:auto" onchange="setRole('${r.id}',this.value)"><option ${r.role==='editor'?'selected':''}>editor</option><option ${r.role==='admin'?'selected':''}>admin</option></select>
+  <button class="b sm dng" onclick="rmMember('${r.id}')">Remove</button></div>`).join('')}</div>`;
+  $('#add').onclick=async()=>{
+    const list=[...new Set($('#em').value.toLowerCase().split(/[\s,;]+/).filter(e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+    if(!list.length)return alert('No valid emails found.');
+    if(await q(sb.from('team_members').upsert(list.map(email=>({email,role:$('#rl').value,added_by:me.id})),{onConflict:'email'}).select()))teamView();
+  };
+}
+async function setRole(id,r){if(!await q(sb.from('team_members').update({role:r}).eq('id',id).select()))teamView();}
+async function rmMember(id){if(!confirm('Remove this person from the team?'))return;if(await q(sb.from('team_members').delete().eq('id',id).select()))teamView();}
+boot();
+</script></body></html>
