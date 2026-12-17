@@ -705,6 +705,20 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .lsl .lt{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:bold;font-size:17px}
 .lsl .lt span{font-weight:normal;color:var(--p550);font-size:15px;white-space:nowrap}
 .lsl small{display:block;color:var(--sub);margin-top:2px;font-size:14px}
+
+/* ---------- v7 studio ---------- */
+.sr7{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:var(--hair) solid var(--line)}.sr7:last-child{border:0}
+.sr7 .tt{flex:1;min-width:0;cursor:pointer}.sr7 .tt b{display:block;font-size:17px}.sr7 .tt span{color:var(--sub);font-size:14px}
+.sr7 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.ib7{width:36px;height:36px;border-radius:10px;border:var(--hair) solid var(--line2);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub);font-size:17px}.ib7:hover{background:var(--p100)}
+.crumb7{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;color:var(--sub);font-size:15px}.crumb7 a{color:var(--p550);cursor:pointer}
+.ed7 label{display:block;font-size:14px;color:var(--sub);margin:14px 0 4px}
+.ed7 input,.ed7 select,.ed7 textarea{width:100%;border:var(--hair) solid var(--line2);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 12px;font:16px var(--font);outline:0}
+.ed7 .orow input{flex:1}.ed7 textarea{resize:vertical}
+.ic7{display:flex;gap:8px;flex-wrap:wrap}.ip7{width:44px;height:44px;border-radius:12px;border:var(--hair) solid var(--line2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub);background:var(--white)}
+.ip7 svg{width:22px;height:22px}.ip7.on{border-color:var(--p500);color:var(--p500);background:var(--p100)}
+.adg label:has(select[onchange*="dest.fac"]){display:none}
+@media (max-width:560px){.sr7{flex-wrap:wrap}.sr7 .acts{width:100%;justify-content:flex-start}}
 </style>
 </head>
 <body class="v-home">
@@ -717,7 +731,7 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 <div id="main"><div id="home"></div><div class="pane" id="left"></div><div class="pane" id="mid"></div><div class="pane" id="exp"></div></div>
 <div id="ob" class="welcome"><div class="blobs"><i class="gd"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="obtop"><div class="obb off" id="obb" onclick="obBack()"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="obprog"><i id="obp" style="width:0"></i></div><div class="obskip" id="obk" onclick="obSkip()"></div></div><div class="obs" id="obs"></div><div class="obfoot"><div class="btn pri" id="obn" onclick="obNext()">Get started</div></div></div>
 <div id="sheet" class="gone"><div class="bd" onclick="closeSheet()"></div><div id="sin"></div></div>
-<script type="application/json" id="cfg">{"supabaseUrl":"","supabaseKey":""}</script>
+<script type="application/json" id="cfg">{"supabaseUrl":"https://eyrsbpoohooaxnylnizu.supabase.co","supabaseKey":"sb_publishable_77k6m8kE5kPDz7nNql0-bA_bzeZC6Ty"}</script>
 <script type="application/json" id="shop">{}</script>
 <script type="application/json" id="bank">[]</script>
 <div id="admin" class="gone"></div>
@@ -2349,6 +2363,188 @@ renderExp=function(){_re17();var c=cur();if(!c||S.v!=="block"||S.done||S.tab!=="
  var l=lessonOf(c.s,c.q),m=modOf(c.d);if(!l||l==="General"||lessons(c.s,m).indexOf(l)<0)return;
  var k=key(c.s,c.q),wrong=S.ans[k]!==undefined&&!okAns(c.d,S.ans[k]);
  ev.insertAdjacentHTML(wrong?"afterbegin":"beforeend",'<div class="card lsl'+(wrong?' bad':'')+'" onclick="openLsn('+c.s+','+m+',\''+jq(l)+'\')"><div class="lt"><div>'+(wrong?'Review the lesson':'Related lesson')+'</div><span>Read →</span></div><small>'+h(l)+' · '+h(MODS[m])+'</small></div>')};
+/* ===== v7: BAMS cloud content (years/units/modules/lessons/questions) + Studio ===== */
+var T7={sitekey:""};
+var DB={years:[],units:[],modules:[],lessons:[],questions:[],role:null,roleFor:null,live:false,team:[]},LESC={};
+var AS={nav:{y:null,u:null,m:null},ed:null,qf:{y:"",m:"",st:"",s:"",pg:0},tm:{},L:{step:"start",email:"",cap:"",msg:"",err:false}};
+AD.tab="content";
+var UICONS=["heart","lungs","brain","gut","kidney","bone","drop","microbe","pill","flask","shield","eye","ear","book"];
+var MICONS=["anat","hist","phys","biop","clin"].concat(UICONS);
+P.u_kidney='<path d="M14.5 4C11 4 8.5 6.5 8.5 10c0 2 1 3 1 5s-1.5 3-3.5 3.5C7 20 9 21 11 21c4.5 0 8-4 8-9s-1.5-8-4.5-8z"/>';
+P.u_bone='<path d="M6.5 6.5a2.2 2.2 0 10-3 3l.6.6 8.8 8.8.6.6a2.2 2.2 0 103-3l-.6-.6-8.8-8.8z"/><path d="M17.5 3.5a2.2 2.2 0 012.9 3.2"/>';
+P.u_microbe='<circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>';
+P.u_pill='<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="M9.5 15.5l6-6"/>';
+P.u_flask='<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>';
+P.u_shield='<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>';
+P.u_eye='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+P.u_ear='<path d="M8 9a4 4 0 118 0c0 3-3 3-3 6a2 2 0 01-4 1"/>';
+P.u_book=P.book;
+function ikey(n){if(!n)return null;if(n==="hex")n="gut";if(["anat","hist","phys","biop","clin"].indexOf(n)>-1&&P[n])return n;return P["u_"+n]?"u_"+n:null}
+function yNum(y){var m=/(\d+)/.exec((y&&y.name)||"");return m?+m[1]:((y&&y.position)|0)}
+function yOf(id){return DB.years.filter(function(x){return x.id===id})[0]}
+function uOf(id){return DB.units.filter(function(x){return x.id===id})[0]}
+function mOf(id){return DB.modules.filter(function(x){return x.id===id})[0]}
+function lOf(id){return DB.lessons.filter(function(x){return x.id===id})[0]}
+function pubd(o){return !o||o.status==="published"}
+/* ---- cache + build ---- */
+function save7(){try{localStorage.setItem("bams_db7",JSON.stringify({y:DB.years,u:DB.units,m:DB.modules,l:DB.lessons,q:DB.questions}))}catch(e){}}
+function load7(){try{var c=JSON.parse(localStorage.getItem("bams_db7")||"null");if(c){DB.years=c.y||[];DB.units=c.u||[];DB.modules=c.m||[];DB.lessons=c.l||[];DB.questions=c.q||[];build7()}}catch(e){}}
+function build7(){var ym={},um={},mm={},lm={},rows=[];
+ DB.years.forEach(function(x){ym[x.id]=x});DB.units.forEach(function(x){um[x.id]=x});DB.modules.forEach(function(x){mm[x.id]=x});DB.lessons.forEach(function(x){lm[x.id]=x});
+ DB.questions.forEach(function(r){var m=mm[r.module_id];if(!m)return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null;if(!y||(m.unit_id&&!u))return;var l=r.lesson_id?lm[r.lesson_id]:null,ex=r.extra||{};
+  rows.push({id:r.id,year:yNum(y),fac:"",unit:u?u.name:y.name,module:m.name,q:r.stem,opts:r.options||[],cor:r.correct||[],why:r.explanation||"",take:r.takeaway||"",src:ex.src||"",img:r.image_url||"",video:ex.video||"",lesson:l?l.title:"",cloud:true,draft:!(pubd(r)&&pubd(m)&&pubd(u)&&pubd(y)&&pubd(l)),_o:[y.position|0,u?u.position|0:0,m.position|0,l?l.position|0:0,r.position|0]})});
+ rows.sort(function(a,b){for(var i=0;i<5;i++){if(a._o[i]!==b._o[i])return a._o[i]-b._o[i]}return 0});
+ CLOUD.units=DB.units;CLOUD.modules=DB.modules;CLOUDQ=rows;DB.live=DB.years.length>0&&rows.length>0;LESC={};
+ DB.lessons.forEach(function(l){if(l.content&&Object.keys(l.content).length)LESC[(l.title||"").toLowerCase()]=l.content});
+ applyCustom();guardNav()}
+var _uix=unitIdx;
+unitIdx=function(name,year,fac){if(!DB.live)return _uix(name,year,fac);var n=name.trim().toLowerCase(),i=-1;fac=fac||"";
+ SUBJ.forEach(function(s,k){if(i<0&&k>=SUBJ0.length&&s[1].toLowerCase()===n&&UYR[k]===(year||0)&&UFAC[k]===fac)i=k});
+ if(i<0){i=SUBJ.length;SUBJ.push(["u"+i,name.trim()]);UYR[i]=year||0;UFAC[i]=fac;regIcon("u"+i,i);Q[i]=[]}return i};
+var _acu=applyCustom;
+applyCustom=function(){var q0=Q0;if(DB.live)Q0=q0.map(function(){return[]});try{_acu()}finally{Q0=q0}if(DB.live)icons7()};
+function icons7(){DB.units.forEach(function(u){var y=yOf(u.year_id),k=ikey(u.icon);if(!y||!k)return;SUBJ.forEach(function(s,i){if(i>=SUBJ0.length&&s[1]===u.name&&UYR[i]===yNum(y)){P[s[0]]=P[k];UMAP15[s[0]]=k}})});
+ DB.modules.forEach(function(m){var k=ikey(m.icon);if(!k)return;MODS.forEach(function(n,i){if(n===m.name)MIC[i]=k})})}
+var _ld7=lesData;lesData=function(n){var k=(n||"").toLowerCase();return LESC[k]||_ld7(n)};
+/* ---- load from server ---- */
+var _ci7=cloudInit;cloudInit=function(){load7();_ci7()};
+cloudRefresh=function(){if(!CLOUD.client)return Promise.resolve();
+ function all(t){return pageAll(t,function(q){return q.order("position")})}
+ return Promise.all([all("years"),all("units"),all("modules"),all("lessons"),all("questions")]).then(function(a){
+  DB.years=a[0];DB.units=a[1];DB.modules=a[2];DB.lessons=a[3];DB.questions=a[4];save7();build7();CLOUD.ready=true;CLOUD.err="";CLOUD.t=Date.now();
+  if(["home","list","mods","lessons","lsn"].indexOf(S.v)>-1)render();refreshUI()}).catch(function(e){CLOUD.err=(e&&e.message)||"Could not reach the server";refreshUI()})};
+setUser=function(u){CLOUD.user=u;if(!u){CLOUD.isAdmin=false;DB.role=null;DB.roleFor=null;cloudRefresh();refreshUI();return}
+ if(DB.roleFor===u.id)return;DB.roleFor=u.id;
+ CLOUD.client.from("team_members").select("role").eq("email",(u.email||"").toLowerCase()).maybeSingle().then(function(r){DB.role=(r&&r.data&&r.data.role)||null;CLOUD.isAdmin=!!DB.role;if(DB.role)S.yf="all";cloudRefresh();refreshUI()},function(){CLOUD.isAdmin=false;cloudRefresh();refreshUI()})};
+function V7do(p,msg){return p.then(function(r){if(r&&r.error){toast(r.error.message||"Could not save","clock","#ff6b6b");return false}if(msg)toast(msg,"chk","#7ee08a");return cloudRefresh().then(function(){return true})},function(e){toast((e&&e.message)||"Could not save","clock","#ff6b6b");return false})}
+/* ---- sign in (Google, email code, Turnstile) ---- */
+var _ab7=adminBlock;
+adminBlock=function(s2){if(!CLOUD.on)return _ab7(s2);var L=AS.L;
+ if(CLOUD.user)return '<div class="gl2">Account</div><div class="srow"><div style="flex:1;min-width:0"><div class="t">'+h(CLOUD.user.email||"")+'</div><div class="s">'+(DB.role?"Team member ("+DB.role+")":"Signed in")+'</div></div><div class="btn sec sm" onclick="cloudOut()">Sign out</div></div>'+(CLOUD.isAdmin?'<div class="btn pri" style="margin-top:10px" onclick="openAdmin()">Open Studio</div>':'');
+ return '<div class="gl2">Sign in</div><div class="btn sec" onclick="gIn()">Continue with Google</div><p class="sub" style="margin:12px 0 6px">Or get a code by email</p>'+
+  (L.step==="code"?'<p class="sub" style="margin-bottom:6px">Enter the code sent to '+h(L.email)+'</p><input id="l7c" class="oin sm" inputmode="numeric" maxlength="8" placeholder="6-digit code" autocomplete="one-time-code"><div class="btn pri" style="margin-top:10px" onclick="verCode()">Verify</div><div class="btn sec" style="margin-top:8px" onclick="AS.L.step=\'start\';renderSheet()">Use a different email</div>'
+   :'<input id="l7e" type="email" class="oin sm" placeholder="you@gmail.com" value="'+esc(L.email)+'">'+(T7.sitekey?'<div id="ts7" style="margin:10px 0"></div>':'')+'<div class="btn sec" style="margin-top:10px" onclick="sendCode()">Send code</div>')+
+  (L.msg?'<p class="sub" style="margin-top:8px;color:'+(L.err?'var(--bad)':'var(--ok)')+'">'+h(L.msg)+'</p>':'')};
+function gIn(){if(!cl())return toast("Server not reachable","clock","#ff6b6b");cl().auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0].split("?")[0]}})}
+function sendCode(){var L=AS.L,em=(($("l7e")||{}).value||"").trim().toLowerCase();if(!em||!cl())return;if(T7.sitekey&&!L.cap){L.msg="Please complete the security check first.";L.err=true;return renderSheet()}
+ L.email=em;cl().auth.signInWithOtp({email:em,options:{shouldCreateUser:true,captchaToken:L.cap||undefined,emailRedirectTo:location.href.split("#")[0].split("?")[0]}}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;L.cap="";renderSheet();return}L.step="code";L.msg="Check your inbox (and spam).";L.err=false;L.cap="";renderSheet()})}
+function verCode(){var L=AS.L,t=(($("l7c")||{}).value||"").trim();cl().auth.verifyOtp({email:L.email,token:t,type:"email"}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;renderSheet();return}L.step="start";L.msg="";toast("Signed in","chk","#7ee08a");renderSheet()})}
+function mountTs7(){var e=$("ts7");if(!e||!T7.sitekey||e.dataset.m)return;e.dataset.m=1;var go=function(){window.turnstile.render(e,{sitekey:T7.sitekey,callback:function(t){AS.L.cap=t},"expired-callback":function(){AS.L.cap=""}})};
+ if(window.turnstile)return go();var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=go;document.head.appendChild(s)}
+var _rs7x=renderSheet;renderSheet=function(){_rs7x();setTimeout(mountTs7,0)};
+/* ---- Studio helpers ---- */
+function sibs(t,r){var a=DB[t];if(t==="units")a=a.filter(function(x){return x.year_id===r.year_id});else if(t==="modules")a=a.filter(function(x){return x.year_id===r.year_id&&(x.unit_id||null)===(r.unit_id||null)});else if(t==="lessons"||t==="questions")a=a.filter(function(x){return x.module_id===r.module_id});return a.slice().sort(function(x,y){return (x.position|0)-(y.position|0)})}
+function nextPos(a){return a.reduce(function(m,x){return Math.max(m,x.position|0)},0)+1}
+function rowOf(t,id){return DB[t].filter(function(x){return x.id===id})[0]}
+function s7mv(t,id,d){var r=rowOf(t,id),a=sibs(t,r),i=a.map(function(x){return x.id}).indexOf(id),j=i+d;if(j<0||j>=a.length)return;var x=a.splice(i,1)[0];a.splice(j,0,x);
+ V7do(Promise.all(a.map(function(z,k){return cl().from(t).update({position:(k+1)*10}).eq("id",z.id)})).then(function(rs){var e=rs.filter(function(r){return r.error})[0];return e||{}}))}
+function s7pub(t,id){var r=rowOf(t,id);V7do(cl().from(t).update({status:r.status==="published"?"draft":"published"}).eq("id",id),r.status==="published"?"Hidden from students":"Published")}
+function s7del(t,id){if(DB.role!=="admin")return toast("Only admins can delete","flag","#ffd166");if(!twoTap(id))return;V7do(cl().from(t).delete().eq("id",id).select(),"Deleted")}
+function stP(s){return s==="published"?'<span class="chip" style="background:var(--okbg);color:var(--ok)">Published</span>':'<span class="wb">Draft</span>'}
+function ib(txt,fn,title){return '<div class="ib7" title="'+(title||"")+'" onclick="'+fn+'">'+txt+'</div>'}
+function row7(t,r,title,sub,icon,open){var id=r.id;return '<div class="sr7">'+(icon?cic(icon):'')+'<div class="tt" onclick="'+(open||"s7edit('"+t+"','"+id+"')")+'"><b>'+h(title)+'</b><span>'+sub+'</span></div><div class="acts">'+stP(r.status)+ib("\u2191","s7mv('"+t+"','"+id+"',-1)","Move up")+ib("\u2193","s7mv('"+t+"','"+id+"',1)","Move down")+'<div class="btn sec sm" onclick="s7pub(\''+t+'\',\''+id+'\')">'+(r.status==="published"?"Unpublish":"Publish")+'</div><div class="btn sec sm" onclick="s7edit(\''+t+'\',\''+id+'\')">Edit</div>'+(DB.role==="admin"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="s7del(\''+t+'\',\''+id+'\')">'+(AD.rs===id?"Tap again":"Delete")+'</div>':'')+'</div></div>'}
+function cnt7(t,f){return DB[t].filter(f).length}
+/* ---- Content tab ---- */
+function nav7(y,u,m){AS.nav={y:y||null,u:u||null,m:m||null};AS.ed=null;AS.top=1;renderAdmin()}
+function contentTab(){var n=AS.nav,y=n.y&&yOf(n.y),u=n.u&&uOf(n.u),m=n.m&&mOf(n.m);if(n.y&&!y)n.y=n.u=n.m=null;
+ var cr=['<a onclick="nav7()">Years</a>'];if(y)cr.push('<a onclick="nav7(\''+y.id+'\')">'+h(y.name)+'</a>');if(u)cr.push('<a onclick="nav7(\''+y.id+'\',\''+u.id+'\')">'+h(u.name)+'</a>');if(m)cr.push(h(m.name));
+ var o='<div class="crumb7">'+cr.join(" \u203a ")+'</div>',add=function(label,fn){return '<div class="adr"><div class="btn pri sm" onclick="'+fn+'">'+label+'</div></div>'};
+ if(!y){o+='<div class="adc"><h3>Years</h3>'+(DB.years.length?DB.years.map(function(r){var nm=cnt7("modules",function(x){return x.year_id===r.id});return row7("years",r,r.name,(r.has_units?"Units \u2192 modules \u2192 lessons":"Modules \u2192 lessons")+" \u00b7 "+nm+" modules","book","nav7('"+r.id+"')")}).join(""):'<p class="sub">No years yet.</p>')+add("+ Add year","s7new('years')")+'</div>';return o}
+ if(y.has_units&&!u){o+='<div class="adc"><h3>Units in '+h(y.name)+'</h3>'+sibs("units",{year_id:y.id}).map(function(r){return row7("units",r,r.name,cnt7("modules",function(x){return x.unit_id===r.id})+" modules",ikey(r.icon)||"u_book","nav7('"+y.id+"','"+r.id+"')")}).join("")+add("+ Add unit","s7new('units')")+'</div>';return o}
+ if(!m){var par={year_id:y.id,unit_id:u?u.id:null};o+='<div class="adc"><h3>Modules'+(u?' in '+h(u.name):' in '+h(y.name))+'</h3>'+sibs("modules",par).map(function(r){return row7("modules",r,r.name,cnt7("lessons",function(x){return x.module_id===r.id})+" lessons \u00b7 "+cnt7("questions",function(x){return x.module_id===r.id})+" questions",ikey(r.icon)||"u_book","nav7('"+y.id+"',"+(u?"'"+u.id+"'":"null")+",'"+r.id+"')")}).join("")+add("+ Add module","s7new('modules')")+'</div>';return o}
+ o+='<div class="adc"><h3>Lessons in '+h(m.name)+'</h3>'+sibs("lessons",{module_id:m.id}).map(function(r){var hasA=r.content&&Object.keys(r.content).length;return row7("lessons",r,r.title,cnt7("questions",function(x){return x.lesson_id===r.id})+" questions \u00b7 "+(hasA?"article written":"auto-generated article"),null)}).join("")+add("+ Add lesson","s7new('lessons')")+'</div>'+
+  '<div class="adc"><h3>Questions in this module ('+cnt7("questions",function(x){return x.module_id===m.id})+')</h3><div class="adr"><div class="btn sec sm" onclick="AS.qf={y:\''+y.id+'\',m:\''+m.id+'\',st:\'\',s:\'\',pg:0};adTab(\'questions\')">View and edit</div><div class="btn pri sm" onclick="s7new(\'questions\')">+ New question</div></div></div>';return o}
+/* ---- editors ---- */
+function s7new(t){var n=AS.nav,d={status:"draft"};
+ if(t==="years")d={name:"",has_units:true,status:"draft"};
+ else if(t==="units")d={name:"",icon:"book",year_id:n.y,status:"draft"};
+ else if(t==="modules")d={name:"",icon:"book",year_id:n.y,unit_id:n.u||null,status:"draft"};
+ else if(t==="lessons")d={title:"",module_id:n.m,content:{},status:"draft"};
+ else{var mid=AS.nav.m||AS.qf.m||"";d={module_id:mid,lesson_id:null,stem:"",options:["","","",""],correct:[],explanation:"",takeaway:"",image_url:"",extra:{},status:"draft"}}
+ AS.ed={t:t,id:null,d:d};AS.top=1;renderAdmin()}
+function s7edit(t,id){var r=rowOf(t,id);if(!r)return;AS.ed={t:t,id:id,d:JSON.parse(JSON.stringify(r))};AS.top=1;renderAdmin()}
+function editQ7(id){AD.tab="questions";openAdmin();s7edit("questions",id)}
+function fv(k){var e=$("e-"+k);return e?e.value:""}
+function icoPick(k){var d=AS.ed.d,set=AS.ed.t==="modules"?MICONS:UICONS;return '<label>Icon</label><div class="ic7">'+set.map(function(n){var key=ikey(n);return key?'<div class="ip7'+(d.icon===n?' on':'')+'" title="'+n+'" onclick="AS.ed.d.icon=\''+n+'\';syncEd();renderAdmin()">'+ic(key)+'</div>':''}).join("")+'</div>'}
+function stSel(d){return '<label>Status</label><select id="e-status"><option value="draft"'+(d.status!=="published"?" selected":"")+'>Draft (hidden from students)</option><option value="published"'+(d.status==="published"?" selected":"")+'>Published</option></select>'}
+function art2txt(c){c=c||{};var o=[];(c.sections||[]).forEach(function(s){o.push("## "+(s.h||""));(s.p||[]).forEach(function(p){o.push(p,"")});(s.ul||[]).forEach(function(x){o.push("- "+x)});if(s.note)o.push("> "+(s.note.t||"Note")+": "+(s.note.x||""));o.push("")});return o.join("\n").trim()}
+function txt2art(t){var secs=[],cur=null;String(t||"").split("\n").forEach(function(line){var l=line.trim();if(!l)return;
+ if(l.indexOf("## ")===0){cur={h:l.slice(3).trim()};secs.push(cur);return}if(!cur){cur={h:"Overview"};secs.push(cur)}
+ if(l.indexOf("- ")===0){(cur.ul=cur.ul||[]).push(l.slice(2).trim());return}
+ if(l.charAt(0)===">"){var b=l.slice(1).trim(),i=b.indexOf(":"),tt=i>0?b.slice(0,i).trim():"Note",x=i>0?b.slice(i+1).trim():b;cur.note={t:tt,x:x};if(/tip/i.test(tt))cur.note.tip=1;return}(cur.p=cur.p||[]).push(l)});return secs}
+function syncEd(){var E=AS.ed;if(!E)return;var d=E.d;if(E.t==="years"){if($("e-name")){d.name=fv("name");d.has_units=fv("hu")==="1";d.status=fv("status")}}
+ else if(E.t==="units"||E.t==="modules"){if($("e-name")){d.name=fv("name");d.status=fv("status")}}
+ else if(E.t==="lessons"){if($("e-title")){d.title=fv("title");d.status=fv("status");d._lead=fv("lead");d._facts=fv("facts");d._body=fv("body")}}
+ else if(E.t==="questions"&&$("e-stem")){d.stem=fv("stem");d.explanation=fv("why");d.takeaway=fv("take");d.image_url=fv("img");d.status=fv("status");d.module_id=fv("mod")||d.module_id;d.lesson_id=fv("les")||null;d.extra=Object.assign({},d.extra||{},{src:fv("src"),video:fv("vid")});d.options=d.options.map(function(o,i){return $("e-o"+i)?fv("o"+i):o})}}
+function editor7(){var E=AS.ed,d=E.d,nm={years:"year",units:"unit",modules:"module",lessons:"lesson",questions:"question"}[E.t],o='<div class="crumb7"><a onclick="AS.ed=null;AS.top=1;renderAdmin()">Back</a></div><div class="adc ed7"><h3>'+(E.id?"Edit ":"New ")+nm+'</h3>';
+ if(E.t==="years")o+='<label>Name</label><input id="e-name" value="'+esc(d.name)+'" placeholder="Year 1"><label>Structure</label><select id="e-hu"><option value="1"'+(d.has_units?" selected":"")+'>Has units (units \u2192 modules \u2192 lessons)</option><option value="0"'+(!d.has_units?" selected":"")+'>No units (modules directly)</option></select>'+stSel(d);
+ else if(E.t==="units"||E.t==="modules")o+='<label>Name</label><input id="e-name" value="'+esc(d.name)+'">'+icoPick()+stSel(d);
+ else if(E.t==="lessons"){var c=d.content||{};if(d._lead===undefined){d._lead=c.lead||"";d._facts=(c.facts||[]).map(function(f){return f[0]+" | "+f[1]}).join("\n");d._body=art2txt(c)}
+  o+='<label>Title</label><input id="e-title" value="'+esc(d.title)+'"><label>Introduction</label><textarea id="e-lead" rows="3">'+h(d._lead)+'</textarea><label>Key facts (one per line: Label | text)</label><textarea id="e-facts" rows="4">'+h(d._facts)+'</textarea><label>Article body</label><textarea id="e-body" rows="12" placeholder="## Heading&#10;A paragraph of text.&#10;- a bullet point&#10;> Exam tip: a highlighted note">'+h(d._body)+'</textarea><p class="sub" style="margin-top:6px">Start a section with ## and a heading. Lines starting with - become bullets. Lines starting with &gt; Title: become a highlighted note. Leave everything empty to use the auto-generated article.</p>'+stSel(d)}
+ else{var ms=DB.modules.slice().sort(function(a,b){return (a.position|0)-(b.position|0)}),ls=DB.lessons.filter(function(l){return l.module_id===d.module_id});
+  o+='<label>Module</label><select id="e-mod" onchange="syncEd();AS.ed.d.lesson_id=null;renderAdmin()">'+(d.module_id?"":'<option value="">Choose a module</option>')+ms.map(function(m){var y=yOf(m.year_id),u=m.unit_id?uOf(m.unit_id):null;return '<option value="'+m.id+'"'+(m.id===d.module_id?" selected":"")+'>'+h((y?y.name:"")+" \u00b7 "+(u?u.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select><label>Lesson</label><select id="e-les"><option value="">No lesson</option>'+ls.map(function(l){return '<option value="'+l.id+'"'+(l.id===d.lesson_id?" selected":"")+'>'+h(l.title)+'</option>'}).join("")+'</select>'+
+  '<label>Question</label><textarea id="e-stem" rows="4">'+h(d.stem)+'</textarea><label>Options (tap the letter to mark correct)</label>'+d.options.map(function(op,i){return '<div class="orow"><div class="ck2'+((d.correct||[]).indexOf(i)>-1?" on":"")+'" onclick="syncEd();qCor7('+i+')">'+LET[i]+'</div><input id="e-o'+i+'" value="'+esc(op)+'"><div class="hb sm" onclick="syncEd();qOptDel7('+i+')">'+ic("x")+'</div></div>'}).join("")+'<div class="adr"><div class="btn sec sm" onclick="syncEd();AS.ed.d.options.push(\'\');renderAdmin()">Add option</div></div>'+
+  '<label>Explanation</label><textarea id="e-why" rows="4">'+h(d.explanation)+'</textarea><label>Key takeaway</label><input id="e-take" value="'+esc(d.takeaway)+'"><label>Image link (optional)</label><input id="e-img" value="'+esc(d.image_url)+'"><label>Source (optional)</label><input id="e-src" value="'+esc((d.extra||{}).src)+'"><label>Video link (optional)</label><input id="e-vid" value="'+esc((d.extra||{}).video)+'">'+stSel(d)}
+ return o+'<div class="adr" style="margin-top:16px"><div class="btn pri sm" onclick="s7save()">Save</div><div class="btn sec sm" onclick="AS.ed=null;AS.top=1;renderAdmin()">Cancel</div></div></div>'}
+function qCor7(i){var c=AS.ed.d.correct||[],k=c.indexOf(i);if(k>-1)c.splice(k,1);else c.push(i);AS.ed.d.correct=c;renderAdmin()}
+function qOptDel7(i){var d=AS.ed.d;d.options.splice(i,1);d.correct=(d.correct||[]).filter(function(x){return x!==i}).map(function(x){return x>i?x-1:x});renderAdmin()}
+function s7save(){syncEd();var E=AS.ed,d=E.d,t=E.t,row={},n;
+ if(t==="years"){if(!d.name.trim())return toast("Give it a name","flag","#ffd166");row={name:d.name.trim(),has_units:!!d.has_units,status:d.status};if(!E.id)row.position=nextPos(DB.years)}
+ else if(t==="units"||t==="modules"){if(!d.name.trim())return toast("Give it a name","flag","#ffd166");row={name:d.name.trim(),icon:d.icon,status:d.status};
+  if(!E.id){row.year_id=d.year_id;if(t==="modules")row.unit_id=d.unit_id||null;row.position=nextPos(sibs(t,d))}}
+ else if(t==="lessons"){if(!d.title.trim())return toast("Give it a title","flag","#ffd166");var c=Object.assign({},d.content||{});delete c.lead;delete c.facts;delete c.sections;
+  var facts=(d._facts||"").split("\n").map(function(l){var i=l.indexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(Boolean),secs=txt2art(d._body);
+  if((d._lead||"").trim()||facts.length||secs.length){c.lead=d._lead.trim();c.facts=facts;c.sections=secs}
+  row={title:d.title.trim(),content:c,status:d.status};if(!E.id){row.module_id=d.module_id;row.position=nextPos(sibs(t,d))}}
+ else{var opts=d.options.map(function(x){return x.trim()}),map={},o2=[];opts.forEach(function(x,i){if(x){map[i]=o2.length;o2.push(x)}});var cor=(d.correct||[]).filter(function(i){return map[i]!==undefined}).map(function(i){return map[i]});
+  if(!d.stem.trim()||o2.length<2||!cor.length||!d.module_id)return toast("Needs a module, a question, 2+ options and a correct answer","flag","#ffd166");
+  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status};if(!E.id)row.position=nextPos(sibs(t,d))}
+ V7do(E.id?cl().from(t).update(row).eq("id",E.id).select():cl().from(t).insert(row).select(),"Saved").then(function(ok){if(ok){AS.ed=null;AS.top=1;renderAdmin()}})}
+/* ---- Questions tab ---- */
+function qTab(){var f=AS.qf,ms=DB.modules.filter(function(m){return !f.y||m.year_id===f.y}).sort(function(a,b){return (a.position|0)-(b.position|0)}),
+ list=DB.questions.filter(function(r){var m=mOf(r.module_id);if(!m)return false;if(f.y&&m.year_id!==f.y)return false;if(f.m&&r.module_id!==f.m)return false;if(f.st&&r.status!==f.st)return false;if(f.s&&(r.stem||"").toLowerCase().indexOf(f.s.toLowerCase())<0)return false;return true}),per=20,pages=Math.max(1,Math.ceil(list.length/per));if(f.pg>=pages)f.pg=pages-1;
+ var o='<div class="adc"><h3>Questions ('+list.length+')</h3><div class="adg"><label>Year<select onchange="AS.qf.y=this.value;AS.qf.m=\'\';AS.qf.pg=0;renderAdmin()"><option value="">All years</option>'+DB.years.map(function(y){return '<option value="'+y.id+'"'+(f.y===y.id?" selected":"")+'>'+h(y.name)+'</option>'}).join("")+'</select></label><label>Module<select onchange="AS.qf.m=this.value;AS.qf.pg=0;renderAdmin()"><option value="">All modules</option>'+ms.map(function(m){var u=m.unit_id?uOf(m.unit_id):null;return '<option value="'+m.id+'"'+(f.m===m.id?" selected":"")+'>'+h((u?u.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select></label><label>Status<select onchange="AS.qf.st=this.value;AS.qf.pg=0;renderAdmin()"><option value="">All</option><option value="published"'+(f.st==="published"?" selected":"")+'>Published</option><option value="draft"'+(f.st==="draft"?" selected":"")+'>Draft</option></select></label><label>Search<input value="'+esc(f.s)+'" placeholder="Words in the question" onchange="AS.qf.s=this.value;AS.qf.pg=0;renderAdmin()"></label></div><div class="adr"><div class="btn pri sm" onclick="s7new(\'questions\')">+ New question</div></div></div><div class="adc">';
+ o+=list.slice(f.pg*per,f.pg*per+per).map(function(r){var m=mOf(r.module_id),y=yOf(m.year_id),u=m.unit_id?uOf(m.unit_id):null,l=r.lesson_id?lOf(r.lesson_id):null;
+  return '<div class="sr7"><div class="tt" onclick="s7edit(\'questions\',\''+r.id+'\')"><b style="font-weight:normal;font-size:16px">'+h((r.stem||"").replace(/\s+/g," ").slice(0,140))+'</b><span>'+h(y.name+" \u00b7 "+(u?u.name+" \u00b7 ":"")+m.name+(l?" \u00b7 "+l.title:""))+'</span></div><div class="acts">'+stP(r.status)+'<div class="btn sec sm" onclick="s7edit(\'questions\',\''+r.id+'\')">Edit</div>'+(DB.role==="admin"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="s7del(\'questions\',\''+r.id+'\')">'+(AD.rs===r.id?"Tap again":"Delete")+'</div>':'')+'</div></div>'}).join("")||'<p class="sub">No questions match.</p>';
+ return o+(pages>1?'<div class="pager"><div class="btn sec sm'+(f.pg?'':' dis')+'" onclick="AS.qf.pg--;renderAdmin()">Previous</div><span>Page '+(f.pg+1)+' of '+pages+'</span><div class="btn sec sm'+(f.pg<pages-1?'':' dis')+'" onclick="AS.qf.pg++;renderAdmin()">Next</div></div>':'')+'</div>'}
+/* ---- Import (reuses the file/paste reader, saves into the new tables) ---- */
+yearOpts=function(sel){var o='';DB.years.forEach(function(y){var n=yNum(y);o+='<option value="'+n+'"'+(sel===n?' selected':'')+'>'+h(y.name)+'</option>'});return o||'<option value="1">Year 1</option>'};
+function dbIns(t,row){return cl().from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;DB[t].push(r.data);return r.data})}
+function ensY(n){var y=DB.years.filter(function(x){return yNum(x)===n})[0];return y?Promise.resolve(y):dbIns("years",{name:"Year "+n,position:nextPos(DB.years),has_units:true,status:"published"})}
+function ensU(y,name){var u=DB.units.filter(function(x){return x.year_id===y.id&&x.name.toLowerCase()===name.toLowerCase()})[0];return u?Promise.resolve(u):dbIns("units",{year_id:y.id,name:name,icon:"book",position:nextPos(sibs("units",{year_id:y.id})),status:"published"})}
+function ensM(y,u,name){var m=DB.modules.filter(function(x){return x.year_id===y.id&&(x.unit_id||null)===(u?u.id:null)&&x.name.toLowerCase()===name.toLowerCase()})[0];return m?Promise.resolve(m):dbIns("modules",{year_id:y.id,unit_id:u?u.id:null,name:name,icon:"book",position:nextPos(sibs("modules",{year_id:y.id,unit_id:u?u.id:null})),status:"published"})}
+function ensL(m,title){if(!title)return Promise.resolve(null);var l=DB.lessons.filter(function(x){return x.module_id===m.id&&x.title.toLowerCase()===title.toLowerCase()})[0];return l?Promise.resolve(l):dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published"})}
+var _adImp7=adImport;
+adImport=function(){if(!CLOUD.on||!cl())return _adImp7();var d=AD.dest,good=[],bad=0,dup=0,st=DB.role==="admin"?"published":"draft";
+ AD.rows.forEach(function(r){var cr=cleanRow(r),mod=(r.module||d.module||"").trim(),yr=(r.year||d.year)|0;if(!r.q.trim()||cr.opts.length<2||!cr.cor.length||!mod||yr<1){bad++;return}good.push({_id:r._id,year:yr,unit:(r.unit||d.unit||"").trim(),module:mod,lesson:(r.lesson||d.lesson||"").trim(),q:r.q.trim(),opts:cr.opts,cor:cr.cor,why:r.why||"",src:r.src||"",img:r.img||"",video:r.video||""})});
+ if(!good.length){AD.msg="Nothing to import"+(bad?": "+bad+" need a year, module, 2+ options and an answer.":"");renderAdmin();return}
+ AD.msg="Saving "+good.length+" questions...";renderAdmin();var chain=Promise.resolve(),made=0;
+ good.forEach(function(g){chain=chain.then(function(){return ensY(g.year).then(function(y){if(y.has_units&&!g.unit)throw new Error(y.name+" uses units: type a unit name");return (y.has_units?ensU(y,g.unit):Promise.resolve(null)).then(function(u){return ensM(y,u,g.module).then(function(m){return ensL(m,g.lesson).then(function(l){g.module_id=m.id;g.lesson_id=l?l.id:null})})})})})});
+ chain.then(function(){var jobs=[],ne=[];good.forEach(function(g){var row={module_id:g.module_id,lesson_id:g.lesson_id,stem:g.q,options:g.opts,correct:g.cor,explanation:g.why,image_url:g.img,extra:{src:g.src,video:g.video}};
+   if(g._id)jobs.push(cl().from("questions").update(row).eq("id",g._id).then(function(r){if(r.error)throw r.error}));
+   else if(DB.questions.some(function(x){return x.module_id===g.module_id&&x.stem===g.q}))dup++;
+   else{row.status=st;row.position=nextPos(DB.questions.filter(function(x){return x.module_id===g.module_id}))+ne.filter(function(x){return x.module_id===g.module_id}).length;ne.push(row)}});
+  for(var i=0;i<ne.length;i+=100)jobs.push(cl().from("questions").insert(ne.slice(i,i+100)).then(function(r){if(r.error)throw r.error}));made=ne.length;return Promise.all(jobs)}).then(function(){AD.rows=[];AD.msg=(made?made+" questions saved":"Changes saved")+(dup?", "+dup+" duplicates skipped":"")+(bad?", "+bad+" skipped":"")+(st==="draft"?". They are drafts until an admin publishes them.":".");toast("Saved","chk","#7ee08a");return cloudRefresh()}).catch(function(e){AD.msg="Could not save: "+((e&&e.message)||e);renderAdmin()})};
+/* ---- Team + Status ---- */
+function loadTeam7(){if(!cl()||DB.role!=="admin")return;cl().from("team_members").select("*").order("created_at").then(function(r){DB.team=(r&&r.data)||[];renderAdmin()})}
+function teamTab(){var o='<div class="adc"><h3>Add people</h3><p class="sub" style="margin-bottom:8px">Paste Gmail addresses, one per line or separated by commas. They sign in with Google and get access.</p><textarea id="tm-e" class="nt" rows="4" placeholder="name@gmail.com"></textarea><div class="adg" style="margin-top:8px"><label>Role<select id="tm-r"><option value="editor">Editor: add and edit content</option><option value="admin">Admin: also delete and manage the team</option></select></label></div><div class="adr"><div class="btn pri sm" onclick="tmAdd()">Add to team</div></div></div><div class="adc"><h3>Team ('+DB.team.length+')</h3>';
+ o+=DB.team.map(function(r){var me=CLOUD.user&&(CLOUD.user.email||"").toLowerCase()===r.email;return '<div class="sr7"><div class="tt"><b style="font-size:16px">'+h(r.email)+(me?' (you)':'')+'</b></div><div class="acts"><select style="border:var(--hair) solid var(--line2);border-radius:10px;padding:8px;font:15px var(--font);background:var(--bg);color:var(--text)" onchange="tmRole(\''+r.id+'\',this.value)"><option value="editor"'+(r.role==="editor"?" selected":"")+'>Editor</option><option value="admin"'+(r.role==="admin"?" selected":"")+'>Admin</option></select><div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="tmDel(\''+r.id+'\')">'+(AD.rs===r.id?"Tap again":"Remove")+'</div></div></div>'}).join("");return o+'</div>'}
+function tmAdd(){var l=Array.from(new Set(($("tm-e").value||"").toLowerCase().split(/[\s,;]+/).filter(function(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)})));if(!l.length)return toast("No valid emails found","flag","#ffd166");
+ cl().from("team_members").upsert(l.map(function(e){return {email:e,role:$("tm-r").value,added_by:CLOUD.user.id}}),{onConflict:"email"}).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast(l.length+" added","chk","#7ee08a");loadTeam7()})}
+function tmRole(id,v){cl().from("team_members").update({role:v}).eq("id",id).select().then(function(r){if(r.error)toast(r.error.message,"clock","#ff6b6b");loadTeam7()})}
+function tmDel(id){if(!twoTap(id))return;cl().from("team_members").delete().eq("id",id).select().then(function(r){if(r.error)toast(r.error.message,"clock","#ff6b6b");loadTeam7()})}
+function statusTab(){var d=DB.questions.filter(function(q){return q.status!=="published"}).length;return '<div class="adc"><h3>Live status</h3><p class="sub" style="margin-bottom:10px">'+(CLOUD.ready?'Connected. Students receive changes the next time they open the app. Only published items are visible to them.':(CLOUD.err?'Not connected: '+h(CLOUD.err):'Connecting...'))+'</p><div class="chips2"><span class="chip">'+DB.years.length+' years</span><span class="chip">'+DB.units.length+' units</span><span class="chip">'+DB.modules.length+' modules</span><span class="chip">'+DB.lessons.length+' lessons</span><span class="chip">'+DB.questions.length+' questions</span>'+(d?'<span class="chip">'+d+' drafts</span>':'')+'</div><div class="adr"><div class="btn sec sm" onclick="cloudRefresh().then(function(){toast(\'Refreshed\',\'chk\',\'#7ee08a\')})">Refresh now</div><div class="btn sec sm" onclick="cloudOut();closeAdmin()">Sign out</div></div></div>'}
+/* ---- shell ---- */
+adTab=function(t){AD.tab=t;AS.ed=null;AS.top=1;if(t==="team")loadTeam7();renderAdmin()};
+renderAdmin=function(){var el=$("admin"),old=el.querySelector(".adb"),st=old&&!AS.top?old.scrollTop:0;AS.top=0;
+ var tabs=[["content","Content"],["questions","Questions"],["import","Import"]].concat(DB.role==="admin"?[["team","Team"]]:[]).concat([["status","Status"]]);
+ if(!tabs.some(function(t){return t[0]===AD.tab}))AD.tab="content";
+ var b=AS.ed?editor7():AD.tab==="content"?contentTab():AD.tab==="questions"?qTab():AD.tab==="import"?(AD.dest.year<1&&DB.years.length&&(AD.dest.year=yNum(DB.years[0])),importTab()):AD.tab==="team"?teamTab():statusTab();
+ el.innerHTML='<div class="adh"><div class="hb" onclick="closeAdmin()">'+ic("back")+'</div><h2>Studio</h2>'+(CLOUD.user?'<span class="adm-mail">'+h(CLOUD.user.email||"")+'</span>':'')+'</div><div class="adt">'+tabs.map(function(t){return '<div class="pill'+(AD.tab===t[0]?' on':'')+'" onclick="adTab(\''+t[0]+'\')">'+t[1]+'</div>'}).join("")+'</div><div class="adb">'+b+'</div>';
+ var nb=el.querySelector(".adb");if(nb)nb.scrollTop=st};
+/* ---- shortcut: edit the question you are looking at ---- */
+var _re7=renderExp;renderExp=function(){_re7();try{if(!isAdm()||!CLOUD.on||S.v!=="block")return;var c=cur();if(!c||!c.d[9]||!c.d[9].id||!c.d[9].cloud)return;var ev=$("exp").querySelector(".ev");if(ev&&!ev.querySelector(".ed-q7"))ev.insertAdjacentHTML("beforeend",'<div class="btn sec sm ed-q7" style="margin-top:12px" onclick="editQ7(\''+c.d[9].id+'\')">Edit this question</div>')}catch(e){}};
+
 start();
 </script>
 </body>
