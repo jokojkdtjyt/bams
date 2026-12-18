@@ -718,6 +718,9 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .ic7{display:flex;gap:8px;flex-wrap:wrap}.ip7{width:44px;height:44px;border-radius:12px;border:var(--hair) solid var(--line2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub);background:var(--white)}
 .ip7 svg{width:22px;height:22px}.ip7.on{border-color:var(--p500);color:var(--p500);background:var(--p100)}
 .adg label:has(select[onchange*="dest.fac"]){display:none}
+#gate{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gate.gone{display:none}
+.gate-c{background:var(--white);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:28px;width:100%;max-width:400px}.gate-c h1{font-size:26px;margin:6px 0 6px}
+.gate-logo{font-size:28px;font-weight:bold;color:var(--p500);letter-spacing:.5px}
 @media (max-width:560px){.sr7{flex-wrap:wrap}.sr7 .acts{width:100%;justify-content:flex-start}}
 </style>
 </head>
@@ -734,7 +737,7 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 <script type="application/json" id="cfg">{"supabaseUrl":"https://eyrsbpoohooaxnylnizu.supabase.co","supabaseKey":"sb_publishable_77k6m8kE5kPDz7nNql0-bA_bzeZC6Ty"}</script>
 <script type="application/json" id="shop">{}</script>
 <script type="application/json" id="bank">[]</script>
-<div id="admin" class="gone"></div>
+<div id="admin" class="gone"></div><div id="gate" class="gone"></div>
 <script>
 var $=function(i){return document.getElementById(i)};
 var P={anat:'<path d="M4 20c-2-2-1-4 1-4l7-7c-1-2 0-4 2-4 2-1 4 1 3 3l1 1c2-1 4 1 3 3 0 2-3 3-4 2l-1-1-7 7c0 2-2 3-4 0z" style="fill:currentColor;stroke:none"/>',hist:'<circle cx="9" cy="10" r="4.5"/><circle cx="9" cy="10" r="1.5" style="fill:currentColor"/><circle cx="17" cy="16" r="3"/><circle cx="17" cy="6.5" r="2"/>',phys:'<path d="M12 3c4 4 6 7 6 10a6 6 0 01-12 0c0-3 2-6 6-10z"/>',biop:'<circle cx="12" cy="12" r="1.8" style="fill:currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/>',clin:'<path d="M6 3v6a4 4 0 008 0V3"/><path d="M10 13v3a4 4 0 008 0v-2"/><circle cx="18" cy="12" r="2"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',prac:'<path d="M5 4a2 2 0 012-2h12v18H7a2 2 0 00-2 2z"/><path d="M12 6v6M9 9h6"/>',test:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',rev:'<path d="M6 3h12v18l-6-4-6 4z"/>',stat:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
@@ -2418,20 +2421,29 @@ setUser=function(u){CLOUD.user=u;if(!u){CLOUD.isAdmin=false;DB.role=null;DB.role
  CLOUD.client.from("team_members").select("role").eq("email",(u.email||"").toLowerCase()).maybeSingle().then(function(r){DB.role=(r&&r.data&&r.data.role)||null;CLOUD.isAdmin=!!DB.role;if(DB.role)S.yf="all";cloudRefresh();refreshUI()},function(){CLOUD.isAdmin=false;cloudRefresh();refreshUI()})};
 function V7do(p,msg){return p.then(function(r){if(r&&r.error){toast(r.error.message||"Could not save","clock","#ff6b6b");return false}if(msg)toast(msg,"chk","#7ee08a");return cloudRefresh().then(function(){return true})},function(e){toast((e&&e.message)||"Could not save","clock","#ff6b6b");return false})}
 /* ---- sign in (Google, email code, Turnstile) ---- */
+function loginForm(){var L=AS.L;return '<div class="btn pri" onclick="gIn()">Continue with Google</div><p class="sub" style="margin:14px 0 6px;text-align:center">or get a code by email</p>'+
+  (L.step==="code"?'<p class="sub" style="margin-bottom:6px">Enter the code sent to '+h(L.email)+', or tap the link in that email.</p><input id="l7c" class="oin sm" inputmode="numeric" maxlength="8" placeholder="Code from the email" autocomplete="one-time-code"><div class="btn pri" style="margin-top:10px" onclick="verCode()">Verify</div><div class="btn sec" style="margin-top:8px" onclick="AS.L.step=\'start\';rl7()">Use a different email</div>'
+   :'<input id="l7e" type="email" class="oin sm" placeholder="you@gmail.com" value="'+esc(L.email)+'">'+(T7.sitekey?'<div id="ts7" style="margin:10px 0"></div>':'')+'<div class="btn sec" style="margin-top:10px" onclick="sendCode()">Send code</div>')+
+  (L.msg?'<p class="sub" style="margin-top:8px;color:'+(L.err?'var(--bad)':'var(--ok)')+'">'+h(L.msg)+'</p>':'')}
+function rl7(){renderSheet();renderGate()}
 var _ab7=adminBlock;
 adminBlock=function(s2){if(!CLOUD.on)return _ab7(s2);var L=AS.L;
  if(CLOUD.user)return '<div class="gl2">Account</div><div class="srow"><div style="flex:1;min-width:0"><div class="t">'+h(CLOUD.user.email||"")+'</div><div class="s">'+(DB.role?"Team member ("+DB.role+")":"Signed in")+'</div></div><div class="btn sec sm" onclick="cloudOut()">Sign out</div></div>'+(CLOUD.isAdmin?'<div class="btn pri" style="margin-top:10px" onclick="openAdmin()">Open Studio</div>':'');
- return '<div class="gl2">Sign in</div><div class="btn sec" onclick="gIn()">Continue with Google</div><p class="sub" style="margin:12px 0 6px">Or get a code by email</p>'+
-  (L.step==="code"?'<p class="sub" style="margin-bottom:6px">Enter the code sent to '+h(L.email)+'</p><input id="l7c" class="oin sm" inputmode="numeric" maxlength="8" placeholder="6-digit code" autocomplete="one-time-code"><div class="btn pri" style="margin-top:10px" onclick="verCode()">Verify</div><div class="btn sec" style="margin-top:8px" onclick="AS.L.step=\'start\';renderSheet()">Use a different email</div>'
-   :'<input id="l7e" type="email" class="oin sm" placeholder="you@gmail.com" value="'+esc(L.email)+'">'+(T7.sitekey?'<div id="ts7" style="margin:10px 0"></div>':'')+'<div class="btn sec" style="margin-top:10px" onclick="sendCode()">Send code</div>')+
-  (L.msg?'<p class="sub" style="margin-top:8px;color:'+(L.err?'var(--bad)':'var(--ok)')+'">'+h(L.msg)+'</p>':'')};
+ return '<div class="gl2">Sign in</div>'+loginForm()};
 function gIn(){if(!cl())return toast("Server not reachable","clock","#ff6b6b");cl().auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0].split("?")[0]}})}
-function sendCode(){var L=AS.L,em=(($("l7e")||{}).value||"").trim().toLowerCase();if(!em||!cl())return;if(T7.sitekey&&!L.cap){L.msg="Please complete the security check first.";L.err=true;return renderSheet()}
- L.email=em;cl().auth.signInWithOtp({email:em,options:{shouldCreateUser:true,captchaToken:L.cap||undefined,emailRedirectTo:location.href.split("#")[0].split("?")[0]}}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;L.cap="";renderSheet();return}L.step="code";L.msg="Check your inbox (and spam).";L.err=false;L.cap="";renderSheet()})}
-function verCode(){var L=AS.L,t=(($("l7c")||{}).value||"").trim();cl().auth.verifyOtp({email:L.email,token:t,type:"email"}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;renderSheet();return}L.step="start";L.msg="";toast("Signed in","chk","#7ee08a");renderSheet()})}
+function sendCode(){var L=AS.L,em=(($("l7e")||{}).value||"").trim().toLowerCase();if(!em||!cl())return;if(T7.sitekey&&!L.cap){L.msg="Please complete the security check first.";L.err=true;return rl7()}
+ L.email=em;cl().auth.signInWithOtp({email:em,options:{shouldCreateUser:true,captchaToken:L.cap||undefined,emailRedirectTo:location.href.split("#")[0].split("?")[0]}}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;L.cap="";rl7();return}L.step="code";L.msg="Check your inbox (and spam).";L.err=false;L.cap="";rl7()})}
+function verCode(){var L=AS.L,t=(($("l7c")||{}).value||"").trim();cl().auth.verifyOtp({email:L.email,token:t,type:"email"}).then(function(r){if(r&&r.error){L.msg=r.error.message;L.err=true;rl7();return}L.step="start";L.msg="";toast("Signed in","chk","#7ee08a");rl7()})}
 function mountTs7(){var e=$("ts7");if(!e||!T7.sitekey||e.dataset.m)return;e.dataset.m=1;var go=function(){window.turnstile.render(e,{sitekey:T7.sitekey,callback:function(t){AS.L.cap=t},"expired-callback":function(){AS.L.cap=""}})};
  if(window.turnstile)return go();var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=go;document.head.appendChild(s)}
 var _rs7x=renderSheet;renderSheet=function(){_rs7x();setTimeout(mountTs7,0)};
+/* ---- sign-in gate: everyone must sign in with Google or an email code ---- */
+function hasStoredSession(){try{return !!localStorage.getItem("sb-eyrsbpoohooaxnylnizu-auth-token")}catch(e){return false}}
+function renderGate(){var g=$("gate");if(!g)return;if(!CLOUD.on||CLOUD.user||!AS.gate){g.classList.add("gone");return}g.classList.remove("gone");
+ var st=document.getElementById("l7e")?document.getElementById("l7e").value:null;
+ g.innerHTML='<div class="gate-c"><div class="gate-logo">BAMS</div><h1>Sign in to continue</h1><p class="sub" style="margin-bottom:18px">Create your account with Google, or with a code sent to your email.</p>'+loginForm()+'<p class="sub" style="margin-top:16px;font-size:13px;text-align:center">By continuing you agree to use BAMS for your own study.</p></div>';setTimeout(mountTs7,0)}
+var _cl7=cloudInit;cloudInit=function(){var c=cfgRead();if(c.supabaseUrl&&!hasStoredSession()){AS.gate=true;renderGate()}_cl7();if(CLOUD.client||true){var tries=0,iv=setInterval(function(){tries++;if(CLOUD.client){clearInterval(iv);CLOUD.client.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session;if(!u){AS.gate=true}else AS.gate=false;renderGate()})}else if(tries>40){clearInterval(iv);if(!hasStoredSession()){AS.gate=true;renderGate()}}},250)}};
+var _su7=setUser;setUser=function(u){if(u)AS.gate=false;else if(CLOUD.on)AS.gate=true;_su7(u);renderGate()};
 /* ---- Studio helpers ---- */
 function sibs(t,r){var a=DB[t];if(t==="units")a=a.filter(function(x){return x.year_id===r.year_id});else if(t==="modules")a=a.filter(function(x){return x.year_id===r.year_id&&(x.unit_id||null)===(r.unit_id||null)});else if(t==="lessons"||t==="questions")a=a.filter(function(x){return x.module_id===r.module_id});return a.slice().sort(function(x,y){return (x.position|0)-(y.position|0)})}
 function nextPos(a){return a.reduce(function(m,x){return Math.max(m,x.position|0)},0)+1}
