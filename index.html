@@ -707,7 +707,9 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .lsl small{display:block;color:var(--sub);margin-top:2px;font-size:14px}
 
 /* ---------- v8 sources / pdf panel ---------- */
-#pdfp{--pw:min(560px,45vw);position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:0;bottom:0;width:var(--pw);background:var(--bg);border-left:var(--hair) solid var(--line2);z-index:60;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.08)}#pdfp.gone{display:none}
+#pdfp{transition:transform .38s cubic-bezier(.3,.7,.2,1);--pw:min(560px,45vw);position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:0;bottom:0;width:var(--pw);background:var(--bg);border-left:var(--hair) solid var(--line2);z-index:60;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.08)}#pdfp.gone{display:flex;transform:translateX(105%);visibility:hidden;pointer-events:none;transition:transform .38s cubic-bezier(.3,.7,.2,1),visibility 0s .38s}
+#main{transition:right .38s cubic-bezier(.3,.7,.2,1)}.stem{white-space:pre-line}
+@media (min-width:756px){#left{transition:width .38s cubic-bezier(.3,.7,.2,1),opacity .25s,transform .4s,left .35s,right .35s}#mid{transition:left .38s cubic-bezier(.3,.7,.2,1),right .35s,transform .4s,opacity .35s}body.pdf-open.v-block #left,body.pdf-open #left{width:0;opacity:0;border-right:0;overflow:hidden;pointer-events:none}body.pdf-open #mid{left:0}}
 body.pdf-open #main{right:min(560px,45vw)}
 .ph8{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--white);border-bottom:var(--hair) solid var(--line);flex-wrap:wrap}
 .t8{flex:1;min-width:140px}.t8 b{display:block;font-size:16px;line-height:1.2}.t8 span{color:var(--sub);font-size:13px}
@@ -2613,11 +2615,11 @@ function locateAny8(pdf,pageNo,text){return locate8(pdf,pageNo,text).then(functi
 function panel8(){var p=$("pdfp");if(p)return p;p=document.createElement("div");p.id="pdfp";p.className="gone";
  p.innerHTML='<div class="ph8"><div class="t8"><b id="pt8"></b><span id="ps8"></span></div><div class="c8"><span class="pb8" onclick="pg8(-1)" title="Previous page">\u2039</span><span id="pn8" class="pn8"></span><span class="pb8" onclick="pg8(1)" title="Next page">\u203a</span><span class="pb8" onclick="zm8(-.2)" title="Zoom out">\u2212</span><span class="pb8" onclick="zm8(.2)" title="Zoom in">+</span><span class="pb8 x8" onclick="close8()" title="Close">\u00d7</span></div></div><div id="pb8"></div>';
  document.body.appendChild(p);$("pb8").addEventListener("scroll",pgInd8);return p}
-function close8(){var p=$("pdfp");if(p)p.className="gone";document.body.classList.remove("pdf-open");if(S8.obs){S8.obs.disconnect();S8.obs=null}S8.cur=null;S8.ver++;var b=$("pb8");if(b)b.innerHTML=""}
+function close8(){var p=$("pdfp");if(p)p.className="gone";document.body.classList.remove("pdf-open");S8.qk="";if(S8.obs){S8.obs.disconnect();S8.obs=null}S8.cur=null;S8.ver++;var b=$("pb8");if(b)b.innerHTML=""}
 function srcLabel8(a){return a.anchor==="correct"||!a.anchor?"Correct answer":"Option "+a.anchor}
 function openSrc8(qid,aid){var a=((S8.ann[qid]||[]).filter(function(x){return x.id===aid})[0]);if(a)show8(a)}
-function show8(a,keep){var doc=a.documents||{};panel8();S8.ver++;var ver=S8.ver;S8.cur=a;S8.base=a;S8.zoom=1;
- $("pdfp").className="";document.body.classList.add("pdf-open");$("pt8").textContent=doc.title||"Document";
+function show8(a,keep){var doc=a.documents||{};panel8();S8.ver++;var ver=S8.ver;S8.cur=a;S8.base=a;S8.zoom=1;S8.qk=(S.v==="block"&&a.question_id)?qk8():"";
+ var ad=$("admin"),inAd=ad&&!ad.classList.contains("gone");$("pdfp").style.zIndex=inAd?"170":"";$("pdfp").className="";if(!inAd)document.body.classList.add("pdf-open");$("pt8").textContent=doc.title||"Document";
  $("ps8").textContent=srcLabel8(a)+" \u00b7 page "+a.page+(a.status==="review"?" \u00b7 highlight needs review":"");$("pn8").textContent="";
  var b=$("pb8");b.innerHTML='<div class="ms8">Opening the document...</div>';
  pdfOf8(doc).then(function(pdf){if(ver!==S8.ver)return;build8(pdf,a,ver)}).catch(function(e){if(ver!==S8.ver)return;b.innerHTML='<div class="ms8 er8">'+h(e.message||"Could not open the document")+'<br><span class="sub">Check your connection and try again.</span></div>'})}
@@ -2644,12 +2646,15 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S8.cur)clos
 /* ---------- student side: Sources card under the explanation ---------- */
 function annLoad8(qid){if(S8.ann[qid])return Promise.resolve(S8.ann[qid]);
  return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=(r&&r.data)||[];return S8.ann[qid]},function(){return []})}
-function srcHtml8(list){return '<div class="sh"><span>Sources</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Open</span></div>'}).join("")+'</div></div>'}
+function srcHtml8(list){return '<div class="sh"><span>Show in the lesson PDF</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Show \u203a</span></div>'}).join("")+'</div></div>'}
 function src8(){if(!CLOUD.on||!cl()||S.v!=="block"||S.tab!=="Explanation")return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud||!c.d[9].id)return;var ev=$("exp").querySelector(".ev");if(!ev||!ev.querySelector(".card"))return;
- var qid=c.d[9].id,old=ev.querySelector(".src8");if(old)old.remove();
- var put=function(list){if(!list||!list.length)return;var cc=cur();if(!cc||!cc.d[9]||cc.d[9].id!==qid)return;var e2=$("exp").querySelector(".ev");if(!e2||e2.querySelector(".src8"))return;var d=document.createElement("div");d.className="card src8";d.innerHTML=srcHtml8(list);var first=e2.querySelector(".card");first.parentNode.insertBefore(d,first.nextSibling)};
+ var l=ev.querySelector(".lsl");if(l)l.remove();
+ var qid=c.d[9].id,old=ev.querySelector(".src8");if(old)old.remove();var k=key(c.s,c.q),wrong=S.ans[k]!==undefined&&!okAns(c.d,S.ans[k]);
+ var put=function(list){if(!list||!list.length)return;var cc=cur();if(!cc||!cc.d[9]||cc.d[9].id!==qid)return;var e2=$("exp").querySelector(".ev");if(!e2||e2.querySelector(".src8"))return;var d=document.createElement("div");d.className="card src8";d.innerHTML=srcHtml8(list);var first=e2.querySelector(".card");if(wrong)e2.insertBefore(d,e2.firstChild);else first.parentNode.insertBefore(d,first.nextSibling)};
  if(S8.ann[qid])put(S8.ann[qid]);else annLoad8(qid).then(put)}
-var _re8=renderExp;renderExp=function(){_re8();try{src8()}catch(e){}};
+var _re8=renderExp;renderExp=function(){_re8();try{if(S8.cur&&S8.qk&&(S.v!=="block"||qk8()!==S8.qk))close8();src8()}catch(e){}};
+function qk8(){var c=cur();return c&&c.d&&c.d[9]?c.d[9].id:""}
+var _rn8=render;render=function(){if(S8.cur&&S.v!=="block")close8();return _rn8.apply(this,arguments)};
 
 /* ---------- explanations for each wrong option come from option_notes ---------- */
 var _ac8=applyCustom;applyCustom=function(){_ac8();try{var by={};DB.questions.forEach(function(r){by[r.id]=r});Q.forEach(function(u){u.forEach(function(d){var m=d[9];if(!m||!m.cloud)return;var r=by[m.id],n=r&&r.option_notes;if(n&&n.length&&d[1])d[4]=d[1].map(function(_,i){return n[i]?h(n[i]):""})})})}catch(e){}};
@@ -2719,6 +2724,7 @@ function verify8(){if(AS8.dbusy)return;AS8.dbusy=true;AS8.dmsg="Checking highlig
 var _dt8=docsTab;docsTab=function(){var o=_dt8();if(AS8.pend===undefined){AS8.pend=0;countPend8()}
  var v='<div class="adc ed7"><h3>Highlights waiting to be checked</h3><p class="sub">'+(AS8.pend?AS8.pend+" sources were added with their sentence and are waiting to be matched to the real PDF.":"None waiting.")+'</p><div class="adr" style="margin-top:8px"><div class="btn pri sm" onclick="verify8()">'+(AS8.dbusy?"Working...":"Verify highlights")+'</div><div class="btn sec sm" onclick="countPend8()">Refresh</div></div></div>';
  return v+o.replace(/<div class="btn sec sm" onclick="prevDoc8\('([^']+)'\)">Open<\/div>/g,function(m,id){return m+'<div class="btn sec sm" onclick="reindex8(\''+id+'\')">Read text</div>'})};
+var _ca8=closeAdmin;closeAdmin=function(){if(S8.cur)close8();return _ca8.apply(this,arguments)};
 
 start();
 </script>
