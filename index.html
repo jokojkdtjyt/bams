@@ -706,6 +706,23 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .lsl .lt span{font-weight:normal;color:var(--p550);font-size:15px;white-space:nowrap}
 .lsl small{display:block;color:var(--sub);margin-top:2px;font-size:14px}
 
+/* ---------- v8 sources / pdf panel ---------- */
+#pdfp{--pw:min(560px,45vw);position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:0;bottom:0;width:var(--pw);background:var(--bg);border-left:var(--hair) solid var(--line2);z-index:60;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.08)}#pdfp.gone{display:none}
+body.pdf-open #main{right:min(560px,45vw)}
+.ph8{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--white);border-bottom:var(--hair) solid var(--line);flex-wrap:wrap}
+.t8{flex:1;min-width:140px}.t8 b{display:block;font-size:16px;line-height:1.2}.t8 span{color:var(--sub);font-size:13px}
+.c8{display:flex;align-items:center;gap:4px}.pb8{min-width:34px;height:34px;border-radius:9px;border:var(--hair) solid var(--line2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:var(--sub);background:var(--white);user-select:none}.pb8:hover{background:var(--p100)}.pb8.x8{color:var(--text)}
+.pn8{font-size:13px;color:var(--sub);min-width:52px;text-align:center}
+#pb8{flex:1;overflow:auto;padding:10px;background:#e9ecef;-webkit-overflow-scrolling:touch}
+.pg8{position:relative;background:#fff;margin:0 auto 10px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.hl8{position:absolute;background:rgba(255,214,0,.48);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
+.ms8{padding:30px 16px;text-align:center;color:var(--sub)}.er8{color:var(--bad)}
+.note8{background:#fff7d6;color:#6b5800;font-size:13px;padding:8px 12px;border-bottom:var(--hair) solid #eadf9f}
+.src8 .s8l{display:flex;flex-direction:column;gap:8px}
+.s8c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border:var(--hair) solid var(--line2);border-radius:12px;cursor:pointer;background:var(--white)}.s8c:hover{background:var(--p100)}
+.s8c b{font-size:15px}.s8a{font-size:12px;background:var(--okbg);color:var(--ok);padding:2px 8px;border-radius:20px}.s8p,.s8r{font-size:13px;color:var(--sub)}.s8o{margin-left:auto;color:var(--p550);font-size:14px}
+@media (max-width:755px){#pdfp{top:0;left:0;width:auto;z-index:130;border:0;padding-top:env(safe-area-inset-top,0px)}body.pdf-open #main{right:0}}
+
 /* ---------- v7 studio ---------- */
 .sr7{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:var(--hair) solid var(--line)}.sr7:last-child{border:0}
 .sr7 .tt{flex:1;min-width:0;cursor:pointer}.sr7 .tt b{display:block;font-size:17px}.sr7 .tt span{color:var(--sub);font-size:14px}
@@ -2547,15 +2564,145 @@ function tmRole(id,v){cl().from("team_members").update({role:v}).eq("id",id).sel
 function tmDel(id){if(!twoTap(id))return;cl().from("team_members").delete().eq("id",id).select().then(function(r){if(r.error)toast(r.error.message,"clock","#ff6b6b");loadTeam7()})}
 function statusTab(){var d=DB.questions.filter(function(q){return q.status!=="published"}).length;return '<div class="adc"><h3>Live status</h3><p class="sub" style="margin-bottom:10px">'+(CLOUD.ready?'Connected. Students receive changes the next time they open the app. Only published items are visible to them.':(CLOUD.err?'Not connected: '+h(CLOUD.err):'Connecting...'))+'</p><div class="chips2"><span class="chip">'+DB.years.length+' years</span><span class="chip">'+DB.units.length+' units</span><span class="chip">'+DB.modules.length+' modules</span><span class="chip">'+DB.lessons.length+' lessons</span><span class="chip">'+DB.questions.length+' questions</span>'+(d?'<span class="chip">'+d+' drafts</span>':'')+'</div><div class="adr"><div class="btn sec sm" onclick="cloudRefresh().then(function(){toast(\'Refreshed\',\'chk\',\'#7ee08a\')})">Refresh now</div><div class="btn sec sm" onclick="cloudOut();closeAdmin()">Sign out</div></div></div>'}
 /* ---- shell ---- */
-adTab=function(t){AD.tab=t;AS.ed=null;AS.top=1;if(t==="team")loadTeam7();renderAdmin()};
+adTab=function(t){AD.tab=t;AS.ed=null;AS.top=1;if(t==="team")loadTeam7();if(t==="docs")loadDocs8();renderAdmin()};
 renderAdmin=function(){var el=$("admin"),old=el.querySelector(".adb"),st=old&&!AS.top?old.scrollTop:0;AS.top=0;
- var tabs=[["content","Content"],["questions","Questions"],["import","Import"]].concat(DB.role==="admin"?[["team","Team"]]:[]).concat([["status","Status"]]);
+ var tabs=[["content","Content"],["questions","Questions"],["docs","Documents"],["import","Import"]].concat(DB.role==="admin"?[["team","Team"]]:[]).concat([["status","Status"]]);
  if(!tabs.some(function(t){return t[0]===AD.tab}))AD.tab="content";
- var b=AS.ed?editor7():AD.tab==="content"?contentTab():AD.tab==="questions"?qTab():AD.tab==="import"?(AD.dest.year<1&&DB.years.length&&(AD.dest.year=yNum(DB.years[0])),importTab()):AD.tab==="team"?teamTab():statusTab();
+ var b=AS.ed?editor7():AD.tab==="content"?contentTab():AD.tab==="questions"?qTab():AD.tab==="import"?(AD.dest.year<1&&DB.years.length&&(AD.dest.year=yNum(DB.years[0])),importTab()):AD.tab==="docs"?docsTab():AD.tab==="team"?teamTab():statusTab();
  el.innerHTML='<div class="adh"><div class="hb" onclick="closeAdmin()">'+ic("back")+'</div><h2>Studio</h2>'+(CLOUD.user?'<span class="adm-mail">'+h(CLOUD.user.email||"")+'</span>':'')+'</div><div class="adt">'+tabs.map(function(t){return '<div class="pill'+(AD.tab===t[0]?' on':'')+'" onclick="adTab(\''+t[0]+'\')">'+t[1]+'</div>'}).join("")+'</div><div class="adb">'+b+'</div>';
  var nb=el.querySelector(".adb");if(nb)nb.scrollTop=st};
 /* ---- shortcut: edit the question you are looking at ---- */
 var _re7=renderExp;renderExp=function(){_re7();try{if(!isAdm()||!CLOUD.on||S.v!=="block")return;var c=cur();if(!c||!c.d[9]||!c.d[9].id||!c.d[9].cloud)return;var ev=$("exp").querySelector(".ev");if(ev&&!ev.querySelector(".ed-q7"))ev.insertAdjacentHTML("beforeend",'<div class="btn sec sm ed-q7" style="margin-top:12px" onclick="editQ7(\''+c.d[9].id+'\')">Edit this question</div>')}catch(e){}};
+
+/* ===== v8: Sources - PDF side panel with exact highlight + Studio tools ===== */
+var PDFJS8={js:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
+var S8={ann:{},pdf:{},lib:null,cur:null,zoom:1,obs:null,pages:[],ver:0};
+var AS8={docs:null,qid:null,list:[],f:{doc:"",page:"1",text:"",anchor:"correct",ref:"",id:null},msg:"",busy:false,res:null,dmsg:"",dbusy:false};
+
+/* ---------- pdf.js loader ---------- */
+function lib8(){if(S8.lib)return S8.lib;S8.lib=new Promise(function(ok,no){
+ if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS8.worker;return ok(pdfjsLib)}
+ var s=document.createElement("script");s.src=PDFJS8.js;s.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS8.worker;ok(pdfjsLib)}catch(e){no(e)}};s.onerror=function(){S8.lib=null;no(new Error("Could not load the PDF reader. Check your connection."))};document.head.appendChild(s)});return S8.lib}
+function pdfOf8(doc){var id=doc.id;if(S8.pdf[id])return S8.pdf[id];
+ S8.pdf[id]=Promise.all([lib8(),cl().storage.from("course-pdfs").download(doc.file_path)]).then(function(r){
+  if(r[1].error||!r[1].data)throw new Error("Could not open this PDF"+(r[1].error&&r[1].error.message?": "+r[1].error.message:""));
+  return r[1].data.arrayBuffer().then(function(ab){return r[0].getDocument({data:new Uint8Array(ab)}).promise})}).catch(function(e){delete S8.pdf[id];throw e});
+ return S8.pdf[id]}
+
+/* ---------- text locator (finds a passage inside a PDF page, returns normalized rects) ---------- */
+function nz8(s){return String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\u0370-\u03ff\u0400-\u04ff\u0600-\u06ff]/g,"")}
+var CV8=null;function cw8(str,n){/* fraction of the text width covered by the first n chars, measured with a similar font */if(n<=0)return 0;if(n>=str.length)return 1;try{CV8=CV8||document.createElement('canvas').getContext('2d');CV8.font='100px Helvetica, Arial, sans-serif';var t=CV8.measureText(str).width;if(t>0)return CV8.measureText(str.slice(0,n)).width/t}catch(e){}return n/str.length}
+function locate8(pdf,pageNo,text){var q=nz8(text);if(q.length<8)return Promise.resolve({ok:false,why:"The passage is too short to locate reliably (use at least 8 letters)."});
+ return pdf.getPage(pageNo).then(function(pg){var vp=pg.getViewport({scale:1});return pg.getTextContent().then(function(tc){
+  var big="",map=[];tc.items.forEach(function(it,i){if(!it.str)return;for(var c=0;c<it.str.length;c++){var n=nz8(it.str.charAt(c));for(var k=0;k<n.length;k++){big+=n.charAt(k);map.push([i,c])}}});
+  if(!big.length)return {ok:false,why:"This page has no selectable text (scanned page). It needs OCR, so it was kept for manual review.",scan:true};
+  var idx=big.indexOf(q);if(idx<0)return {ok:false,why:"The passage was not found on page "+pageNo+"."};
+  var multi=big.indexOf(q,idx+1)>-1,by={};
+  for(var j=idx;j<idx+q.length;j++){var m=map[j],o=by[m[0]];if(!o)by[m[0]]={a:m[1],b:m[1]};else{o.a=Math.min(o.a,m[1]);o.b=Math.max(o.b,m[1])}}
+  var rs=[];Object.keys(by).forEach(function(i){var it=tc.items[i],o=by[i],tx=it.transform,len=it.str.length,w=it.width||0,hh=it.height||Math.hypot(tx[2],tx[3])||10;
+   var fa=cw8(it.str,o.a),fb=cw8(it.str,o.b+1),x0=tx[4]+w*fa,x1=tx[4]+w*fb,r=vp.convertToViewportRectangle([x0,tx[5]-.2*hh,x1,tx[5]+.85*hh]);
+   rs.push({x:Math.min(r[0],r[2]),y:Math.min(r[1],r[3]),x2:Math.max(r[0],r[2]),y2:Math.max(r[1],r[3])})});
+  rs.sort(function(a,b){return a.y-b.y||a.x-b.x});var mg=[];
+  rs.forEach(function(r){var l=mg[mg.length-1];if(l&&Math.abs((l.y+l.y2)/2-(r.y+r.y2)/2)<(l.y2-l.y)*.6&&r.x-l.x2<12){l.x=Math.min(l.x,r.x);l.x2=Math.max(l.x2,r.x2);l.y=Math.min(l.y,r.y);l.y2=Math.max(l.y2,r.y2)}else mg.push({x:r.x,y:r.y,x2:r.x2,y2:r.y2})});
+  var W=vp.width,H=vp.height,f=function(v){return Math.round(v*10000)/10000};
+  return {ok:true,multi:multi,rects:mg.map(function(r){var x=Math.max(0,r.x-1.5),y=Math.max(0,r.y-1),x2=Math.min(W,r.x2+1.5),y2=Math.min(H,r.y2+1);return {x:f(x/W),y:f(y/H),w:f((x2-x)/W),h:f((y2-y)/H)}})}})})}
+function locateAny8(pdf,pageNo,text){return locate8(pdf,pageNo,text).then(function(r){if(r.ok||r.scan)return r;
+ var n=pdf.numPages,p=1,tried=0;function nxt(){if(p>n)return Promise.resolve(r);var cp=p++;if(cp===pageNo)return nxt();return locate8(pdf,cp,text).then(function(x){if(x.ok){x.page=cp;x.moved=true;return x}return nxt()})}return nxt()})}
+
+/* ---------- the right-hand panel ---------- */
+function panel8(){var p=$("pdfp");if(p)return p;p=document.createElement("div");p.id="pdfp";p.className="gone";
+ p.innerHTML='<div class="ph8"><div class="t8"><b id="pt8"></b><span id="ps8"></span></div><div class="c8"><span class="pb8" onclick="pg8(-1)" title="Previous page">\u2039</span><span id="pn8" class="pn8"></span><span class="pb8" onclick="pg8(1)" title="Next page">\u203a</span><span class="pb8" onclick="zm8(-.2)" title="Zoom out">\u2212</span><span class="pb8" onclick="zm8(.2)" title="Zoom in">+</span><span class="pb8 x8" onclick="close8()" title="Close">\u00d7</span></div></div><div id="pb8"></div>';
+ document.body.appendChild(p);$("pb8").addEventListener("scroll",pgInd8);return p}
+function close8(){var p=$("pdfp");if(p)p.className="gone";document.body.classList.remove("pdf-open");if(S8.obs){S8.obs.disconnect();S8.obs=null}S8.cur=null;S8.ver++;var b=$("pb8");if(b)b.innerHTML=""}
+function srcLabel8(a){return a.anchor==="correct"||!a.anchor?"Correct answer":"Option "+a.anchor}
+function openSrc8(qid,aid){var a=((S8.ann[qid]||[]).filter(function(x){return x.id===aid})[0]);if(a)show8(a)}
+function show8(a,keep){var doc=a.documents||{};panel8();S8.ver++;var ver=S8.ver;S8.cur=a;S8.base=a;S8.zoom=1;
+ $("pdfp").className="";document.body.classList.add("pdf-open");$("pt8").textContent=doc.title||"Document";
+ $("ps8").textContent=srcLabel8(a)+" \u00b7 page "+a.page+(a.status==="review"?" \u00b7 highlight needs review":"");$("pn8").textContent="";
+ var b=$("pb8");b.innerHTML='<div class="ms8">Opening the document...</div>';
+ pdfOf8(doc).then(function(pdf){if(ver!==S8.ver)return;build8(pdf,a,ver)}).catch(function(e){if(ver!==S8.ver)return;b.innerHTML='<div class="ms8 er8">'+h(e.message||"Could not open the document")+'<br><span class="sub">Check your connection and try again.</span></div>'})}
+function build8(pdf,a,ver,ratio){var b=$("pb8"),n=pdf.numPages,tp=Math.min(Math.max(a.page|0,1),n),cw=Math.max(240,b.clientWidth-20);b.innerHTML="";if(S8.obs)S8.obs.disconnect();
+ var sizes=[],cap=Math.min(n,800),jobs=[];for(var i=1;i<=cap;i++)(function(i){jobs.push(pdf.getPage(i).then(function(pg){var v=pg.getViewport({scale:1});sizes[i]={w:v.width,h:v.height,pg:pg}}))})(i);
+ Promise.all(jobs).then(function(){if(ver!==S8.ver)return;var f=sizes[1]||sizes[tp];S8.pages=[];var frag=document.createDocumentFragment();
+  S8.obs=new IntersectionObserver(function(es){es.forEach(function(en){var el=en.target,pn=+el.dataset.n;if(en.isIntersecting)render8(pdf,el,pn,sizes[pn],cw,ver);else unrender8(el)})},{root:b,rootMargin:"700px 0px"});
+  for(var p=1;p<=n;p++){var s=sizes[p]||f,sc=cw*S8.zoom/s.w,el=document.createElement("div");el.className="pg8";el.dataset.n=p;el.style.width=(s.w*sc)+"px";el.style.height=(s.h*sc)+"px";
+   if(p===a.page&&a.rects&&a.rects.length&&a.status==="ok")a.rects.forEach(function(r){var d=document.createElement("div");d.className="hl8";d.style.cssText="left:"+r.x*100+"%;top:"+r.y*100+"%;width:"+r.w*100+"%;height:"+r.h*100+"%";el.appendChild(d)});
+   frag.appendChild(el);S8.pages[p]=el}
+  b.appendChild(frag);for(var q=1;q<=n;q++)S8.obs.observe(S8.pages[q]);
+  var te=S8.pages[tp],off=0;if(a.rects&&a.rects.length&&a.status==="ok")off=Math.max(0,a.rects[0].y*te.offsetHeight-90);if(ratio!=null)b.scrollTop=ratio*b.scrollHeight;else b.scrollTop=te.offsetTop-b.offsetTop+off-(off?0:6);
+  S8.n=n;pgInd8();
+  if(ratio==null&&(a.status!=="ok"||!a.rects||!a.rects.length)){var m=document.createElement("div");m.className="note8";m.textContent="The exact passage is not highlighted here (it is waiting for review). It is on page "+a.page+".";b.parentNode.insertBefore(m,b);setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m)},6000)}})
+ .catch(function(e){b.innerHTML='<div class="ms8 er8">'+h(e.message||"Could not display the document")+'</div>'})}
+function render8(pdf,el,pn,s,cw,ver){if(el.dataset.r==="1"||!s||!s.pg)return;el.dataset.r="1";var sc=cw*S8.zoom/s.w,dpr=Math.min(window.devicePixelRatio||1,2),vp=s.pg.getViewport({scale:sc*dpr}),cv=document.createElement("canvas");cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.cssText="width:100%;height:100%;display:block";
+ el.insertBefore(cv,el.firstChild);s.pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise.catch(function(){})}
+function unrender8(el){if(el.dataset.r!=="1")return;el.dataset.r="";var c=el.querySelector("canvas");if(c){c.width=0;c.height=0;c.remove()}}
+function pgInd8(){var b=$("pb8");if(!b||!S8.pages.length)return;var t=b.scrollTop+b.clientHeight/3,cp=1;for(var i=1;i<S8.pages.length;i++){if(S8.pages[i].offsetTop-b.offsetTop<=t)cp=i;else break}S8.pg=cp;var e=$("pn8");if(e)e.textContent=cp+" / "+(S8.n||"")}
+function pg8(d){var b=$("pb8"),t=Math.min(Math.max((S8.pg||1)+d,1),S8.n||1),el=S8.pages[t];if(el)b.scrollTop=el.offsetTop-b.offsetTop-4}
+function zm8(d){if(!S8.cur)return;var b=$("pb8"),r=b.scrollHeight?b.scrollTop/b.scrollHeight:0,a=S8.base;S8.zoom=Math.min(2.4,Math.max(.6,S8.zoom+d));S8.ver++;var ver=S8.ver;pdfOf8(a.documents||{}).then(function(pdf){if(ver!==S8.ver)return;build8(pdf,a,ver,r)}).catch(function(){})}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S8.cur)close8()});
+
+/* ---------- student side: Sources card under the explanation ---------- */
+function annLoad8(qid){if(S8.ann[qid])return Promise.resolve(S8.ann[qid]);
+ return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=(r&&r.data)||[];return S8.ann[qid]},function(){return []})}
+function srcHtml8(list){return '<div class="sh"><span>Sources</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Open</span></div>'}).join("")+'</div></div>'}
+function src8(){if(!CLOUD.on||!cl()||S.v!=="block"||S.tab!=="Explanation")return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud||!c.d[9].id)return;var ev=$("exp").querySelector(".ev");if(!ev||!ev.querySelector(".card"))return;
+ var qid=c.d[9].id,old=ev.querySelector(".src8");if(old)old.remove();
+ var put=function(list){if(!list||!list.length)return;var cc=cur();if(!cc||!cc.d[9]||cc.d[9].id!==qid)return;var e2=$("exp").querySelector(".ev");if(!e2||e2.querySelector(".src8"))return;var d=document.createElement("div");d.className="card src8";d.innerHTML=srcHtml8(list);var first=e2.querySelector(".card");first.parentNode.insertBefore(d,first.nextSibling)};
+ if(S8.ann[qid])put(S8.ann[qid]);else annLoad8(qid).then(put)}
+var _re8=renderExp;renderExp=function(){_re8();try{src8()}catch(e){}};
+
+/* ---------- explanations for each wrong option come from option_notes ---------- */
+var _ac8=applyCustom;applyCustom=function(){_ac8();try{var by={};DB.questions.forEach(function(r){by[r.id]=r});Q.forEach(function(u){u.forEach(function(d){var m=d[9];if(!m||!m.cloud)return;var r=by[m.id],n=r&&r.option_notes;if(n&&n.length&&d[1])d[4]=d[1].map(function(_,i){return n[i]?h(n[i]):""})})})}catch(e){}};
+
+/* ---------- Studio: Documents tab ---------- */
+function loadDocs8(cb){if(!cl())return;cl().from("documents").select("*").order("created_at",{ascending:false}).then(function(r){AS8.docs=(r&&r.data)||[];if(cb)cb();else if(AD.tab==="docs"||AS.ed)renderAdmin()})}
+function docsTab(){var ds=AS8.docs;if(ds===null){loadDocs8();return '<div class="adc"><p class="sub">Loading...</p></div>'}
+ var ms=DB.modules.slice().sort(function(a,b){return (a.position|0)-(b.position|0)});
+ var o='<div class="adc ed7"><h3>Upload a PDF</h3><p class="sub">Course PDFs are stored privately. Only signed-in students can open them, and only through the viewer.</p>'+
+ '<label>Short code (letters, numbers, dash)</label><input id="d8-code" placeholder="anat-heart-2024"><label>Title shown to students</label><input id="d8-title" placeholder="Cardiac anatomy lecture"><label>Module (optional)</label><select id="d8-mod"><option value="">None</option>'+ms.map(function(m){var y=yOf(m.year_id);return '<option value="'+m.id+'">'+h((y?y.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select><label>PDF file (max 50 MB)</label><input id="d8-file" type="file" accept="application/pdf">'+
+ '<div class="adr" style="margin-top:14px"><div class="btn pri sm" onclick="upDoc8()">'+(AS8.dbusy?"Uploading...":"Upload")+'</div></div>'+(AS8.dmsg?'<p class="sub" style="margin-top:8px">'+h(AS8.dmsg)+'</p>':'')+'</div>'+
+ '<div class="adc"><h3>Documents ('+ds.length+')</h3>'+(ds.length?ds.map(function(d){var m=d.module_id?mOf(d.module_id):null;return '<div class="sr7"><div class="tt"><b>'+h(d.title)+'</b><span>'+h(d.code)+' \u00b7 '+(d.page_count||"?")+' pages'+(m?' \u00b7 '+h(m.name):'')+'</span></div><div class="acts"><div class="btn sec sm" onclick="prevDoc8(\''+d.id+'\')">Open</div>'+(DB.role==="admin"?'<div class="btn sec sm" onclick="delDoc8(\''+d.id+'\')">'+(AD.rs===d.id?"Tap again to delete":"Delete")+'</div>':'')+'</div></div>'}).join(""):'<p class="sub">No documents yet.</p>')+'</div>';return o}
+function upDoc8(){if(AS8.dbusy)return;var code=($("d8-code").value||"").trim(),title=($("d8-title").value||"").trim(),f=$("d8-file").files[0],mod=$("d8-mod").value||null;
+ if(!/^[A-Za-z0-9._-]{2,60}$/.test(code))return toast("Code: 2-60 letters, numbers, dash or dot","flag","#ffd166");if(!title)return toast("Give it a title","flag","#ffd166");if(!f)return toast("Choose a PDF file","flag","#ffd166");
+ if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
+ AS8.dbusy=true;AS8.dmsg="Checking the PDF...";renderAdmin();var path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=null;
+ lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+ .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:mod}).select().single()})
+ .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}AS8.dmsg="Uploaded: "+title+" ("+pages+" pages).";AS8.dbusy=false;loadDocs8()})
+ .catch(function(e){AS8.dbusy=false;AS8.dmsg="Upload failed: "+((e&&e.message)||"unknown error")+(/duplicate|unique/i.test((e&&e.message)||"")?" (that code is already used)":"");renderAdmin()})}
+function prevDoc8(id){var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(!d)return;show8({id:"p",question_id:"",page:1,anchor:"correct",rects:null,status:"ok",documents:d})}
+function delDoc8(id){if(!twoTap(id))return;var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];cl().from("documents").delete().eq("id",id).select().then(function(r){if(r.error)return toast(/foreign|violat/i.test(r.error.message)?"This document is used by questions. Remove those sources first.":r.error.message,"clock","#ff6b6b");if(d)cl().storage.from("course-pdfs").remove([d.file_path]);delete S8.pdf[id];loadDocs8()})}
+
+/* ---------- Studio: Sources section inside the question editor ---------- */
+var _ed8=editor7;editor7=function(){var o=_ed8();try{if(AS.ed&&AS.ed.t==="questions")o+=srcEd8()}catch(e){}return o};
+function srcEd8(){var E=AS.ed,qid=E.id,o='<div class="adc ed7"><h3>Sources and commentary</h3>';
+ if(!qid)return o+'<p class="sub">Save the question first, then you can add sources and the explanation of each wrong option here.</p></div>';
+ if(AS8.qid!==qid){AS8.qid=qid;AS8.list=null;AS8.msg="";AS8.res=null;AS8.f={doc:"",page:"1",text:"",anchor:"correct",ref:"",id:null};
+  if(AS8.docs===null)loadDocs8(function(){});cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){AS8.list=(r&&r.data)||[];S8.ann[qid]=AS8.list;renderAdmin()})}
+ var d=E.d,f=AS8.f,ds=AS8.docs||[],L=AS8.list;
+ o+='<label>Why each wrong option is wrong (shown to students)</label>'+d.options.map(function(op,i){var n=(d.option_notes||[])[i]||"";return '<div style="margin-top:8px"><span class="sub">'+LET[i]+'. '+h((op||"").slice(0,70))+'</span><textarea id="n8-'+i+'" rows="2" placeholder="'+((d.correct||[]).indexOf(i)>-1?"(correct option)":"Why this option is wrong")+'">'+h(n)+'</textarea></div>'}).join("")+'<div class="adr" style="margin-top:8px"><div class="btn sec sm" onclick="saveNotes8()">Save wrong-option notes</div></div>';
+ o+='<label style="margin-top:22px">Sources</label>';
+ if(L===null)o+='<p class="sub">Loading...</p>';else if(!L.length)o+='<p class="sub">No sources yet.</p>';
+ else o+=L.map(function(a){var dd=a.documents||{};return '<div class="sr7"><div class="tt" onclick="show8(S8.ann[\''+qid+'\'].filter(function(x){return x.id===\''+a.id+'\'})[0])"><b>'+h(srcLabel8(a))+' \u00b7 '+h(dd.title||"Document")+' \u00b7 p.'+a.page+'</b><span>'+(a.status==="ok"?"Highlight verified":"Needs review (students do not see it)")+' \u00b7 '+h((a.source_text||"").slice(0,90))+'</span></div><div class="acts"><div class="btn sec sm" onclick="editAnn8(\''+a.id+'\')">Edit</div><div class="btn sec sm" onclick="delAnn8(\''+a.id+'\')">'+(AD.rs===a.id?"Tap again":"Delete")+'</div></div></div>'}).join("");
+ o+='<div style="margin-top:16px;padding-top:6px;border-top:var(--hair) solid var(--line)"><label>'+(f.id?"Edit source":"Add a source")+'</label><select id="a8-doc"><option value="">Choose a document</option>'+ds.map(function(x){return '<option value="'+x.id+'"'+(x.id===f.doc?" selected":"")+'>'+h(x.title+" ("+x.code+")")+'</option>'}).join("")+'</select>'+(AS8.docs&&!ds.length?'<p class="sub">Upload a PDF in the Documents tab first.</p>':'')+
+ '<div style="display:flex;gap:10px"><div style="flex:1"><label>Page (first page = 1)</label><input id="a8-page" type="number" min="1" value="'+esc(f.page)+'"></div><div style="flex:2"><label>This source supports</label><select id="a8-anc">'+["correct"].concat(d.options.map(function(_,i){return LET[i]})).map(function(v){return '<option value="'+v+'"'+(f.anchor===v?" selected":"")+'>'+(v==="correct"?"The correct answer":"Option "+v)+'</option>'}).join("")+'</select></div></div>'+
+ '<label>Exact text from the PDF</label><textarea id="a8-text" rows="3" placeholder="Copy the sentence from the PDF exactly as written">'+h(f.text)+'</textarea><label>Lesson / topic reference (optional)</label><input id="a8-ref" value="'+esc(f.ref)+'">'+
+ '<div class="adr" style="margin-top:12px"><div class="btn pri sm" onclick="saveAnn8()">'+(AS8.busy?"Checking...":"Find highlight and save")+'</div>'+(f.id?'<div class="btn sec sm" onclick="AS8.f={doc:\'\',page:\'1\',text:\'\',anchor:\'correct\',ref:\'\',id:null};AS8.res=null;renderAdmin()">Cancel edit</div>':'')+'</div>'+(AS8.msg?'<p class="sub" style="margin-top:8px">'+h(AS8.msg)+'</p>':'')+'</div></div>';return o}
+function syncF8(){var f=AS8.f;if($("a8-doc")){f.doc=$("a8-doc").value;f.page=$("a8-page").value;f.anchor=$("a8-anc").value;f.text=$("a8-text").value;f.ref=$("a8-ref").value}}
+var _sy8=syncEd;syncEd=function(){_sy8();try{syncF8()}catch(e){}};
+function saveNotes8(){syncEd();var d=AS.ed.d,n=d.options.map(function(_,i){return $("n8-"+i)?$("n8-"+i).value.trim():""});cl().from("questions").update({option_notes:n}).eq("id",AS.ed.id).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");d.option_notes=n;var q=DB.questions.filter(function(x){return x.id===AS.ed.id})[0];if(q)q.option_notes=n;applyCustom();refreshUI();toast("Notes saved","check","#3ccf91");renderAdmin()})}
+function editAnn8(id){var a=(AS8.list||[]).filter(function(x){return x.id===id})[0];if(!a)return;AS8.f={doc:a.document_id,page:String(a.page),text:a.source_text,anchor:a.anchor||"correct",ref:a.lesson_ref||"",id:a.id};AS8.msg="";renderAdmin()}
+function delAnn8(id){if(!twoTap(id))return;cl().from("annotations").delete().eq("id",id).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");AS8.list=(AS8.list||[]).filter(function(x){return x.id!==id});S8.ann[AS8.qid]=AS8.list;renderAdmin()})}
+function saveAnn8(){syncEd();var f=AS8.f,qid=AS.ed&&AS.ed.id;if(AS8.busy||!qid)return;
+ var doc=(AS8.docs||[]).filter(function(x){return x.id===f.doc})[0],pg=parseInt(f.page,10),txt=(f.text||"").replace(/\s+/g," ").trim();
+ if(!doc)return toast("Choose a document","flag","#ffd166");if(!(pg>=1))return toast("Page must be 1 or more","flag","#ffd166");if(doc.page_count&&pg>doc.page_count)return toast("That document has only "+doc.page_count+" pages","flag","#ffd166");if(!txt)return toast("Paste the exact text from the PDF","flag","#ffd166");
+ AS8.busy=true;AS8.msg="Looking for the passage in the PDF...";renderAdmin();
+ pdfOf8(doc).then(function(pdf){return locateAny8(pdf,pg,txt)}).then(function(r){var row={question_id:qid,document_id:doc.id,page:r.ok&&r.moved?r.page:pg,source_text:txt,anchor:f.anchor||"correct",lesson_ref:(f.ref||"").trim()||null,rects:r.ok?r.rects:null,status:r.ok?"ok":"review",position:(AS8.list||[]).length};
+   var q=f.id?cl().from("annotations").update(row).eq("id",f.id):cl().from("annotations").insert(row);
+   return q.select("*,documents(id,code,title,file_path,page_count)").single().then(function(w){if(w.error)throw w.error;
+    var m=r.ok?"Saved. Highlight found on page "+row.page+(r.moved?" (it was not on page "+pg+", the page number was corrected)":"")+(r.multi?". Note: the same text appears more than once on that page, check the preview.":"."):"Saved for review: "+r.why+" Students will not see it until it is fixed.";
+    AS8.msg=m;AS8.f={doc:"",page:"1",text:"",anchor:"correct",ref:"",id:null};delete S8.ann[qid];AS8.list=(AS8.list||[]).filter(function(x){return x.id!==w.data.id}).concat([w.data]);S8.ann[qid]=AS8.list;AS8.busy=false;renderAdmin();if(r.ok)show8(w.data)})})
+ .catch(function(e){AS8.busy=false;AS8.msg="Could not save: "+((e&&e.message)||"error");renderAdmin()})}
 
 start();
 </script>
