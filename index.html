@@ -723,6 +723,8 @@ body.pdf-open #main{right:min(560px,45vw)}
 .src8 .s8l{display:flex;flex-direction:column;gap:8px}
 .s8c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border:var(--hair) solid var(--line2);border-radius:12px;cursor:pointer;background:var(--white)}.s8c:hover{background:var(--p100)}
 .s8c b{font-size:15px}.s8a{font-size:12px;background:var(--okbg);color:var(--ok);padding:2px 8px;border-radius:20px}.s8p,.s8r{font-size:13px;color:var(--sub)}.s8o{margin-left:auto;color:var(--p550);font-size:14px}
+.s8i{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.s8b{display:inline-flex;align-items:center;font-size:13.5px;line-height:1.2;padding:7px 12px;border-radius:20px;background:var(--p100);color:var(--p550);cursor:pointer;border:var(--hair) solid var(--p500);font-weight:bold}.s8b:hover{background:var(--p500);color:#fff}.s8b.rv{background:#fff7d6;color:#6b5800;border-color:#eadf9f}.s8a2{font-size:12px;color:var(--sub);align-self:center}
 @media (max-width:755px){#pdfp{top:0;left:0;width:auto;z-index:130;border:0;padding-top:env(safe-area-inset-top,0px)}body.pdf-open #main{right:0}}
 
 /* ---------- v7 studio ---------- */
@@ -2647,10 +2649,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S8.cur)clos
 function annLoad8(qid){if(S8.ann[qid])return Promise.resolve(S8.ann[qid]);
  return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=(r&&r.data)||[];return S8.ann[qid]},function(){return []})}
 function srcHtml8(list){return '<div class="sh"><span>Show in the lesson PDF</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Show \u203a</span></div>'}).join("")+'</div></div>'}
+function chip8(a){var l=(a.lesson_ref||"").split(":").pop().trim();return '<span class="s8b'+(a.status==="review"?" rv":"")+'" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')">'+(a.status==="review"?"Needs review \u00b7 ":"Show in PDF \u00b7 ")+'p.'+a.page+(l?' \u00b7 '+h(l):'')+'</span>'}
 function src8(){if(!CLOUD.on||!cl()||S.v!=="block"||S.tab!=="Explanation")return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud||!c.d[9].id)return;var ev=$("exp").querySelector(".ev");if(!ev||!ev.querySelector(".card"))return;
- var l=ev.querySelector(".lsl");if(l)l.remove();
- var qid=c.d[9].id,old=ev.querySelector(".src8");if(old)old.remove();var k=key(c.s,c.q),wrong=S.ans[k]!==undefined&&!okAns(c.d,S.ans[k]);
- var put=function(list){if(!list||!list.length)return;var cc=cur();if(!cc||!cc.d[9]||cc.d[9].id!==qid)return;var e2=$("exp").querySelector(".ev");if(!e2||e2.querySelector(".src8"))return;var d=document.createElement("div");d.className="card src8";d.innerHTML=srcHtml8(list);var first=e2.querySelector(".card");if(wrong)e2.insertBefore(d,e2.firstChild);else first.parentNode.insertBefore(d,first.nextSibling)};
+ var l=ev.querySelector(".lsl");if(l)l.remove();var qid=c.d[9].id;
+ var put=function(list){if(!list||!list.length)return;var cc=cur();if(!cc||!cc.d[9]||cc.d[9].id!==qid)return;var e2=$("exp").querySelector(".ev");if(!e2||e2.querySelector(".s8i,.src8"))return;
+  var by={};list.forEach(function(a){(by[a.anchor||"correct"]=by[a.anchor||"correct"]||[]).push(a)});var left=[];
+  Object.keys(by).forEach(function(k){var box=null,hit=null;
+   if(k==="correct"){hit=e2.querySelector(".card .body")}
+   else{e2.querySelectorAll(".q").forEach(function(q){var b=q.querySelector("b");if(b&&b.textContent.trim().charAt(0)===k)hit=q})}
+   if(!hit){by[k].forEach(function(a){left.push(a)});return}
+   box=document.createElement("div");box.className="s8i";box.innerHTML=by[k].map(chip8).join("");hit.appendChild(box)});
+  if(left.length){var d=document.createElement("div");d.className="card src8";d.innerHTML='<div class="sh"><span>Show in the lesson PDF</span></div><div class="body"><div class="s8i">'+left.map(function(a){return '<span class="s8a2">'+h(srcLabel8(a))+'</span>'+chip8(a)}).join("")+'</div></div>';e2.querySelector(".card").parentNode.insertBefore(d,e2.querySelector(".card").nextSibling)}};
  if(S8.ann[qid])put(S8.ann[qid]);else annLoad8(qid).then(put)}
 var _re8=renderExp;renderExp=function(){_re8();try{if(S8.cur&&S8.qk&&(S.v!=="block"||qk8()!==S8.qk))close8();src8()}catch(e){}};
 function qk8(){var c=cur();return c&&c.d&&c.d[9]?c.d[9].id:""}
