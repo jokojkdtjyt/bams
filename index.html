@@ -2726,6 +2726,18 @@ var _dt8=docsTab;docsTab=function(){var o=_dt8();if(AS8.pend===undefined){AS8.pe
  return v+o.replace(/<div class="btn sec sm" onclick="prevDoc8\('([^']+)'\)">Open<\/div>/g,function(m,id){return m+'<div class="btn sec sm" onclick="reindex8(\''+id+'\')">Read text</div>'})};
 var _ca8=closeAdmin;closeAdmin=function(){if(S8.cur)close8();return _ca8.apply(this,arguments)};
 
+/* ---------- expired sign-in: refresh the token and retry once, else ask to sign in again ---------- */
+var _f8=window.fetch.bind(window),RF8=null;
+function expired8(){try{CLOUD.client.auth.signOut({scope:"local"})}catch(e){}try{AS.L.msg="Your sign-in expired. Please sign in again.";AS.L.err=true}catch(e){}}
+window.fetch=function(input,init){var url=typeof input==="string"?input:(input&&input.url)||"";
+ if(url.indexOf(".supabase.co/rest/v1")<0&&url.indexOf(".supabase.co/storage/v1")<0)return _f8(input,init);
+ return _f8(input,init).then(function(res){if(res.status!==401||!window.CLOUD||!CLOUD.client)return res;
+  return res.clone().text().then(function(t){if(!/JWT expired|PGRST303/.test(t))return res;
+   RF8=RF8||CLOUD.client.auth.refreshSession().then(function(x){RF8=null;return x},function(){RF8=null;return null});
+   return RF8.then(function(x){var s=x&&x.data&&x.data.session;if(!s){expired8();return res}
+    var h=new Headers((init&&init.headers)||(input&&input.headers)||{});h.set("Authorization","Bearer "+s.access_token);
+    return _f8(typeof input==="string"?input:input.url,Object.assign({},init||{},{headers:h}))})})})};
+
 start();
 </script>
 </body>
