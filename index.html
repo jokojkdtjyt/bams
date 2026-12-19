@@ -706,6 +706,26 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .lsl .lt span{font-weight:normal;color:var(--p550);font-size:15px;white-space:nowrap}
 .lsl small{display:block;color:var(--sub);margin-top:2px;font-size:14px}
 
+
+/* ---------- v9 access ---------- */
+#hd .hs{display:none!important}
+.pill8.w{background:#fff4dc;color:#a36a00}
+.hxs{height:30px;border-radius:15px;border:var(--hair) solid var(--line2);background:var(--white);color:var(--med);font:inherit;font-size:13px;padding:0 8px;max-width:130px;cursor:pointer}
+.hxc.unl{background:var(--p500);color:#fff;cursor:pointer;gap:5px}.hxc.unl svg{stroke:#fff}
+@media (max-width:755px){.hxs{max-width:84px;font-size:12px;padding:0 4px}}
+#ov9{position:fixed;inset:0;z-index:220;background:rgba(10,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;animation:ov9in .25s}
+@keyframes ov9in{from{opacity:0}to{opacity:1}}
+.ov9c{background:var(--white);border-radius:20px;max-width:440px;width:100%;padding:24px 22px 18px;box-shadow:0 14px 44px rgba(0,0,0,.28);max-height:92vh;overflow-y:auto;color:var(--text)}
+.ov9c h2{font-size:22px;margin:0 0 6px}.ov9c .sub{color:var(--sub);font-size:15px;line-height:1.4;margin-bottom:12px}
+.ov9i{width:50px;height:50px;border-radius:15px;background:var(--p100);color:var(--p550);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.ov9l{display:block;font-size:14px;color:var(--sub);margin:12px 0 5px}
+.pw9s{display:flex;gap:8px;margin:4px 0 14px}.pw9s div{flex:1;background:var(--p100);border-radius:12px;padding:10px 6px;text-align:center}.pw9s b{display:block;font-size:17px;color:var(--p550)}.pw9s span{font-size:12px;color:var(--sub)}
+.pw9p{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-radius:12px;border:var(--hair) solid var(--line2);margin-bottom:8px}.pw9p span{color:var(--sub);font-size:14px}.pw9p b{font-size:24px;color:var(--p550)}
+.pw9r{padding:10px 14px;border-radius:12px;border:var(--hair) solid var(--line2)}.pw9r>span{display:block;color:var(--sub);font-size:13px;margin-bottom:3px}.pw9r div{display:flex;justify-content:space-between;align-items:center;gap:10px}.pw9r code{font-size:17px;letter-spacing:.04em;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}.pw9r i{font-style:normal;color:var(--p550);font-weight:bold;cursor:pointer;font-size:14px}
+.pw9f{width:100%;font:inherit;font-size:14px;color:var(--sub)}
+.pw9n{border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--p100)}.pw9n b{display:block;font-size:16px}.pw9n span{display:block;font-size:14px;color:var(--sub);margin-top:2px}.pw9n.ok{background:var(--okbg)}.pw9n.ok b{color:var(--ok)}.pw9n.bad{background:var(--badbg)}.pw9n.bad b{color:var(--bad)}
+.pw9x{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}.pw9x span{color:var(--sub);cursor:pointer;padding:6px 2px}
+.ov9c .btn.dis,.btn.dis{opacity:.5;pointer-events:none}
 /* ---------- v8 sources / pdf panel ---------- */
 #pdfp{transition:transform .38s cubic-bezier(.3,.7,.2,1);--pw:min(560px,45vw);position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:0;bottom:0;width:var(--pw);background:var(--bg);border-left:var(--hair) solid var(--line2);z-index:60;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.08)}#pdfp.gone{display:flex;transform:translateX(105%);visibility:hidden;pointer-events:none;transition:transform .38s cubic-bezier(.3,.7,.2,1),visibility 0s .38s}
 #main{transition:right .38s cubic-bezier(.3,.7,.2,1)}.stem{white-space:pre-line}
@@ -2397,8 +2417,10 @@ renderExp=function(){_re17();var c=cur();if(!c||S.v!=="block"||S.done||S.tab!=="
 /* ===== v7: BAMS cloud content (years/units/modules/lessons/questions) + Studio ===== */
 var T7={sitekey:"0x4AAAAAAG1ps179DOfR31qr"};
 var DB={years:[],units:[],modules:[],lessons:[],questions:[],role:null,roleFor:null,live:false,team:[]},LESC={};
-var AS={nav:{y:null,u:null,m:null},ed:null,qf:{y:"",m:"",st:"",s:"",pg:0},tm:{},L:{step:"start",email:"",cap:"",msg:"",err:false}};
+var AS={nav:{y:null,u:null,m:null},ed:null,qf:{y:"",m:"",l:"",st:"",s:"",pg:0},tm:{},L:{step:"start",email:"",cap:"",msg:"",err:false}};
 AD.tab="content";
+var AC9={p:null,locked:false,unlocked:false,counts:[],bundle:null,enr:null,rip:"",note:"",uid:null},VA9={fac:"",year:""};try{VA9=Object.assign(VA9,JSON.parse(localStorage.getItem("bams_va")||"{}"))}catch(e){}
+function fac9(){return AC9.p?AC9.p.faculty:PF.fac}
 var UICONS=["heart","lungs","brain","gut","kidney","bone","drop","microbe","pill","flask","shield","eye","ear","book"];
 var MICONS=["anat","hist","phys","biop","clin"].concat(UICONS);
 P.u_kidney='<path d="M14.5 4C11 4 8.5 6.5 8.5 10c0 2 1 3 1 5s-1.5 3-3.5 3.5C7 20 9 21 11 21c4.5 0 8-4 8-9s-1.5-8-4.5-8z"/>';
@@ -2422,8 +2444,10 @@ function save7(){try{localStorage.setItem("bams_db7",JSON.stringify({y:DB.years,
 function load7(){try{var c=JSON.parse(localStorage.getItem("bams_db7")||"null");if(c){DB.years=c.y||[];DB.units=c.u||[];DB.modules=c.m||[];DB.lessons=c.l||[];DB.questions=c.q||[];build7()}}catch(e){}}
 function build7(){var ym={},um={},mm={},lm={},rows=[];
  DB.years.forEach(function(x){ym[x.id]=x});DB.units.forEach(function(x){um[x.id]=x});DB.modules.forEach(function(x){mm[x.id]=x});DB.lessons.forEach(function(x){lm[x.id]=x});
- DB.questions.forEach(function(r){var m=mm[r.module_id];if(!m)return;if(r.faculty&&!(typeof isAdm==="function"&&isAdm())&&r.faculty!==PF.fac)return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null;if(!y||(m.unit_id&&!u))return;var l=r.lesson_id?lm[r.lesson_id]:null,ex=r.extra||{};
+ DB.questions.forEach(function(r){var m=mm[r.module_id];if(!m)return;if(r.faculty&&r.faculty!==((typeof isAdm==="function"&&isAdm())?(VA9.fac||r.faculty):fac9()))return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null;if(!y||(m.unit_id&&!u))return;var l=r.lesson_id?lm[r.lesson_id]:null,ex=r.extra||{};
   rows.push({id:r.id,year:yNum(y),fac:"",unit:u?u.name:y.name,module:m.name,q:r.stem,opts:r.options||[],cor:r.correct||[],why:r.explanation||"",take:r.takeaway||"",src:ex.src||"",img:r.image_url||"",video:ex.video||"",lesson:l?l.title:"",cloud:true,draft:!(pubd(r)&&pubd(m)&&pubd(u)&&pubd(y)&&pubd(l)),_o:[y.position|0,u?u.position|0:0,m.position|0,l?l.position|0:0,r.position|0]})});
+ if(AC9.locked&&!(typeof isAdm==="function"&&isAdm())){(AC9.counts||[]).forEach(function(c,ci){var m=mm[c.m];if(!m)return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null,l=c.l?lm[c.l]:null;if(!y||(m.unit_id&&!u))return;
+  for(var i=0;i<c.n;i++)rows.push({id:"lk:"+ci+":"+i,year:yNum(y),fac:"",unit:u?u.name:y.name,module:m.name,q:"Locked question",opts:["A","B"],cor:[0],why:"",take:"",src:"",img:"",video:"",lesson:l?l.title:"",cloud:true,locked:true,draft:!(pubd(m)&&pubd(u)&&pubd(y)&&pubd(l)),_o:[y.position|0,u?u.position|0:0,m.position|0,l?l.position|0:0,9e6+i]})})}
  rows.sort(function(a,b){for(var i=0;i<5;i++){if(a._o[i]!==b._o[i])return a._o[i]-b._o[i]}return 0});
  CLOUD.units=DB.units;CLOUD.modules=DB.modules;CLOUDQ=rows;DB.live=DB.years.length>0&&rows.length>0;LESC={};
  DB.lessons.forEach(function(l){if(l.content&&Object.keys(l.content).length)LESC[(l.title||"").toLowerCase()]=l.content});
@@ -2538,12 +2562,12 @@ function s7save(){syncEd();var E=AS.ed,d=E.d,t=E.t,row={},n;
   row={title:d.title.trim(),content:c,status:d.status,article_status:d.article_status||"draft"};if(!E.id){row.module_id=d.module_id;row.position=nextPos(sibs(t,d))}}
  else{var opts=d.options.map(function(x){return x.trim()}),map={},o2=[];opts.forEach(function(x,i){if(x){map[i]=o2.length;o2.push(x)}});var cor=(d.correct||[]).filter(function(i){return map[i]!==undefined}).map(function(i){return map[i]});
   if(!d.stem.trim()||o2.length<2||!cor.length||!d.module_id)return toast("Needs a module, a question, 2+ options and a correct answer","flag","#ffd166");
-  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null};if(!E.id)row.position=nextPos(sibs(t,d))}
+  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null,is_sample:!!d.is_sample};if(!E.id)row.position=nextPos(sibs(t,d))}
  V7do(E.id?cl().from(t).update(row).eq("id",E.id).select():cl().from(t).insert(row).select(),"Saved").then(function(ok){if(ok){AS.ed=null;AS.top=1;renderAdmin()}})}
 /* ---- Questions tab ---- */
 function qTab(){var f=AS.qf,ms=DB.modules.filter(function(m){return !f.y||m.year_id===f.y}).sort(function(a,b){return (a.position|0)-(b.position|0)}),
- list=DB.questions.filter(function(r){var m=mOf(r.module_id);if(!m)return false;if(f.y&&m.year_id!==f.y)return false;if(f.m&&r.module_id!==f.m)return false;if(f.st&&r.status!==f.st)return false;if(f.s&&(r.stem||"").toLowerCase().indexOf(f.s.toLowerCase())<0)return false;return true}),per=20,pages=Math.max(1,Math.ceil(list.length/per));if(f.pg>=pages)f.pg=pages-1;
- var o='<div class="adc"><h3>Questions ('+list.length+')</h3><div class="adg"><label>Year<select onchange="AS.qf.y=this.value;AS.qf.m=\'\';AS.qf.pg=0;renderAdmin()"><option value="">All years</option>'+DB.years.map(function(y){return '<option value="'+y.id+'"'+(f.y===y.id?" selected":"")+'>'+h(y.name)+'</option>'}).join("")+'</select></label><label>Module<select onchange="AS.qf.m=this.value;AS.qf.pg=0;renderAdmin()"><option value="">All modules</option>'+ms.map(function(m){var u=m.unit_id?uOf(m.unit_id):null;return '<option value="'+m.id+'"'+(f.m===m.id?" selected":"")+'>'+h((u?u.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select></label><label>Status<select onchange="AS.qf.st=this.value;AS.qf.pg=0;renderAdmin()"><option value="">All</option><option value="published"'+(f.st==="published"?" selected":"")+'>Published</option><option value="draft"'+(f.st==="draft"?" selected":"")+'>Draft</option></select></label><label>Search<input value="'+esc(f.s)+'" placeholder="Words in the question" onchange="AS.qf.s=this.value;AS.qf.pg=0;renderAdmin()"></label></div><div class="adr"><div class="btn pri sm" onclick="s7new(\'questions\')">+ New question</div></div></div><div class="adc">';
+ list=DB.questions.filter(function(r){var m=mOf(r.module_id);if(!m)return false;if(f.y&&m.year_id!==f.y)return false;if(f.m&&r.module_id!==f.m)return false;if(f.l==="none"){if(r.lesson_id)return false}else if(f.l&&r.lesson_id!==f.l)return false;if(f.st&&r.status!==f.st)return false;if(f.s&&(r.stem||"").toLowerCase().indexOf(f.s.toLowerCase())<0)return false;return true}),per=20,pages=Math.max(1,Math.ceil(list.length/per));if(f.pg>=pages)f.pg=pages-1;
+ var o='<div class="adc"><h3>Questions ('+list.length+')</h3><div class="adg"><label>Year<select onchange="AS.qf.y=this.value;AS.qf.m=\'\';AS.qf.l=\'\';AS.qf.pg=0;renderAdmin()"><option value="">All years</option>'+DB.years.map(function(y){return '<option value="'+y.id+'"'+(f.y===y.id?" selected":"")+'>'+h(y.name)+'</option>'}).join("")+'</select></label><label>Module<select onchange="AS.qf.m=this.value;AS.qf.l=\'\';AS.qf.pg=0;renderAdmin()"><option value="">All modules</option>'+ms.map(function(m){var u=m.unit_id?uOf(m.unit_id):null;return '<option value="'+m.id+'"'+(f.m===m.id?" selected":"")+'>'+h((u?u.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select></label><label>Lesson<select onchange="AS.qf.l=this.value;AS.qf.pg=0;renderAdmin()"'+(f.m?'':' disabled')+'><option value="">'+(f.m?'All lessons':'Pick a module first')+'</option>'+(f.m?'<option value="none"'+(f.l==="none"?" selected":"")+'>No lesson yet</option>'+DB.lessons.filter(function(l){return l.module_id===f.m}).sort(function(a,b){return (a.position|0)-(b.position|0)}).map(function(l){var n=DB.questions.filter(function(q){return q.lesson_id===l.id}).length;return '<option value="'+l.id+'"'+(f.l===l.id?" selected":"")+'>'+h(l.title)+' ('+n+')</option>'}).join(""):'')+'</select></label><label>Status<select onchange="AS.qf.st=this.value;AS.qf.pg=0;renderAdmin()"><option value="">All</option><option value="published"'+(f.st==="published"?" selected":"")+'>Published</option><option value="draft"'+(f.st==="draft"?" selected":"")+'>Draft</option></select></label><label>Search<input value="'+esc(f.s)+'" placeholder="Words in the question" onchange="AS.qf.s=this.value;AS.qf.pg=0;renderAdmin()"></label></div><div class="adr"><div class="btn pri sm" onclick="s7new(\'questions\')">+ New question</div></div></div><div class="adc">';
  o+=list.slice(f.pg*per,f.pg*per+per).map(function(r){var m=mOf(r.module_id),y=yOf(m.year_id),u=m.unit_id?uOf(m.unit_id):null,l=r.lesson_id?lOf(r.lesson_id):null;
   return '<div class="sr7"><div class="tt" onclick="s7edit(\'questions\',\''+r.id+'\')"><b style="font-weight:normal;font-size:16px">'+h((r.stem||"").replace(/\s+/g," ").slice(0,140))+'</b><span>'+h(y.name+" \u00b7 "+(u?u.name+" \u00b7 ":"")+m.name+(l?" \u00b7 "+l.title:""))+'</span></div><div class="acts">'+stP(r.status)+'<div class="btn sec sm" onclick="s7edit(\'questions\',\''+r.id+'\')">Edit</div>'+(DB.role==="admin"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="s7del(\'questions\',\''+r.id+'\')">'+(AD.rs===r.id?"Tap again":"Delete")+'</div>':'')+'</div></div>'}).join("")||'<p class="sub">No questions match.</p>';
  return o+(pages>1?'<div class="pager"><div class="btn sec sm'+(f.pg?'':' dis')+'" onclick="AS.qf.pg--;renderAdmin()">Previous</div><span>Page '+(f.pg+1)+' of '+pages+'</span><div class="btn sec sm'+(f.pg<pages-1?'':' dis')+'" onclick="AS.qf.pg++;renderAdmin()">Next</div></div>':'')+'</div>'}
@@ -2577,9 +2601,9 @@ function statusTab(){var d=DB.questions.filter(function(q){return q.status!=="pu
 /* ---- shell ---- */
 adTab=function(t){AD.tab=t;AS.ed=null;AS.top=1;if(t==="team")loadTeam7();if(t==="docs")loadDocs8();renderAdmin()};
 renderAdmin=function(){var el=$("admin"),old=el.querySelector(".adb"),st=old&&!AS.top?old.scrollTop:0;AS.top=0;
- var tabs=[["content","Content"],["questions","Questions"],["docs","Documents"],["import","Import"]].concat(DB.role==="admin"?[["team","Team"]]:[]).concat([["status","Status"]]);
+ var tabs=[["content","Content"],["questions","Questions"],["docs","Documents"],["import","Import"]].concat(DB.role==="admin"?[["access","Access"],["pay","Payments"+(typeof AS9!=="undefined"&&AS9.np?" ("+AS9.np+")":"")],["team","Team"]]:[]).concat([["status","Status"]]);
  if(!tabs.some(function(t){return t[0]===AD.tab}))AD.tab="content";
- var b=AS.ed?editor7():AD.tab==="content"?contentTab():AD.tab==="questions"?qTab():AD.tab==="import"?(AD.dest.year<1&&DB.years.length&&(AD.dest.year=yNum(DB.years[0])),importTab()):AD.tab==="docs"?docsTab():AD.tab==="team"?teamTab():statusTab();
+ var b=AS.ed?editor7():AD.tab==="content"?contentTab():AD.tab==="questions"?qTab():AD.tab==="import"?(AD.dest.year<1&&DB.years.length&&(AD.dest.year=yNum(DB.years[0])),importTab()):AD.tab==="docs"?docsTab():AD.tab==="access"?accessTab9():AD.tab==="pay"?payTab9():AD.tab==="team"?teamTab():statusTab();
  el.innerHTML='<div class="adh"><div class="hb" onclick="closeAdmin()">'+ic("back")+'</div><h2>Studio</h2>'+(CLOUD.user?'<span class="adm-mail">'+h(CLOUD.user.email||"")+'</span>':'')+'</div><div class="adt">'+tabs.map(function(t){return '<div class="pill'+(AD.tab===t[0]?' on':'')+'" onclick="adTab(\''+t[0]+'\')">'+t[1]+'</div>'}).join("")+'</div><div class="adb">'+b+'</div>';
  var nb=el.querySelector(".adb");if(nb)nb.scrollTop=st};
 /* ---- shortcut: edit the question you are looking at ---- */
@@ -2782,6 +2806,134 @@ var _oa8=onAnswered;onAnswered=function(ok,r,p){_oa8(ok,r,p);try{if(!DB.live||S.
 function showNudge8(u,m,l){hideNudge8();var d=document.createElement("div");d.id="nd8";d.innerHTML='<div class="nd8t"><b>Finding this lesson hard?</b><span>The lesson on '+h(l)+' goes through it step by step. It might help.</span></div><div class="nd8b"><span class="nd8p" id="nd8go">Read the lesson</span><span class="nd8s" id="nd8x">Not now</span></div>';document.body.appendChild(d);
  $("nd8go").onclick=function(){hideNudge8();openLsn(u,m,l)};$("nd8x").onclick=hideNudge8;requestAnimationFrame(function(){d.classList.add("on")});clearTimeout(NUDGE8.t);NUDGE8.t=setTimeout(hideNudge8,25000)}
 function hideNudge8(){var d=$("nd8");if(d){d.classList.remove("on");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},300)}}
+
+/* ---------- v9: faculty + year access, paywall, payments ---------- */
+var AS9={fac:"",q:"",bundles:null,pay:null,pf:"pending",set:null,np:0,mv:false},POLL9=null,GATE9=false;
+function isLk9(d){return !!(d&&d[9]&&String(d[9].id).indexOf("lk:")===0)}
+function dzd9(n){return n==null||n===""?"":String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
+function dt9(s){if(!s)return"";var d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function mail9(){return ((CLOUD.user&&CLOUD.user.email)||"").toLowerCase()}
+function sig9(){return (AC9.locked?"L":"U")+"|"+JSON.stringify(AC9.counts||[]).length+"|"+(AC9.p?AC9.p.year_id:"")}
+function yrs9(){return DB.years.slice().sort(function(a,b){return (a.position|0)-(b.position|0)})}
+/* --- gate: load the student's access after every refresh --- */
+function loadAccess9(force){
+ if(!CLOUD.user||!cl())return Promise.resolve();
+ if(DB.role){AC9.locked=false;AC9.p=null;AC9.counts=[];AC9.uid=CLOUD.user.id;AC9.loaded=true;return Promise.resolve()}
+ if(!force&&AC9.uid===CLOUD.user.id&&AC9.loaded)return Promise.resolve();
+ return cl().rpc("my_access").then(function(r){
+  if(!r||r.error||!r.data)return;var d=r.data;AC9.loaded=true;AC9.uid=CLOUD.user.id;
+  if(!d.profile){AC9.p=null;AC9.locked=false;AC9.counts=[];showConfirm9();return}
+  AC9.p=d.profile;AC9.unlocked=!!d.unlocked;AC9.locked=!d.unlocked;AC9.bundle=d.bundle;AC9.enr=d.enrollment;AC9.counts=d.counts||[];AC9.rip=d.rip||"";AC9.note=d.note||"";
+  var y=yOf(d.profile.year_id);if(y){PF.fac=d.profile.faculty;PF.year=String(yNum(y));try{saveProfile()}catch(e){}}
+  if(S.yf==="all")S.yf="";
+  closeOv9(true);
+  if(AC9.locked){try{indexedDB.deleteDatabase("bams_pdf")}catch(e){}}
+  var e=d.enrollment;if(e&&e.status==="active"&&!e.notified&&d.unlocked){toast("Welcome! Your access is now active.","chk","#7ee08a");cl().from("enrollments").update({notified:true}).eq("id",e.id).then(function(){})}
+  startPoll9()},function(){})}
+var _cr9=cloudRefresh;
+cloudRefresh=function(){return _cr9().then(function(){if(!CLOUD.user)return;var b=sig9();
+ return loadAccess9().then(function(){if(isAdm()){applyVA9();loadPay9(true)}if(sig9()!==b||isAdm()){build7();if(["home","list","mods","lessons","lsn"].indexOf(S.v)>-1)render();refreshUI()}})})};
+function startPoll9(){clearInterval(POLL9);if(!AC9.locked||!AC9.enr||AC9.enr.status!=="pending")return;
+ POLL9=setInterval(function(){loadAccess9(true).then(function(){if(!AC9.locked){clearInterval(POLL9);toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}else if(!AC9.enr||AC9.enr.status!=="pending"){clearInterval(POLL9);if(AC9.enr&&AC9.enr.status==="rejected")toast("Your receipt was not accepted. Tap Unlock for details.","flag","#ffd166")}})},45000)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&CLOUD.user&&!DB.role&&AC9.p&&AC9.locked&&AC9.enr&&AC9.enr.status==="pending")loadAccess9(true).then(function(){if(!AC9.locked){toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}})});
+/* --- overlays --- */
+function ov9(html,block){var o=$("ov9");if(!o){o=document.createElement("div");o.id="ov9";document.body.appendChild(o)}o.setAttribute("data-b",block?"1":"");o.innerHTML='<div class="ov9c">'+html+'</div>';o.onclick=function(e){if(e.target===o&&!block)closeOv9()}}
+function closeOv9(onlyBlock){var o=$("ov9");if(!o)return;if(onlyBlock&&o.getAttribute("data-b")!=="1")return;o.parentNode.removeChild(o)}
+var LOCK9='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+/* --- first sign-in: choose faculty + year (locked afterwards) --- */
+function showConfirm9(){if($("ov9"))return;var ys=yrs9();if(!ys.length)return;var pf=FAC.indexOf(PF.fac)>-1||PF.fac==="Other"?PF.fac:"",py=ys.filter(function(y){return yNum(y)===yrNum(PF.year)})[0];
+ ov9('<div class="ov9i">'+LOCK9+'</div><h2>Confirm your faculty and year</h2><p class="sub">This decides which content you can unlock. Your faculty cannot be changed later, and you can only move up to a later year.</p><label class="ov9l">Faculty</label><select id="cf-f" class="oin sm" onchange="chk9()"><option value="">Choose your faculty</option>'+FAC.map(function(f){return '<option'+(f===pf?" selected":"")+'>'+h(f)+'</option>'}).join("")+'<option value="Other"'+(pf==="Other"?" selected":"")+'>Other faculty</option></select><label class="ov9l">Year</label><select id="cf-y" class="oin sm" onchange="chk9()"><option value="">Choose your year</option>'+ys.map(function(y){return '<option value="'+y.id+'"'+(py&&py.id===y.id?" selected":"")+'>'+h(y.name)+'</option>'}).join("")+'</select><div id="cf-b" class="btn pri dis" style="margin-top:16px" onclick="saveConfirm9()">Confirm</div>',true);chk9()}
+function chk9(){var b=$("cf-b");if(b)b.classList.toggle("dis",!($("cf-f").value&&$("cf-y").value))}
+function saveConfirm9(){var f=$("cf-f").value,y=$("cf-y").value;if(!f||!y)return;
+ cl().from("profiles").insert({user_id:CLOUD.user.id,email:mail9(),faculty:f,year_id:y}).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");closeOv9();loadAccess9(true).then(function(){build7();render();refreshUI();if(AC9.locked)showPay9()})})}
+/* --- the subscribe box --- */
+function stats9(){var p=AC9.p;if(!p)return{l:0,q:0};var l=DB.lessons.filter(function(x){var m=mOf(x.module_id);return m&&m.year_id===p.year_id}).length,q=(AC9.counts||[]).reduce(function(a,c){return a+c.n},0)+DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length;return{l:l,q:q}}
+function showPay9(o){if(!AC9.p||DB.role)return;o=o||{};var p=AC9.p,y=yOf(p.year_id),b=AC9.bundle,e=AC9.enr,st=stats9(),body="",ex=e&&e.status==="active";
+ var smp=DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length;
+ var head='<div class="ov9i">'+LOCK9+'</div><h2>Unlock '+h(y?y.name:"your year")+'</h2><p class="sub">'+h(p.faculty)+' faculty \u00b7 full question bank with explanations and highlighted PDF sources.</p><div class="pw9s"><div><b>'+st.q+'</b><span>questions</span></div><div><b>'+st.l+'</b><span>lessons</span></div><div><b>'+(b&&b.access_until?dt9(b.access_until):"\u2013")+'</b><span>access until</span></div></div>';
+ if(e&&e.status==="pending")body='<div class="pw9n ok"><b>Receipt received</b><span>We are checking your payment. You will get a notification here as soon as it is approved.</span></div>';
+ else{
+  if(e&&e.status==="rejected")body+='<div class="pw9n bad"><b>Your last receipt was not accepted</b><span>'+h(e.reason||"Please send a clear screenshot of the transfer.")+'</span></div>';
+  if(ex)body+='<div class="pw9n bad"><b>Your access ended'+(e.expires_at?" on "+dt9(e.expires_at):"")+'</b><span>Renew to keep practising.</span></div>';
+  if(!b||b.price_da==null)body+='<div class="pw9n"><b>Not open yet</b><span>The bundle for your faculty and year is not available yet. We will announce it soon.</span></div>';
+  else body+='<div class="pw9p"><span>Amount to send</span><b>'+dzd9(b.price_da)+'</b></div><div class="pw9r"><span>BaridiMob RIP</span><div><code id="rip9">'+h(AC9.rip||"not set yet")+'</code>'+(AC9.rip?'<i onclick="copyRip9()">Copy</i>':'')+'</div></div>'+(AC9.note?'<p class="sub" style="margin:8px 0">'+h(AC9.note)+'</p>':'')+'<label class="ov9l">Screenshot of your transfer</label><input type="file" id="rc9" accept="image/*" class="pw9f"><div class="btn pri" style="margin-top:12px" id="rc9b" onclick="sendRcpt9()">Send receipt</div>'}
+ var foot=(smp&&o.sample?'<div class="btn sec" style="margin-top:10px" onclick="useSample9()">Try the '+smp+' free sample question'+(smp===1?'':'s')+'</div>':'')+'<div class="pw9x"><span onclick="showMove9()">I moved to a new year</span><span onclick="closeOv9()">Close</span></div>';
+ AC9.pending=o;ov9(head+body+foot)}
+function copyRip9(){var t=AC9.rip;try{navigator.clipboard.writeText(t).then(function(){toast("RIP copied","chk","#7ee08a")})}catch(e){}}
+function shrink9(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error("Could not read the image"))},"image/jpeg",.82)};im.onerror=function(){rej(new Error("That file is not an image"))};im.src=u})}
+function sendRcpt9(){var i=$("rc9"),f=i&&i.files[0];if(!f)return toast("Choose your screenshot first","flag","#ffd166");var b=$("rc9b");if(b){b.classList.add("dis");b.textContent="Sending\u2026"}
+ shrink9(f).then(function(blob){var path=CLOUD.user.id+"/"+Date.now()+".jpg";return cl().storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"}).then(function(r){if(r.error)throw r.error;return cl().from("enrollments").insert({user_id:CLOUD.user.id,email:mail9(),faculty:AC9.p.faculty,year_id:AC9.p.year_id,amount:AC9.bundle.price_da,receipt_path:path,status:"pending"})})})
+  .then(function(r){if(r.error)throw r.error;toast("Receipt sent. We will confirm soon.","chk","#7ee08a");return loadAccess9(true)}).then(function(){showPay9(AC9.pending)})
+  .catch(function(e){toast((e&&e.message)||"Could not send","clock","#ff6b6b");if(b){b.classList.remove("dis");b.textContent="Send receipt"}})}
+function useSample9(){closeOv9();AC9.sample=true;var a=AC9.lastOpen;if(a)openBlock.apply(null,a)}
+function showMove9(){if(!AC9.p)return;var cur=yOf(AC9.p.year_id),ys=yrs9().filter(function(y){return (y.position|0)>(cur?cur.position|0:0)});
+ ov9('<h2>Move to a later year</h2>'+(ys.length?'<p class="sub">You will lose access to '+h(cur?cur.name:"your current year")+' and need to unlock the new year for '+h(AC9.p.faculty)+'. This cannot be undone.</p><select id="mv-y" class="oin sm">'+ys.map(function(y){return '<option value="'+y.id+'">'+h(y.name)+'</option>'}).join("")+'</select><div class="btn pri" style="margin-top:14px" onclick="doMove9()">Move</div>':'<p class="sub">You are already in the last year.</p>')+'<div class="pw9x"><span onclick="closeOv9()">Cancel</span></div>')}
+function doMove9(){var v=$("mv-y").value;cl().from("profiles").update({year_id:v}).eq("user_id",CLOUD.user.id).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");closeOv9();loadAccess9(true).then(function(){build7();S.v="home";render();refreshUI();if(AC9.locked)showPay9()})})}
+/* --- block locked content --- */
+var _rn9=render;render=function(){if(GATE9)return;_rn9.apply(this,arguments)};
+var _obx9=openBlock;
+openBlock=function(b,m,mode,les){if(!(AC9.locked&&!isAdm()))return _obx9.apply(this,arguments);AC9.lastOpen=[].slice.call(arguments);
+ var pv={v:S.v,nav:S.nav?JSON.parse(JSON.stringify(S.nav)):S.nav,mod:S.mod,les:S.les,block:S.block,last:S.last,unit:S.unit},smp=AC9.sample;AC9.sample=false;GATE9=true;var res;try{res=_obx9.apply(this,arguments)}finally{GATE9=false}
+ var bq=S.bq||[],lk=bq.filter(function(p){return isLk9(Q[p[0]]&&Q[p[0]][p[1]])}).length;
+ if(lk&&smp){S.bq=bq.filter(function(p){return !isLk9(Q[p[0]]&&Q[p[0]][p[1]])});S.qi=0;if(!S.bq.length){S.v=pv.v;S.block=pv.block;S.mod=pv.mod;S.les=pv.les;S.nav=pv.nav;S.last=pv.last;S.unit=pv.unit;render();toast("No free samples here","flag","#ffd166");return res}render();return res}
+ if(lk){S.v=pv.v;S.block=pv.block;S.mod=pv.mod;S.les=pv.les;S.nav=pv.nav;S.last=pv.last;S.unit=pv.unit;S.bq=[];render();showPay9({sample:bq.length>lk});return res}
+ render();return res};
+var _rm9=renderMid;renderMid=function(){if(AC9.locked&&!isAdm()&&S.v==="block"){var c=cur();if(c&&isLk9(c.d)){S.v="list";S.block=null;render();showPay9({sample:false});return}}return _rm9.apply(this,arguments)};
+/* --- header: Unlock chip for students, view-as pickers for the admin --- */
+var _uh9=updateHx;updateHx=function(){_uh9();var e=$("hx");if(!e)return;
+ if(isAdm()&&!DB.role!==true){var ys=yrs9(),f='<select class="hxs" title="View as faculty" onclick="event.stopPropagation()" onchange="setVA9(\'fac\',this.value)"><option value="">All faculties</option>'+FAC.concat(["Other"]).map(function(x){return '<option value="'+h(x)+'"'+(VA9.fac===x?" selected":"")+'>'+h(x)+'</option>'}).join("")+'</select><select class="hxs" title="View as year" onclick="event.stopPropagation()" onchange="setVA9(\'year\',this.value)"><option value="">All years</option>'+ys.map(function(y){var n=String(yNum(y));return '<option value="'+n+'"'+(VA9.year===n?" selected":"")+'>'+h(y.name)+'</option>'}).join("")+'</select>';var a=e.querySelector(".adm");if(a)a.insertAdjacentHTML("afterend",f)}
+ else if(AC9.locked&&!DB.role)e.insertAdjacentHTML("afterbegin",'<div class="hxc unl" onclick="event.stopPropagation();showPay9({sample:false})">'+LOCK9.replace(/width="26" height="26"/,'width="15" height="15"')+' Unlock</div>')};
+function applyVA9(){if(!isAdm())return;if(VA9.year){S.yf="";PF.year=VA9.year}else S.yf="all"}
+function setVA9(k,v){VA9[k]=v;try{localStorage.setItem("bams_va",JSON.stringify(VA9))}catch(e){}applyVA9();build7();if(S.v==="block"){S.v="list";S.block=null}render();updateHx()}
+/* --- one "recent activity" clock: the rail clock replaces the one at the top right --- */
+(function(){var e=document.querySelector("#hd .hs");if(e&&e.parentNode)e.parentNode.removeChild(e)})();
+var _rr9=renderRail;renderRail=function(){_rr9();var r=$("rail");if(!r)return;[].forEach.call(r.querySelectorAll(".ri:not(.add)"),function(e){var oc=e.getAttribute("onclick")||"";if(oc.indexOf("openSheet('build')")>-1){e.setAttribute("onclick","go('sessions')");e.title="Recent activity";if(S.v==="sessions")e.classList.add("on")}})};
+/* --- account row in Settings --- */
+var _ab9=adminBlock;adminBlock=function(s2){var o=_ab9(s2);if(CLOUD.on&&CLOUD.user&&AC9.p&&!DB.role){var y=yOf(AC9.p.year_id);o+='<div class="srow" style="margin-top:10px"><div style="flex:1;min-width:0"><div class="t">'+h(AC9.p.faculty)+' \u00b7 '+h(y?y.name:"")+'</div><div class="s">'+(AC9.locked?"Not unlocked yet":"Access active"+(AC9.enr&&AC9.enr.expires_at?" until "+dt9(AC9.enr.expires_at):""))+'</div></div><div class="btn sec sm" onclick="closeSheet();'+(AC9.locked?"showPay9({sample:false})":"showMove9()")+'">'+(AC9.locked?"Unlock":"New year")+'</div></div>'}return o};
+/* --- Studio: free sample flag on a question --- */
+var _ed9=editor7;editor7=function(){var o=_ed9();try{if(AS.ed&&AS.ed.t==="questions")o+='<div class="adc ed7"><h3>Free sample</h3><label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="e-smp"'+(AS.ed.d.is_sample?" checked":"")+' style="width:20px;height:20px"> Students who have not paid can try this question</label><p class="sub" style="margin-top:6px">Keep this to a few questions per year. The rest stay locked until the student pays.</p></div>'}catch(e){}return o};
+var _sy9=syncEd;syncEd=function(){_sy9();try{if(AS.ed&&AS.ed.t==="questions"&&$("e-smp"))AS.ed.d.is_sample=$("e-smp").checked}catch(e){}};
+/* --- Studio: Access tab (faculty -> years) --- */
+function bOf9(f,y){return (AS9.bundles||[]).filter(function(b){return b.faculty===f&&b.year_id===y})[0]}
+function loadBundles9(){cl().from("bundles").select("*").then(function(r){AS9.bundles=(r&&r.data)||[];if(AD.tab==="access")renderAdmin()});cl().from("app_settings").select("*").then(function(r){AS9.set={};((r&&r.data)||[]).forEach(function(x){AS9.set[x.key]=x.value});if(AD.tab==="access")renderAdmin()})}
+function mode9(b){return !b?"paid":b.free_forever?"forever":(b.free_from&&b.free_until?"window":"paid")}
+function pill9(b){if(!b)return '<span class="pill8 w">Not set</span>';var m=mode9(b);if(m==="forever")return '<span class="pill8 ok">Free forever</span>';if(m==="window"){var now=Date.now(),a=new Date(b.free_from).getTime(),z=new Date(b.free_until).getTime();return '<span class="pill8 ok">'+(now>=a&&now<=z?"Free until "+dt9(b.free_until):"Free "+dt9(b.free_from)+" \u2192 "+dt9(b.free_until))+'</span>'}return '<span class="pill8 '+(b.price_da==null?"w":"")+'">'+(b.price_da==null?"No price":"Paid \u00b7 "+dzd9(b.price_da))+'</span>'}
+function accessTab9(){if(AS9.bundles===null||AS9.set===null){loadBundles9();return '<div class="adc"><p class="sub">Loading\u2026</p></div>'}
+ var ys=yrs9(),o='';
+ if(!AS9.fac){
+  o+='<div class="adc"><h3>Payment details</h3><p class="sub" style="margin-bottom:8px">Students see your BaridiMob RIP and the amount on the payment window.</p><div class="adg"><label>BaridiMob RIP<input id="st-rip" value="'+esc(AS9.set.baridimob_rip||"")+'" placeholder="Your RIP number"></label><label>Short note (optional)<input id="st-note" value="'+esc(AS9.set.payment_note||"")+'" placeholder="e.g. Send the exact amount"></label></div><div class="adr"><div class="btn pri sm" onclick="saveSet9()">Save</div></div></div>';
+  var q=(AS9.q||"").toLowerCase(),fs=FAC.concat(["Other"]).filter(function(f){return !q||f.toLowerCase().indexOf(q)>-1});
+  o+='<div class="adc"><h3>Faculties</h3><input class="oin sm" placeholder="Search a faculty" value="'+esc(AS9.q)+'" oninput="filt9(this.value)" id="ac-q" style="margin-bottom:8px">'+fs.map(function(f){var n=ys.filter(function(y){var b=bOf9(f,y.id);return b&&(b.price_da!=null||b.free_forever||b.free_from)}).length;return '<div class="sr7 fr9" data-n="'+h(f.toLowerCase())+'"><div class="tt" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()"><b style="font-size:17px">'+h(f)+'</b><span>'+n+' of '+ys.length+' years set up</span></div><div class="acts"><div class="btn sec sm" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()">Open</div></div></div>'}).join("")+'</div>';
+ }else{
+  o+='<div class="adc"><div class="adr" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+h(AS9.fac)+'</h3><div class="btn sec sm" onclick="AS9.fac=\'\';renderAdmin()">\u2039 All faculties</div></div><p class="sub" style="margin-top:6px">Set each year as paid or free. Free for a period is for campaigns: students get everything between the two dates.</p></div>';
+  ys.forEach(function(y){var b=bOf9(AS9.fac,y.id),m=mode9(b),d0=function(s){return s?String(s).slice(0,10):""};
+   o+='<div class="adc"><div class="adr" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">'+h(y.name)+'</h3>'+pill9(b)+'</div><div class="adg"><label>Access for this year<select id="ac-m-'+y.id+'" onchange="document.getElementById(\'ac-w-'+y.id+'\').style.display=this.value===\'window\'?\'\':\'none\'"><option value="paid"'+(m==="paid"?" selected":"")+'>Paid</option><option value="forever"'+(m==="forever"?" selected":"")+'>Free forever</option><option value="window"'+(m==="window"?" selected":"")+'>Free for a period</option></select></label><label>Price (DA)<input id="ac-p-'+y.id+'" type="number" min="0" value="'+(b&&b.price_da!=null?b.price_da:"")+'" placeholder="e.g. 3000"></label><label>Paid access lasts until<input id="ac-u-'+y.id+'" type="date" value="'+d0(b&&b.access_until)+'"></label></div><div class="adg" id="ac-w-'+y.id+'" style="'+(m==="window"?"":"display:none")+'"><label>Free from<input id="ac-f-'+y.id+'" type="date" value="'+d0(b&&b.free_from)+'"></label><label>Free until<input id="ac-t-'+y.id+'" type="date" value="'+d0(b&&b.free_until)+'"></label></div><div class="adr"><div class="btn pri sm" onclick="saveB9(\''+y.id+'\')">Save</div><div class="btn sec sm" onclick="saveB9(\''+y.id+'\',1)">Save for all faculties</div></div></div>'});
+ }
+ return o}
+function saveB9(yid,all){var m=$("ac-m-"+yid).value,pr=$("ac-p-"+yid).value,au=$("ac-u-"+yid).value,ff=$("ac-f-"+yid).value,ft=$("ac-t-"+yid).value;
+ if(m==="window"&&(!ff||!ft))return toast("Choose the start and end dates","flag","#ffd166");
+ if(m==="paid"&&pr==="")return toast("Enter the price in DA","flag","#ffd166");
+ if(all&&!confirm("Apply this to every faculty for this year?"))return;
+ var row={year_id:yid,price_da:pr===""?null:Math.max(0,parseInt(pr,10)||0),access_until:au||null,free_forever:m==="forever",free_from:m==="window"?new Date(ff+"T00:00:00").toISOString():null,free_until:m==="window"?new Date(ft+"T23:59:59").toISOString():null,updated_at:new Date().toISOString()},
+ rows=(all?FAC.concat(["Other"]):[AS9.fac]).map(function(f){return Object.assign({faculty:f},row)});
+ cl().from("bundles").upsert(rows,{onConflict:"faculty,year_id"}).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast("Saved","chk","#7ee08a");loadBundles9()})}
+function saveSet9(){var a=$("st-rip").value.trim(),b=$("st-note").value.trim();Promise.all([cl().from("app_settings").update({value:a}).eq("key","baridimob_rip").select(),cl().from("app_settings").update({value:b}).eq("key","payment_note").select()]).then(function(rs){var er=rs.filter(function(r){return r.error})[0];if(er)return toast(er.error.message,"clock","#ff6b6b");toast("Saved","chk","#7ee08a");loadBundles9()})}
+/* --- Studio: Payments tab --- */
+function loadPay9(quiet){if(!cl()||!DB.role)return;cl().from("enrollments").select("*").order("submitted_at",{ascending:false}).limit(300).then(function(r){AS9.pay=(r&&r.data)||[];var n=AS9.pay.filter(function(x){return x.status==="pending"}).length,ch=n!==AS9.np;AS9.np=n;if(AD.tab==="pay"||(ch&&!AS.ed&&!$("admin").classList.contains("gone")))renderAdmin()})}
+function payTab9(){if(AS9.pay===null){loadPay9();return '<div class="adc"><p class="sub">Loading\u2026</p></div>'}
+ var f=AS9.pf,l=AS9.pay.filter(function(x){return f==="all"||x.status===f}),cnt=function(s){return AS9.pay.filter(function(x){return x.status===s}).length};
+ var o='<div class="adc"><h3>Payments</h3><div class="adt" style="padding:0;margin:0">'+[["pending","Waiting"],["active","Approved"],["rejected","Rejected"],["all","All"]].map(function(t){return '<div class="pill'+(f===t[0]?" on":"")+'" onclick="AS9.pf=\''+t[0]+'\';renderAdmin()">'+t[1]+(t[0]!=="all"?" ("+cnt(t[0])+")":"")+'</div>'}).join("")+'</div></div><div class="adc">';
+ o+=l.map(function(x){var y=yOf(x.year_id);return '<div class="sr7"><div class="tt"><b style="font-size:16px">'+h(x.email)+'</b><span>'+h(x.faculty)+' \u00b7 '+h(y?y.name:"")+' \u00b7 '+dzd9(x.amount)+' \u00b7 '+dt9(x.submitted_at)+(x.status==="active"&&x.expires_at?' \u00b7 until '+dt9(x.expires_at):'')+(x.reason?' \u00b7 '+h(x.reason):'')+'</span></div><div class="acts"><span class="pill8 '+(x.status==="active"?"ok":x.status==="pending"?"w":"")+'">'+(x.status==="active"?"Approved":x.status==="pending"?"Waiting":"Rejected")+'</span><div class="btn sec sm" onclick="viewRc9(\''+x.id+'\')">Receipt</div>'+(x.status!=="active"?'<div class="btn pri sm" onclick="decide9(\''+x.id+'\',1)">Approve</div>':'')+(x.status==="pending"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="decide9(\''+x.id+'\',0)">Reject</div>':'')+'</div></div>'}).join("")||'<p class="sub">Nothing here.</p>';
+ return o+'</div>'}
+function viewRc9(id){var x=AS9.pay.filter(function(r){return r.id===id})[0];if(!x||!x.receipt_path)return;cl().storage.from("receipts").createSignedUrl(x.receipt_path,300).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");ov9('<h2 style="margin-bottom:4px">'+h(x.email)+'</h2><p class="sub" style="margin-bottom:10px">'+dzd9(x.amount)+' \u00b7 '+h(x.faculty)+'</p><img src="'+r.data.signedUrl+'" style="width:100%;border-radius:10px;border:1px solid var(--line)"><div class="pw9x"><span onclick="closeOv9()">Close</span></div>')})}
+function decide9(id,ok){var x=AS9.pay.filter(function(r){return r.id===id})[0];if(!x)return;var upd;
+ if(ok){var b=bOf9(x.faculty,x.year_id),finish=function(){var ex=b&&b.access_until?new Date(b.access_until+"T23:59:59").toISOString():null;return cl().from("enrollments").update({status:"active",expires_at:ex,reason:null,decided_at:new Date().toISOString(),decided_by:mail9()}).eq("id",id).select()};
+  upd=(AS9.bundles===null?cl().from("bundles").select("*").then(function(r){AS9.bundles=(r&&r.data)||[];b=bOf9(x.faculty,x.year_id)}):Promise.resolve()).then(finish)}
+ else{var rs=prompt("Why is it rejected? (the student will read this)","The screenshot is unclear or the amount is wrong");if(rs===null)return;upd=cl().from("enrollments").update({status:"rejected",reason:rs,decided_at:new Date().toISOString(),decided_by:mail9()}).eq("id",id).select()}
+ upd.then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast(ok?"Approved":"Rejected","chk","#7ee08a");loadPay9()})}
+
+function filt9(v){AS9.q=v;v=(v||"").toLowerCase();[].forEach.call(document.querySelectorAll(".fr9"),function(e){e.style.display=e.getAttribute("data-n").indexOf(v)>-1?"":"none"})}
+var _dp9=dailyPair;dailyPair=function(){if(!(AC9.locked&&!isAdm()))return _dp9();var f=[];Q.forEach(function(a,s){a.forEach(function(d,q){if(!isLk9(d))f.push([s,q])})});return f.length?f[Math.floor(Date.now()/864e5)%f.length]:_dp9()};
 
 start();
 </script>
