@@ -2422,7 +2422,7 @@ function save7(){try{localStorage.setItem("bams_db7",JSON.stringify({y:DB.years,
 function load7(){try{var c=JSON.parse(localStorage.getItem("bams_db7")||"null");if(c){DB.years=c.y||[];DB.units=c.u||[];DB.modules=c.m||[];DB.lessons=c.l||[];DB.questions=c.q||[];build7()}}catch(e){}}
 function build7(){var ym={},um={},mm={},lm={},rows=[];
  DB.years.forEach(function(x){ym[x.id]=x});DB.units.forEach(function(x){um[x.id]=x});DB.modules.forEach(function(x){mm[x.id]=x});DB.lessons.forEach(function(x){lm[x.id]=x});
- DB.questions.forEach(function(r){var m=mm[r.module_id];if(!m)return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null;if(!y||(m.unit_id&&!u))return;var l=r.lesson_id?lm[r.lesson_id]:null,ex=r.extra||{};
+ DB.questions.forEach(function(r){var m=mm[r.module_id];if(!m)return;if(r.faculty&&!(typeof isAdm==="function"&&isAdm())&&r.faculty!==PF.fac)return;var y=ym[m.year_id],u=m.unit_id?um[m.unit_id]:null;if(!y||(m.unit_id&&!u))return;var l=r.lesson_id?lm[r.lesson_id]:null,ex=r.extra||{};
   rows.push({id:r.id,year:yNum(y),fac:"",unit:u?u.name:y.name,module:m.name,q:r.stem,opts:r.options||[],cor:r.correct||[],why:r.explanation||"",take:r.takeaway||"",src:ex.src||"",img:r.image_url||"",video:ex.video||"",lesson:l?l.title:"",cloud:true,draft:!(pubd(r)&&pubd(m)&&pubd(u)&&pubd(y)&&pubd(l)),_o:[y.position|0,u?u.position|0:0,m.position|0,l?l.position|0:0,r.position|0]})});
  rows.sort(function(a,b){for(var i=0;i<5;i++){if(a._o[i]!==b._o[i])return a._o[i]-b._o[i]}return 0});
  CLOUD.units=DB.units;CLOUD.modules=DB.modules;CLOUDQ=rows;DB.live=DB.years.length>0&&rows.length>0;LESC={};
@@ -2538,7 +2538,7 @@ function s7save(){syncEd();var E=AS.ed,d=E.d,t=E.t,row={},n;
   row={title:d.title.trim(),content:c,status:d.status,article_status:d.article_status||"draft"};if(!E.id){row.module_id=d.module_id;row.position=nextPos(sibs(t,d))}}
  else{var opts=d.options.map(function(x){return x.trim()}),map={},o2=[];opts.forEach(function(x,i){if(x){map[i]=o2.length;o2.push(x)}});var cor=(d.correct||[]).filter(function(i){return map[i]!==undefined}).map(function(i){return map[i]});
   if(!d.stem.trim()||o2.length<2||!cor.length||!d.module_id)return toast("Needs a module, a question, 2+ options and a correct answer","flag","#ffd166");
-  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status};if(!E.id)row.position=nextPos(sibs(t,d))}
+  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null};if(!E.id)row.position=nextPos(sibs(t,d))}
  V7do(E.id?cl().from(t).update(row).eq("id",E.id).select():cl().from(t).insert(row).select(),"Saved").then(function(ok){if(ok){AS.ed=null;AS.top=1;renderAdmin()}})}
 /* ---- Questions tab ---- */
 function qTab(){var f=AS.qf,ms=DB.modules.filter(function(m){return !f.y||m.year_id===f.y}).sort(function(a,b){return (a.position|0)-(b.position|0)}),
@@ -2587,19 +2587,21 @@ var _re7=renderExp;renderExp=function(){_re7();try{if(!isAdm()||!CLOUD.on||S.v!=
 
 /* ===== v8: Sources - PDF side panel with exact highlight + Studio tools ===== */
 var PDFJS8={js:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
-var S8={ann:{},pdf:{},lib:null,cur:null,zoom:1,obs:null,pages:[],ver:0};
+var S8={ann:{},pdf:{},url:{},bytes:0,lib:null,cur:null,zoom:1,obs:null,pages:[],ver:0};
 var AS8={docs:null,qid:null,list:[],f:{doc:"",page:"1",text:"",anchor:"correct",ref:"",id:null},msg:"",busy:false,res:null,dmsg:"",dbusy:false};
 
 /* ---------- pdf.js loader ---------- */
 function lib8(){if(S8.lib)return S8.lib;S8.lib=new Promise(function(ok,no){
  if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS8.worker;return ok(pdfjsLib)}
  var s=document.createElement("script");s.src=PDFJS8.js;s.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS8.worker;ok(pdfjsLib)}catch(e){no(e)}};s.onerror=function(){S8.lib=null;no(new Error("Could not load the PDF reader. Check your connection."))};document.head.appendChild(s)});return S8.lib}
-function pdfOf8(doc){var id=doc.id;if(S8.pdf[id])return S8.pdf[id];
- S8.pdf[id]=Promise.all([lib8(),cl().storage.from("course-pdfs").download(doc.file_path)]).then(function(r){
-  if(r[1].error||!r[1].data)throw new Error("Could not open this PDF"+(r[1].error&&r[1].error.message?": "+r[1].error.message:""));
-  return r[1].data.arrayBuffer().then(function(ab){return r[0].getDocument({data:new Uint8Array(ab)}).promise})}).catch(function(e){delete S8.pdf[id];throw e});
+/* downloaded PDFs are remembered on the device, so each file is fetched once per device */
+function idb8(){return new Promise(function(ok,no){try{var r=indexedDB.open("bams_pdf",1);r.onupgradeneeded=function(){r.result.createObjectStore("f")};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
+function cget8(k){return idb8().then(function(db){return new Promise(function(ok){var q=db.transaction("f").objectStore("f").get(k);q.onsuccess=function(){ok(q.result||null)};q.onerror=function(){ok(null)}})}).catch(function(){return null})}
+function cput8(k,ab){return idb8().then(function(db){var t=db.transaction("f","readwrite");t.objectStore("f").put(ab,k)}).catch(function(){})}
+function pdfOf8(doc){var id=doc.id;if(S8.pdf[id])return S8.pdf[id];var ck=id+"|"+doc.file_path;
+ S8.pdf[id]=lib8().then(function(L){return cget8(ck).then(function(hit){if(hit){S8.mode="cached";return L.getDocument({data:new Uint8Array(hit.slice(0))}).promise}
+  return cl().storage.from("course-pdfs").download(doc.file_path).then(function(r){if(r.error||!r.data)throw new Error("Could not open this PDF"+(r.error&&r.error.message?": "+r.error.message:""));S8.mode="downloaded";return r.data.arrayBuffer().then(function(ab){cput8(ck,ab.slice(0));return L.getDocument({data:new Uint8Array(ab)}).promise})})})}).catch(function(e){delete S8.pdf[id];throw e});
  return S8.pdf[id]}
-
 /* ---------- text locator (finds a passage inside a PDF page, returns normalized rects) ---------- */
 function nz8(s){return String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\u0370-\u03ff\u0400-\u04ff\u0600-\u06ff]/g,"")}
 var CV8=null;function cw8(str,n){/* fraction of the text width covered by the first n chars, measured with a similar font */if(n<=0)return 0;if(n>=str.length)return 1;try{CV8=CV8||document.createElement('canvas').getContext('2d');CV8.font='100px Helvetica, Arial, sans-serif';var t=CV8.measureText(str).width;if(t>0)return CV8.measureText(str.slice(0,n)).width/t}catch(e){}return n/str.length}
@@ -2633,9 +2635,9 @@ function show8(a,keep){var doc=a.documents||{};panel8();S8.ver++;var ver=S8.ver;
  var b=$("pb8");b.innerHTML='<div class="ms8">Opening the document...</div>';
  pdfOf8(doc).then(function(pdf){if(ver!==S8.ver)return;build8(pdf,a,ver)}).catch(function(e){if(ver!==S8.ver)return;b.innerHTML='<div class="ms8 er8">'+h(e.message||"Could not open the document")+'<br><span class="sub">Check your connection and try again.</span></div>'})}
 function build8(pdf,a,ver,ratio){var b=$("pb8"),n=pdf.numPages,tp=Math.min(Math.max(a.page|0,1),n),cw=Math.max(240,b.clientWidth-20);b.innerHTML="";if(S8.obs)S8.obs.disconnect();
- var sizes=[],cap=Math.min(n,800),jobs=[];for(var i=1;i<=cap;i++)(function(i){jobs.push(pdf.getPage(i).then(function(pg){var v=pg.getViewport({scale:1});sizes[i]={w:v.width,h:v.height,pg:pg}}))})(i);
+ var sizes=[],jobs=[],need=tp===1?[1]:[1,tp];need.forEach(function(i){jobs.push(pdf.getPage(i).then(function(pg){var v=pg.getViewport({scale:1});sizes[i]={w:v.width,h:v.height,pg:pg}}))});
  Promise.all(jobs).then(function(){if(ver!==S8.ver)return;var f=sizes[1]||sizes[tp];S8.pages=[];var frag=document.createDocumentFragment();
-  S8.obs=new IntersectionObserver(function(es){es.forEach(function(en){var el=en.target,pn=+el.dataset.n;if(en.isIntersecting)render8(pdf,el,pn,sizes[pn],cw,ver);else unrender8(el)})},{root:b,rootMargin:"700px 0px"});
+  S8.obs=new IntersectionObserver(function(es){es.forEach(function(en){var el=en.target,pn=+el.dataset.n;if(en.isIntersecting)render8(pdf,el,pn,sizes,cw,ver);else unrender8(el)})},{root:b,rootMargin:"700px 0px"});
   for(var p=1;p<=n;p++){var s=sizes[p]||f,sc=cw*S8.zoom/s.w,el=document.createElement("div");el.className="pg8";el.dataset.n=p;el.style.width=(s.w*sc)+"px";el.style.height=(s.h*sc)+"px";
    if(p===a.page&&a.rects&&a.rects.length&&a.status==="ok")a.rects.forEach(function(r){var d=document.createElement("div");d.className="hl8";d.style.cssText="left:"+r.x*100+"%;top:"+r.y*100+"%;width:"+r.w*100+"%;height:"+r.h*100+"%";el.appendChild(d)});
    frag.appendChild(el);S8.pages[p]=el}
@@ -2644,8 +2646,12 @@ function build8(pdf,a,ver,ratio){var b=$("pb8"),n=pdf.numPages,tp=Math.min(Math.
   S8.n=n;pgInd8();
   if(ratio==null&&(a.status!=="ok"||!a.rects||!a.rects.length)){var m=document.createElement("div");m.className="note8";m.textContent="The exact passage is not highlighted here (it is waiting for review). It is on page "+a.page+".";b.parentNode.insertBefore(m,b);setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m)},6000)}})
  .catch(function(e){b.innerHTML='<div class="ms8 er8">'+h(e.message||"Could not display the document")+'</div>'})}
-function render8(pdf,el,pn,s,cw,ver){if(el.dataset.r==="1"||!s||!s.pg)return;el.dataset.r="1";var sc=cw*S8.zoom/s.w,dpr=Math.min(window.devicePixelRatio||1,2),vp=s.pg.getViewport({scale:sc*dpr}),cv=document.createElement("canvas");cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.cssText="width:100%;height:100%;display:block";
- el.insertBefore(cv,el.firstChild);s.pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise.catch(function(){})}
+function render8(pdf,el,pn,sizes,cw,ver){if(el.dataset.r==="1")return;el.dataset.r="1";
+ var gp=sizes[pn]&&sizes[pn].pg?Promise.resolve(sizes[pn].pg):pdf.getPage(pn);
+ gp.then(function(pg){if(ver!==S8.ver||el.dataset.r!=="1")return;var v1=pg.getViewport({scale:1});sizes[pn]={w:v1.width,h:v1.height,pg:pg};var sc=cw*S8.zoom/v1.width,nh=v1.height*sc,oh=el.offsetHeight,b=$("pb8");
+  if(Math.abs(nh-oh)>2){el.style.height=nh+"px";el.style.width=(v1.width*sc)+"px";if(b&&el.offsetTop-b.offsetTop+oh<=b.scrollTop)b.scrollTop+=nh-oh}
+  var dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:sc*dpr}),cv=document.createElement("canvas");cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.cssText="width:100%;height:100%;display:block";
+  el.insertBefore(cv,el.firstChild);pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise.catch(function(){})}).catch(function(){el.dataset.r=""})}
 function unrender8(el){if(el.dataset.r!=="1")return;el.dataset.r="";var c=el.querySelector("canvas");if(c){c.width=0;c.height=0;c.remove()}}
 function pgInd8(){var b=$("pb8");if(!b||!S8.pages.length)return;var t=b.scrollTop+b.clientHeight/3,cp=1;for(var i=1;i<S8.pages.length;i++){if(S8.pages[i].offsetTop-b.offsetTop<=t)cp=i;else break}S8.pg=cp;var e=$("pn8");if(e)e.textContent=cp+" / "+(S8.n||"")}
 function pg8(d){var b=$("pb8"),t=Math.min(Math.max((S8.pg||1)+d,1),S8.n||1),el=S8.pages[t];if(el)b.scrollTop=el.offsetTop-b.offsetTop-4}
@@ -2654,7 +2660,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S8.cur)clos
 
 /* ---------- student side: Sources card under the explanation ---------- */
 function annLoad8(qid){if(S8.ann[qid])return Promise.resolve(S8.ann[qid]);
- return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=(r&&r.data)||[];return S8.ann[qid]},function(){return []})}
+ return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=((r&&r.data)||[]).filter(function(a){var f=a.documents&&a.documents.faculty;return !f||isAdm()||f===PF.fac});return S8.ann[qid]},function(){return []})}
 function srcHtml8(list){return '<div class="sh"><span>Show in the lesson PDF</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Show \u203a</span></div>'}).join("")+'</div></div>'}
 function chip8(a){var l=(a.lesson_ref||"").split(":").pop().trim();return '<span class="s8b'+(a.status==="review"?" rv":"")+'" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')">'+(a.status==="review"?"Needs review \u00b7 ":"Show in PDF \u00b7 ")+'p.'+a.page+(l?' \u00b7 '+h(l):'')+'</span>'}
 function src8(){if(!CLOUD.on||!cl()||S.v!=="block"||S.tab!=="Explanation")return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud||!c.d[9].id)return;var ev=$("exp").querySelector(".ev");if(!ev||!ev.querySelector(".card"))return;
@@ -2680,22 +2686,23 @@ function loadDocs8(cb){if(!cl())return;cl().from("documents").select("*").order(
 function docsTab(){var ds=AS8.docs;if(ds===null){loadDocs8();return '<div class="adc"><p class="sub">Loading...</p></div>'}
  var ms=DB.modules.slice().sort(function(a,b){return (a.position|0)-(b.position|0)});
  var o='<div class="adc ed7"><h3>Upload a PDF</h3><p class="sub">Course PDFs are stored privately. Only signed-in students can open them, and only through the viewer.</p>'+
- '<label>Short code (letters, numbers, dash)</label><input id="d8-code" placeholder="anat-heart-2024"><label>Title shown to students</label><input id="d8-title" placeholder="Cardiac anatomy lecture"><label>Module</label><select id="d8-mod" onchange="d8mod()"><option value="">Choose a module</option>'+ms.map(function(m){var y=yOf(m.year_id);return '<option value="'+m.id+'">'+h((y?y.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select><label>Lesson this PDF belongs to</label><select id="d8-les"><option value="">Choose a module first</option></select><label>PDF file (max 50 MB)</label><input id="d8-file" type="file" accept="application/pdf">'+
+ '<label>Short code (letters, numbers, dash)</label><input id="d8-code" placeholder="anat-heart-2024"><label>Title shown to students</label><input id="d8-title" placeholder="Cardiac anatomy lecture"><label>Module</label><select id="d8-mod" onchange="d8mod()"><option value="">Choose a module</option>'+ms.map(function(m){var y=yOf(m.year_id);return '<option value="'+m.id+'">'+h((y?y.name+" \u00b7 ":"")+m.name)+'</option>'}).join("")+'</select><label>Lesson this PDF belongs to</label><select id="d8-les"><option value="">Choose a module first</option></select><label>Faculty / state (who should see this PDF)</label><select id="d8-fac">'+facOpts8("")+'</select><label>PDF file (max 50 MB)</label><input id="d8-file" type="file" accept="application/pdf">'+
  '<div class="adr" style="margin-top:14px"><div class="btn pri sm" onclick="upDoc8()">'+(AS8.dbusy?"Uploading...":"Upload")+'</div></div>'+(AS8.dmsg?'<p class="sub" style="margin-top:8px">'+h(AS8.dmsg)+'</p>':'')+'</div>'+
- '<div class="adc"><h3>Documents ('+ds.length+')</h3>'+(ds.length?ds.map(function(d){var m=d.module_id?mOf(d.module_id):null,ls=d.lesson_id?DB.lessons.filter(function(x){return x.id===d.lesson_id})[0]:null;return '<div class="sr7"><div class="tt"><b>'+h(d.title)+'</b><span>'+h(d.code)+' \u00b7 '+(d.page_count||"?")+' pages'+(m?' \u00b7 '+h(m.name):'')+(ls?' \u00b7 '+h(ls.title):' \u00b7 no lesson linked')+'</span></div><div class="acts"><div class="btn sec sm" onclick="prevDoc8(\''+d.id+'\')">Open</div>'+(DB.role==="admin"?'<div class="btn sec sm" onclick="delDoc8(\''+d.id+'\')">'+(AD.rs===d.id?"Tap again to delete":"Delete")+'</div>':'')+'</div></div>'}).join(""):'<p class="sub">No documents yet.</p>')+'</div>';return o}
-function upDoc8(){if(AS8.dbusy)return;var code=($("d8-code").value||"").trim(),title=($("d8-title").value||"").trim(),f=$("d8-file").files[0],mod=$("d8-mod").value||null,les=$("d8-les").value||null;
+ '<div class="adc"><h3>Documents ('+ds.length+')</h3>'+(ds.length?ds.map(function(d){var m=d.module_id?mOf(d.module_id):null,ls=d.lesson_id?DB.lessons.filter(function(x){return x.id===d.lesson_id})[0]:null;return '<div class="sr7"><div class="tt"><b>'+h(d.title)+'</b><span>'+h(d.code)+' \u00b7 '+(d.page_count||"?")+' pages'+(m?' \u00b7 '+h(m.name):'')+(ls?' \u00b7 '+h(ls.title):' \u00b7 no lesson linked')+' \u00b7 '+h(d.faculty||"all faculties")+'</span></div><div class="acts"><div class="btn sec sm" onclick="prevDoc8(\''+d.id+'\')">Open</div>'+(DB.role==="admin"?'<div class="btn sec sm" onclick="delDoc8(\''+d.id+'\')">'+(AD.rs===d.id?"Tap again to delete":"Delete")+'</div>':'')+'</div></div>'}).join(""):'<p class="sub">No documents yet.</p>')+'</div>';return o}
+function upDoc8(){if(AS8.dbusy)return;var code=($("d8-code").value||"").trim(),title=($("d8-title").value||"").trim(),f=$("d8-file").files[0],mod=$("d8-mod").value||null,les=$("d8-les").value||null,fac=$("d8-fac").value||null;
  if(!/^[A-Za-z0-9._-]{2,60}$/.test(code))return toast("Code: 2-60 letters, numbers, dash or dot","flag","#ffd166");if(!title)return toast("Give it a title","flag","#ffd166");if(!f)return toast("Choose a PDF file","flag","#ffd166");if(!mod||!les)return toast("Choose the module and the lesson","flag","#ffd166");
  if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
  AS8.dbusy=true;AS8.dmsg="Checking the PDF...";renderAdmin();var path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=null;
  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
- .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:mod,lesson_id:les}).select().single()})
+ .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:mod,lesson_id:les,faculty:fac}).select().single()})
  .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}AS8.dmsg="Uploaded. Reading the text...";renderAdmin();return lib8().then(function(L){return pdfOf8(r.data)}).then(function(pdf){return indexPdf8(pdf,r.data.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})}).then(function(k){AS8.dmsg="Uploaded: "+title+" ("+pages+" pages, "+k+" with readable text).";AS8.dbusy=false;loadDocs8()},function(){AS8.dmsg="Uploaded, but the text could not be read. Use Read text on the document.";AS8.dbusy=false;loadDocs8()})})
  .catch(function(e){AS8.dbusy=false;AS8.dmsg="Upload failed: "+((e&&e.message)||"unknown error")+(/duplicate|unique/i.test((e&&e.message)||"")?" (that code is already used)":"");renderAdmin()})}
 function prevDoc8(id){var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(!d)return;show8({id:"p",question_id:"",page:1,anchor:"correct",rects:null,status:"ok",documents:d})}
 function delDoc8(id){if(!twoTap(id))return;var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];cl().from("documents").delete().eq("id",id).select().then(function(r){if(r.error)return toast(/foreign|violat/i.test(r.error.message)?"This document is used by questions. Remove those sources first.":r.error.message,"clock","#ff6b6b");if(d)cl().storage.from("course-pdfs").remove([d.file_path]);delete S8.pdf[id];loadDocs8()})}
 
 /* ---------- Studio: Sources section inside the question editor ---------- */
-var _ed8=editor7;editor7=function(){var o=_ed8();try{if(AS.ed&&AS.ed.t==="questions")o+=srcEd8()}catch(e){}return o};
+var _ed8=editor7;editor7=function(){var o=_ed8();try{if(AS.ed&&AS.ed.t==="questions")o+='<div class="adc ed7"><h3>Who sees this question</h3><select id="e-fac">'+facOpts8(AS.ed.d.faculty||"")+'</select><p class="sub" style="margin-top:6px">Leave on "All faculties" unless the question belongs to one faculty\'s exam. Students only see questions for their own faculty. You always see all of them.</p></div>'+srcEd8()}catch(e){}return o};
+function facOpts8(sel){return '<option value="">All faculties</option>'+FAC.map(function(f){return '<option value="'+esc(f)+'"'+(f===sel?" selected":"")+'>'+h(f)+'</option>'}).join("")}
 function srcEd8(){var E=AS.ed,qid=E.id,o='<div class="adc ed7"><h3>Sources and commentary</h3>';
  if(!qid)return o+'<p class="sub">Save the question first, then you can add sources and the explanation of each wrong option here.</p></div>';
  if(AS8.qid!==qid){AS8.qid=qid;AS8.list=null;AS8.msg="";AS8.res=null;AS8.f={doc:"",page:"1",text:"",anchor:"correct",ref:"",id:null};
@@ -2710,7 +2717,7 @@ function srcEd8(){var E=AS.ed,qid=E.id,o='<div class="adc ed7"><h3>Sources and c
  '<label>Exact text from the PDF</label><textarea id="a8-text" rows="3" placeholder="Copy the sentence from the PDF exactly as written">'+h(f.text)+'</textarea><label>Lesson / topic reference (optional)</label><input id="a8-ref" value="'+esc(f.ref)+'">'+
  '<div class="adr" style="margin-top:12px"><div class="btn pri sm" onclick="saveAnn8()">'+(AS8.busy?"Checking...":"Find highlight and save")+'</div>'+(f.id?'<div class="btn sec sm" onclick="AS8.f={doc:\'\',page:\'1\',text:\'\',anchor:\'correct\',ref:\'\',id:null};AS8.res=null;renderAdmin()">Cancel edit</div>':'')+'</div>'+(AS8.msg?'<p class="sub" style="margin-top:8px">'+h(AS8.msg)+'</p>':'')+'</div></div>';return o}
 function syncF8(){var f=AS8.f;if($("a8-doc")){f.doc=$("a8-doc").value;f.page=$("a8-page").value;f.anchor=$("a8-anc").value;f.text=$("a8-text").value;f.ref=$("a8-ref").value}}
-var _sy8=syncEd;syncEd=function(){_sy8();try{syncF8()}catch(e){}};
+var _sy8=syncEd;syncEd=function(){_sy8();try{syncF8();if(AS.ed&&AS.ed.t==="questions"&&$("e-fac"))AS.ed.d.faculty=$("e-fac").value||null}catch(e){}};
 function saveNotes8(){syncEd();var d=AS.ed.d,n=d.options.map(function(_,i){return $("n8-"+i)?$("n8-"+i).value.trim():""});cl().from("questions").update({option_notes:n}).eq("id",AS.ed.id).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");d.option_notes=n;var q=DB.questions.filter(function(x){return x.id===AS.ed.id})[0];if(q)q.option_notes=n;applyCustom();refreshUI();toast("Notes saved","check","#3ccf91");renderAdmin()})}
 function editAnn8(id){var a=(AS8.list||[]).filter(function(x){return x.id===id})[0];if(!a)return;AS8.f={doc:a.document_id,page:String(a.page),text:a.source_text,anchor:a.anchor||"correct",ref:a.lesson_ref||"",id:a.id};AS8.msg="";renderAdmin()}
 function delAnn8(id){if(!twoTap(id))return;cl().from("annotations").delete().eq("id",id).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");AS8.list=(AS8.list||[]).filter(function(x){return x.id!==id});S8.ann[AS8.qid]=AS8.list;renderAdmin()})}
