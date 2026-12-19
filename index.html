@@ -724,6 +724,10 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .pw9nt{font-size:14px;color:var(--sub);margin:6px 2px}
 .pw9p{background:var(--p100);border:0;flex-direction:column;align-items:flex-start;gap:2px}.pw9p b{font-size:30px}
 .pw9r{background:var(--bg)}
+.ov9c.wide{max-width:780px}.ov9c.wide .pw9h{display:flex;gap:14px;align-items:center;padding:18px 24px}.ov9c.wide .pw9h .ov9i{margin:0;flex:none}.ov9c.wide .pw9h h2{font-size:22px}
+.pw9g{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin:0 24px!important}.pw9g .pw9s,.pw9g .pw9l{margin-left:0;margin-right:0}.pw9g .btn,.pw9g .pw9f,.pw9g .pw9p,.pw9g .pw9r{width:100%;box-sizing:border-box;margin-left:0;margin-right:0}.pw9g .pw9l li{padding:4px 0}.pw9g .pw9x{margin-left:0;margin-right:0}
+@media (max-width:760px){.pw9g{grid-template-columns:1fr}}
+.ov9c,.ov9c.wide{scrollbar-width:none}.ov9c::-webkit-scrollbar{display:none}
 .ov9c{scrollbar-width:thin;scrollbar-color:transparent transparent}.ov9c:hover{scrollbar-color:rgba(120,140,160,.45) transparent}
 .ov9c::-webkit-scrollbar{width:6px}.ov9c::-webkit-scrollbar-track{background:transparent;margin:14px 0}.ov9c::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}.ov9c:hover::-webkit-scrollbar-thumb{background:rgba(120,140,160,.45)}
 #ov9{scrollbar-width:none}#ov9::-webkit-scrollbar{display:none}
@@ -2863,18 +2867,17 @@ function saveConfirm9(){var f=$("cf-f").value,y=$("cf-y").value;if(!f||!y)return
 function stats9(){var p=AC9.p;if(!p)return{l:0,q:0};var l=DB.lessons.filter(function(x){var m=mOf(x.module_id);return m&&m.year_id===p.year_id}).length,q=(AC9.counts||[]).reduce(function(a,c){return a+c.n},0)+DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length;return{l:l,q:q}}
 function showPay9(o){if(!AC9.p||DB.role)return;o=o||{};var p=AC9.p,y=yOf(p.year_id),b=AC9.bundle,e=AC9.enr,st=stats9(),body="",ex=e&&e.status==="active",CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  var smp=DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length,priced=b&&b.price_da!=null;
- var head='<div class="pw9h"><div class="ov9i">'+LOCK9+'</div><h2>Unlock '+h(y?y.name:"your year")+'</h2><p>'+h(p.faculty)+' faculty</p></div><div class="pw9s"><div><b>'+st.q+'</b><span>questions</span></div><div><b>'+st.l+'</b><span>lessons</span></div>'+(b&&b.access_until?'<div><b>'+dt9(b.access_until)+'</b><span>access until</span></div>':'')+'</div>';
+ var head='<div class="pw9h"><div class="ov9i">'+LOCK9+'</div><div><h2>Unlock '+h(y?y.name:"your year")+'</h2><p>'+h(p.faculty)+' faculty</p></div></div><div class="pw9s"><div><b>'+st.q+'</b><span>questions</span></div><div><b>'+st.l+'</b><span>lessons</span></div>'+(b&&b.access_until?'<div><b>'+dt9(b.access_until)+'</b><span>access until</span></div>':'')+'</div>';
  var inc=['Every question with a full explanation','Why each wrong answer is wrong','The exact line highlighted in the lesson PDF','Your progress, mistakes and reviews tracked'];
  var list='<ul class="pw9l">'+inc.map(function(t){return '<li><i>'+CK+'</i>'+t+'</li>'}).join("")+'</ul>';
- if(e&&e.status==="pending")body=list+'<div class="pw9n ok"><b>Receipt received</b><span>We are checking your payment. You will get a notification here as soon as it is approved.</span></div>';
+ if(e&&e.status==="pending")body='<div class="pw9n ok"><b>Receipt received</b><span>We are checking your payment. You will get a notification here as soon as it is approved.</span></div>';
  else{
   if(e&&e.status==="rejected")body+='<div class="pw9n bad"><b>Your last receipt was not accepted</b><span>'+h(e.reason||"Please send a clear screenshot of the transfer.")+'</span></div>';
   if(ex)body+='<div class="pw9n bad"><b>Your access ended'+(e.expires_at?" on "+dt9(e.expires_at):"")+'</b><span>Renew to keep practising.</span></div>';
-  body+=list;
-  if(!priced)body+='<div class="pw9n soon"><b>Opening soon</b><span>The price for '+h(y?y.name:"your year")+' is not announced yet. '+(smp?"You can try the free sample questions in the meantime.":"Check back shortly.")+'</span></div>';
+    if(!priced)body+='<div class="pw9n soon"><b>Opening soon</b><span>The price for '+h(y?y.name:"your year")+' is not announced yet. '+(smp?"You can try the free sample questions in the meantime.":"Check back shortly.")+'</span></div>';
   else body+='<div class="pw9p"><span>One payment, access until '+(b.access_until?dt9(b.access_until):"the end of the year")+'</span><b>'+dzd9(b.price_da)+'</b></div><div class="pw9st"><div><i>1</i><span>Send the amount with BaridiMob to this RIP</span></div></div><div class="pw9r"><div><code id="rip9">'+h(AC9.rip||"not set yet")+'</code>'+(AC9.rip?'<i onclick="copyRip9()">Copy</i>':'')+'</div></div>'+(AC9.note?'<p class="pw9nt">'+h(AC9.note)+'</p>':'')+'<div class="pw9st"><div><i>2</i><span>Upload a screenshot of the transfer</span></div></div><input type="file" id="rc9" accept="image/*" class="pw9f"><div class="btn pri" style="margin-top:12px" id="rc9b" onclick="sendRcpt9()">Send receipt</div>'}
  var foot=(smp&&o.sample!==false?'<div class="btn sec" style="margin-top:10px" onclick="useSample9()">Try the '+smp+' free sample question'+(smp===1?'':'s')+'</div>':'')+'<div class="pw9x"><span onclick="showMove9()">I moved to a new year</span><span onclick="closeOv9()">Close</span></div>';
- AC9.pending=o;ov9(head+body+foot)}
+ AC9.pending=o;var hb=head.split('<div class="pw9s">'),hd=hb[0];ov9(hd+'<div class="pw9g"><div><div class="pw9s">'+hb[1]+list+'</div><div>'+body+foot+'</div></div>',false);var o9=$("ov9");if(o9)o9.firstChild.classList.add("wide")}
 function copyRip9(){var t=AC9.rip;try{navigator.clipboard.writeText(t).then(function(){toast("RIP copied","chk","#7ee08a")})}catch(e){}}
 function shrink9(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error("Could not read the image"))},"image/jpeg",.82)};im.onerror=function(){rej(new Error("That file is not an image"))};im.src=u})}
 function sendRcpt9(){var i=$("rc9"),f=i&&i.files[0];if(!f)return toast("Choose your screenshot first","flag","#ffd166");var b=$("rc9b");if(b){b.classList.add("dis");b.textContent="Sending\u2026"}
