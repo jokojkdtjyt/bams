@@ -739,6 +739,22 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 @media (max-width:650px){.la-h .fig.r{float:none;width:100%;margin:12px 0}}
 .la-map iframe{width:100%;height:min(70vh,600px);border:1px solid var(--line2);border-radius:12px;background:#fff}
 .la-lock{border:1.5px dashed var(--line2);border-radius:14px;padding:20px;text-align:center;background:var(--p100);margin:8px 0}.la-lock b{display:block;font-size:1.1em}.la-lock p{color:var(--sub);margin:6px 0 8px}.la-lock ul{list-style:none;padding:0;margin:0 0 14px}.la-lock li{padding:3px 0;color:var(--med)}.la-lock li::before{content:"\1F512";font-size:.8em;margin-right:8px}
+.la-wrap h2:has(.ed9b){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ed9b{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:500;opacity:.45;transition:opacity .15s}
+h2:hover .ed9b,.ed9b:focus-within{opacity:1}
+.ed9b i,.ed9bar i{font-style:normal;padding:5px 12px;border-radius:999px;background:var(--pri);color:var(--p500);cursor:pointer;white-space:nowrap}
+.ed9b i:hover,.ed9bar i:hover{filter:brightness(.95);box-shadow:0 1px 4px rgba(20,40,80,.15)}
+.ed9b i.bad{background:#fdecea;color:#c0392b}
+.la-info h4{display:flex;align-items:center;justify-content:space-between}
+.ed9bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:var(--bg);font-size:14px}
+.ed9bar span{color:var(--sub);margin-right:auto}
+.ed9{margin:12px 0 22px;padding:16px;border-radius:16px;background:var(--white);box-shadow:0 1px 2px rgba(20,40,80,.06),0 10px 28px rgba(20,40,80,.12)}
+.ed9ti{width:100%;box-sizing:border-box;font:inherit;font-size:22px;font-weight:700;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin-bottom:10px}
+.ed9tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;position:sticky;top:0;background:var(--white);padding:4px 0;z-index:2}
+.ed9k{padding:6px 12px;border-radius:10px;background:var(--bg);font-size:14px;cursor:pointer;user-select:none}.ed9k:hover{background:var(--pri);color:var(--p500)}
+.ed9c{min-height:140px;padding:14px;border-radius:12px;background:var(--bg);outline:none;border:1.5px solid transparent}.ed9c:focus{border-color:var(--p500);background:var(--white)}
+.ed9a{display:flex;gap:10px;margin-top:12px}
+.ed9ta{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
 .loc9{margin:4px 0 14px;padding:14px 16px;border-radius:14px;background:var(--pri)}
 .loc9p{font-size:15px;margin-bottom:8px}.loc9p b{color:var(--p500)}
 .loc9g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.loc9g label{margin:0;font-size:13px}
@@ -3084,7 +3100,7 @@ lesBuild=function(u,m,l){var A=_lb9(u,m,l),r=lesRow9(u,m,l);if(!r)return A;var b
 var _lm9=lesMins;lesMins=function(A){return A&&A.mins?A.mins:_lm9(A)};
 var _la9=lsnArticle;
 lsnArticle=function(u,m,l){var r=lesRow9(u,m,l);if(r&&!DB.tried[r.id]){fetchArt9(r.id);return '<div class="ln"><div class="la-wrap"><div class="la-bc"><a onclick="openLsn('+u+')">Lessons</a><span>\u203a</span><span>'+h(l)+'</span></div><p class="sub" style="padding:30px 4px">Opening the lesson\u2026</p></div></div>'}
- var o=_la9(u,m,l);return o.replace(/<p>\u2063H:([^<]+)<\/p>/g,function(_,k){return '<div class="la-h">'+(HT9[k]||"")+'</div>'})};
+ var o=_la9(u,m,l);o=o.replace(/<p>\u2063H:([^<]+)<\/p>/g,function(_,k){return '<div class="la-h">'+(HT9[k]||"")+'</div>'});return decor9(o,r)};
 var _rlp9=renderLessonPage;renderLessonPage=function(){_rlp9();hydrate9()};
 function hydrate9(){var im=[].slice.call(document.querySelectorAll("img[data-lm]"));if(!im.length||!cl())return;
  var need=[];im.forEach(function(i){var p=i.getAttribute("data-lm");if(!IMG9[p]&&need.indexOf(p)<0)need.push(p)});
@@ -3173,6 +3189,31 @@ function lu9(v){syncEd();var d=AS.ed.d;d._lu=v;d.module_id="";renderAdmin()}
 function lm9(v){syncEd();AS.ed.d.module_id=v;renderAdmin()}
 /* --- lessons that have an article but no questions yet still show in the Lessons tab --- */
 var _lx9=lessons;lessons=function(s,m){var o=_lx9(s,m);if(!(DB.lessons&&DB.lessons.length)||m==null||s==null||typeof SUBJ==="undefined"||!SUBJ[s])return o;var un=SUBJ[s][1],mn=MODS[m];DB.lessons.forEach(function(x){if(x.status!=="published"||x.article_status!=="published")return;var md=mOf(x.module_id);if(!md||md.name!==mn)return;var u=md.unit_id?uOf(md.unit_id):null,yy=yOf(md.year_id);if((u?u.name:(yy?yy.name:""))!==un)return;if(o.indexOf(x.title)<0)o.push(x.title)});return o};
+
+/* --- admin: edit a lesson right on its page --- */
+function decor9(o,r){if(!r||!(typeof isAdm==="function"&&isAdm()))return o;var b=DB.arts[r.id];if(!b||!b.sections)return o;var id=r.id,n=b.sections.length;
+ o=o.replace(/<h2 id="lsn-s(\d+)">([\s\S]*?)<\/h2>/g,function(m0,i,t){i=+i;if(i>=n)return m0;return '<h2 id="lsn-s'+i+'">'+t+'<span class="ed9b"><i onclick="edSec9(\''+id+'\','+i+')">Edit</i><i onclick="mvSec9(\''+id+'\','+i+',-1)" title="Move up">\u2191</i><i onclick="mvSec9(\''+id+'\','+i+',1)" title="Move down">\u2193</i><i onclick="addSec9(\''+id+'\','+i+')">+ Section below</i><i class="bad" onclick="delSec9(\''+id+'\','+i+')">Delete</i></span></h2>'});
+ o=o.replace('<h2 id="lsn-s0">','<div class="ed9bar"><span>Editing this lesson</span><i onclick="edLead9(\''+id+'\')">\u270e Edit intro</i><i onclick="edCard9(\''+id+'\')">\u270e Edit info card</i><i onclick="addSec9(\''+id+'\',-1)">+ Add section at top</i><i onclick="addSec9(\''+id+'\','+(n-1)+')">+ Add section at end</i></div><h2 id="lsn-s0">');
+ o=o.replace('<h4>At a glance</h4>','<h4>At a glance<span class="ed9b" style="opacity:1"><i onclick="edCard9(\''+id+'\')">Edit</i></span></h4>');return o}
+function secHtml9(s){if(s.html!==undefined)return s.html;var o="";(s.p||[]).forEach(function(p){o+="<p>"+h(p)+"</p>"});if(s.ul)o+="<ul>"+s.ul.map(function(i){return "<li>"+h(i)+"</li>"}).join("")+"</ul>";(s.ex||[]).forEach(function(e){o+="<p><b>"+h(e.stem)+"</b></p><p>Answer: "+h(e.ans)+"</p><p>"+h(e.why)+"</p>"});if(s.note)o+='<div class="cb b"><b>'+h(s.note.t)+"</b><p>"+h(s.note.x)+"</p></div>";return o}
+function save9(id,msg){var L=$("left"),y=L?L.scrollTop:0,b=DB.arts[id];return pushArt9(id,b).then(function(){delete DB.prev[id];toast(msg||"Saved","chk","#7ee08a");render();if(L)L.scrollTop=y},function(e){toast((e&&e.message)||"Could not save","clock","#ff6b6b");delete DB.arts[id];delete DB.tried[id];render()})}
+function busy9(){if(document.querySelector(".ed9")){toast("Save or cancel the open edit first","flag","#ffd166");return true}return false}
+function edSec9(id,i){if(busy9())return;var b=DB.arts[id],s=b.sections[i],h2=$("lsn-s"+i);if(!h2)return;var nodes=[],n=h2.nextElementSibling;while(n&&n.tagName!=="H2"){nodes.push(n);n=n.nextElementSibling}
+ var p=document.createElement("div");p.className="ed9";var tb=function(l,c,v,t){return '<span class="ed9k" title="'+t+'" onmousedown="event.preventDefault()" onclick="ex9(\''+c+'\''+(v?',\''+v+'\'':'')+')">'+l+'</span>'};
+ p.innerHTML='<input id="ed9t" class="ed9ti" value="'+esc(s.h||"")+'"><div class="ed9tb">'+tb("<b>B</b>","bold","","Bold")+tb("<i>I</i>","italic","","Italic")+tb("Heading","formatBlock","h3","Sub-heading")+tb("Text","formatBlock","p","Normal text")+tb("\u2022 List","insertUnorderedList","","Bullet list")+tb("1. List","insertOrderedList","","Numbered list")+'<span class="ed9k" onmousedown="event.preventDefault()" onclick="exLink9()">Link</span><span class="ed9k" onmousedown="event.preventDefault()" onclick="exBox9(\'b\')">Note box</span><span class="ed9k" onmousedown="event.preventDefault()" onclick="exBox9(\'r\')">Trap box</span>'+tb("Clear","removeFormat","","Remove formatting")+'</div><div id="ed9c" class="ed9c la-h" contenteditable="true">'+secHtml9(s)+'</div><div class="ed9a"><div class="btn pri sm" onclick="edSave9(\''+id+'\','+i+')">Save</div><div class="btn sec sm" onclick="render()">Cancel</div></div>';
+ h2.parentNode.insertBefore(p,h2);h2.style.display="none";nodes.forEach(function(x){x.style.display="none"});hydrate9();var c=$("ed9c");if(c)c.focus();p.scrollIntoView({block:"nearest"})}
+function ex9(c,v){document.execCommand(c,false,v||null)}
+function exLink9(){var u=prompt("Link address (https://...)");if(u&&/^https?:\/\//i.test(u))document.execCommand("createLink",false,u)}
+function exBox9(k){var t=String(window.getSelection()||"").trim()||"Write the note here";document.execCommand("insertHTML",false,'<div class="cb '+k+'"><p>'+h(t)+"</p></div><p><br></p>")}
+function edSave9(id,i){var b=DB.arts[id],c=$("ed9c").cloneNode(true);[].slice.call(c.querySelectorAll("img[data-lm]")).forEach(function(m){m.removeAttribute("src")});
+ var html=clean9(c.innerHTML),t=($("ed9t").value||"").trim()||"Section";b.sections[i]={h:t,html:html||"<p></p>"};save9(id,"Section saved")}
+function delSec9(id,i){if(busy9())return;var b=DB.arts[id];if(!confirm('Delete the section "'+b.sections[i].h+'"?'))return;b.sections.splice(i,1);save9(id,"Section deleted")}
+function mvSec9(id,i,d){if(busy9())return;var b=DB.arts[id],j=i+d;if(j<0||j>=b.sections.length)return;var t=b.sections[i];b.sections[i]=b.sections[j];b.sections[j]=t;save9(id,"Moved")}
+function addSec9(id,i){if(busy9())return;var b=DB.arts[id];b.sections.splice(i+1,0,{h:"New section",html:"<p>Write here\u2026</p>"});save9(id,"Section added").then(function(){setTimeout(function(){edSec9(id,i+1)},60)})}
+function edLead9(id){if(busy9())return;var b=DB.arts[id],e=document.querySelector(".la-lead");if(!e)return;var p=document.createElement("div");p.className="ed9";p.innerHTML='<label>Introduction</label><textarea id="ed9l" class="ed9ta" rows="4">'+h(b.lead||e.textContent||"")+'</textarea><div class="ed9a"><div class="btn pri sm" onclick="edLeadSave9(\''+id+'\')">Save</div><div class="btn sec sm" onclick="render()">Cancel</div></div>';e.parentNode.insertBefore(p,e);e.style.display="none";$("ed9l").focus()}
+function edLeadSave9(id){DB.arts[id].lead=($("ed9l").value||"").trim();save9(id,"Introduction saved")}
+function edCard9(id){if(busy9())return;var b=DB.arts[id],a=document.querySelector(".la-info");if(!a)return;var p=document.createElement("div");p.className="ed9";p.innerHTML='<label>Info card: one per line, Label | text</label><textarea id="ed9f" class="ed9ta" rows="6">'+h((b.facts||[]).map(function(f){return f[0]+" | "+f[1]}).join("\n"))+'</textarea><p class="sub" style="margin:4px 0 8px">Unit, module and question count are added automatically.</p><div class="ed9a"><div class="btn pri sm" onclick="edCardSave9(\''+id+'\')">Save</div><div class="btn sec sm" onclick="render()">Cancel</div></div>';a.parentNode.insertBefore(p,a);a.style.display="none"}
+function edCardSave9(id){DB.arts[id].facts=($("ed9f").value||"").split("\n").map(function(l){var i=l.indexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(function(f){return f&&f[0]&&f[1]});save9(id,"Info card saved")}
 
 start();
 </script>
