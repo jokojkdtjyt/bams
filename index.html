@@ -724,6 +724,19 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 .pw9nt{font-size:14px;color:var(--sub);margin:6px 2px}
 .pw9p{background:var(--p100);border:0;flex-direction:column;align-items:flex-start;gap:2px}.pw9p b{font-size:30px}
 .pw9r{background:var(--bg)}
+.la-h{margin:6px 0 4px}.la-h::after{content:"";display:block;clear:both}
+.la-h h3{font-size:1.08em;margin:22px 0 8px;color:var(--p550)}.la-h h4{margin:16px 0 6px}.la-h p{margin:8px 0}.la-h ul,.la-h ol{padding-left:22px;margin:8px 0}.la-h li{margin:5px 0}
+.la-h .small{color:var(--sub);font-size:.9em}.la-h .tag9{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--p100);color:var(--p550)}
+.la-h .cb{padding:13px 16px;border-left:4px solid #6b9de8;background:#eaf2ff;border-radius:10px;margin:14px 0}.la-h .cb.t{background:#e8f6f3;border-color:#3eaa91}.la-h .cb.a{background:#fff4df;border-color:#e4a63a}.la-h .cb.r{background:#fff0f0;border-color:#d97575}.la-h .cb.p{background:#f3edff;border-color:#9b7bd3}
+.la-h .cb ul{margin:6px 0 0}.la-h .cb>:first-child{margin-top:0}.la-h .cb>:last-child{margin-bottom:0}
+.la-h table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94em;display:block;overflow-x:auto}.la-h th,.la-h td{border:1px solid var(--line2);padding:9px 12px;text-align:left;vertical-align:top}.la-h th{background:var(--p100);color:var(--text)}
+.la-h .fig{margin:12px 0}.la-h .fig img,.la-h img{max-width:100%;border-radius:10px}.la-h .fig.r{float:right;width:min(40%,330px);margin:4px 0 12px 20px}.la-h figcaption{font-size:.85em;color:var(--sub);margin-top:4px}
+@media (max-width:650px){.la-h .fig.r{float:none;width:100%;margin:12px 0}}
+.la-map iframe{width:100%;height:min(70vh,600px);border:1px solid var(--line2);border-radius:12px;background:#fff}
+.la-lock{border:1.5px dashed var(--line2);border-radius:14px;padding:20px;text-align:center;background:var(--p100);margin:8px 0}.la-lock b{display:block;font-size:1.1em}.la-lock p{color:var(--sub);margin:6px 0 8px}.la-lock ul{list-style:none;padding:0;margin:0 0 14px}.la-lock li{padding:3px 0;color:var(--med)}.la-lock li::before{content:"\1F512";font-size:.8em;margin-right:8px}
+.la-lock .ll-i{width:44px;height:44px;border-radius:13px;background:var(--white);color:var(--p550);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.bx9{border:var(--hair) solid var(--line2);border-radius:12px;padding:6px 14px 12px;margin-top:10px}
+
 .ov9c.wide{max-width:780px}.ov9c.wide .pw9h{display:flex;gap:14px;align-items:center;padding:18px 24px}.ov9c.wide .pw9h .ov9i{margin:0;flex:none}.ov9c.wide .pw9h h2{font-size:22px}
 .pw9g{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin:0 24px!important}.pw9g .pw9s,.pw9g .pw9l{margin-left:0;margin-right:0}.pw9g .btn,.pw9g .pw9f,.pw9g .pw9p,.pw9g .pw9r{width:100%;box-sizing:border-box;margin-left:0;margin-right:0}.pw9g .pw9l li{padding:4px 0}.pw9g .pw9x{margin-left:0;margin-right:0}
 @media (max-width:760px){.pw9g{grid-template-columns:1fr}}
@@ -2575,11 +2588,12 @@ function s7save(){syncEd();var E=AS.ed,d=E.d,t=E.t,row={},n;
   if(!E.id){row.year_id=d.year_id;if(t==="modules")row.unit_id=d.unit_id||null;row.position=nextPos(sibs(t,d))}}
  else if(t==="lessons"){if(!d.title.trim())return toast("Give it a title","flag","#ffd166");var c=Object.assign({},d.content||{});delete c.lead;delete c.facts;delete c.sections;
   var facts=(d._facts||"").split("\n").map(function(l){var i=l.indexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(Boolean),secs=txt2art(d._body);
-  if((d._lead||"").trim()||facts.length||secs.length){c.lead=d._lead.trim();c.facts=facts;c.sections=secs}
+  d._art=((d._lead||"").trim()||facts.length||secs.length)?{lead:(d._lead||"").trim(),facts:facts,sections:secs}:null;c={};
   row={title:d.title.trim(),content:c,status:d.status,article_status:d.article_status||"draft"};if(!E.id){row.module_id=d.module_id;row.position=nextPos(sibs(t,d))}}
  else{var opts=d.options.map(function(x){return x.trim()}),map={},o2=[];opts.forEach(function(x,i){if(x){map[i]=o2.length;o2.push(x)}});var cor=(d.correct||[]).filter(function(i){return map[i]!==undefined}).map(function(i){return map[i]});
   if(!d.stem.trim()||o2.length<2||!cor.length||!d.module_id)return toast("Needs a module, a question, 2+ options and a correct answer","flag","#ffd166");
   row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null,is_sample:!!d.is_sample};if(!E.id)row.position=nextPos(sibs(t,d))}
+ if(t==="lessons")return saveLesson9(E,row,d);
  V7do(E.id?cl().from(t).update(row).eq("id",E.id).select():cl().from(t).insert(row).select(),"Saved").then(function(ok){if(ok){AS.ed=null;AS.top=1;renderAdmin()}})}
 /* ---- Questions tab ---- */
 function qTab(){var f=AS.qf,ms=DB.modules.filter(function(m){return !f.y||m.year_id===f.y}).sort(function(a,b){return (a.position|0)-(b.position|0)}),
@@ -2830,7 +2844,7 @@ function isLk9(d){return !!(d&&d[9]&&String(d[9].id).indexOf("lk:")===0)}
 function dzd9(n){return n==null||n===""?"":String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
 function dt9(s){if(!s)return"";var d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function mail9(){return ((CLOUD.user&&CLOUD.user.email)||"").toLowerCase()}
-function sig9(){return (AC9.locked?"L":"U")+"|"+JSON.stringify(AC9.counts||[]).length+"|"+(AC9.p?AC9.p.year_id:"")}
+function sig9(){return (AC9.locked?"L":"U")+(AC9.lun?"l":"n")+"|"+JSON.stringify(AC9.counts||[]).length+"|"+(AC9.p?AC9.p.year_id:"")}
 function yrs9(){return DB.years.slice().sort(function(a,b){return (a.position|0)-(b.position|0)})}
 /* --- gate: load the student's access after every refresh --- */
 function loadAccess9(force){
@@ -2840,19 +2854,20 @@ function loadAccess9(force){
  return cl().rpc("my_access").then(function(r){
   if(!r||r.error||!r.data)return;var d=r.data;AC9.loaded=true;AC9.uid=CLOUD.user.id;
   if(!d.profile){AC9.p=null;AC9.locked=false;AC9.counts=[];showConfirm9();return}
-  AC9.p=d.profile;AC9.unlocked=!!d.unlocked;AC9.locked=!d.unlocked;AC9.bundle=d.bundle;AC9.enr=d.enrollment;AC9.counts=d.counts||[];AC9.rip=d.rip||"";AC9.note=d.note||"";
+  AC9.p=d.profile;AC9.L=d.lessons||{unlocked:false};AC9.lun=!!AC9.L.unlocked;AC9.unlocked=!!d.unlocked;AC9.locked=!d.unlocked;AC9.bundle=d.bundle;AC9.enr=d.enrollment;AC9.counts=d.counts||[];AC9.rip=d.rip||"";AC9.note=d.note||"";
   var y=yOf(d.profile.year_id);if(y){PF.fac=d.profile.faculty;PF.year=String(yNum(y));try{saveProfile()}catch(e){}}
   if(S.yf==="all")S.yf="";
   closeOv9(true);
   if(AC9.locked){try{indexedDB.deleteDatabase("bams_pdf")}catch(e){}}
-  var e=d.enrollment;if(e&&e.status==="active"&&!e.notified&&d.unlocked){toast("Welcome! Your access is now active.","chk","#7ee08a");cl().from("enrollments").update({notified:true}).eq("id",e.id).then(function(){})}
+  [[d.enrollment,d.unlocked,"question bank"],[AC9.L.enrollment,AC9.lun,"lessons"]].forEach(function(z){var e=z[0];if(e&&e.status==="active"&&!e.notified&&z[1]){toast("Welcome! Your "+z[2]+" access is now active.","chk","#7ee08a");cl().from("enrollments").update({notified:true}).eq("id",e.id).then(function(){})}});
   startPoll9()},function(){})}
 var _cr9=cloudRefresh;
 cloudRefresh=function(){return _cr9().then(function(){if(!CLOUD.user)return;var b=sig9();
- return loadAccess9().then(function(){if(isAdm()){applyVA9();loadPay9(true)}if(sig9()!==b||isAdm()){build7();if(["home","list","mods","lessons","lsn"].indexOf(S.v)>-1)render();refreshUI()}})})};
-function startPoll9(){clearInterval(POLL9);if(!AC9.locked||!AC9.enr||AC9.enr.status!=="pending")return;
- POLL9=setInterval(function(){loadAccess9(true).then(function(){if(!AC9.locked){clearInterval(POLL9);toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}else if(!AC9.enr||AC9.enr.status!=="pending"){clearInterval(POLL9);if(AC9.enr&&AC9.enr.status==="rejected")toast("Your receipt was not accepted. Tap Unlock for details.","flag","#ffd166")}})},45000)}
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&CLOUD.user&&!DB.role&&AC9.p&&AC9.locked&&AC9.enr&&AC9.enr.status==="pending")loadAccess9(true).then(function(){if(!AC9.locked){toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}})});
+ return loadAccess9().then(function(){if(isAdm()){applyVA9();loadPay9(true)}if(sig9()!==b){DB.arts={};DB.prev={};DB.tried={}}if(sig9()!==b||isAdm()){build7();if(["home","list","mods","lessons","lsn"].indexOf(S.v)>-1)render();refreshUI()}})})};
+function pend9(){return (AC9.locked&&AC9.enr&&AC9.enr.status==="pending")||(!AC9.lun&&AC9.L&&AC9.L.enrollment&&AC9.L.enrollment.status==="pending")}
+function startPoll9(){clearInterval(POLL9);if(!pend9())return;
+ POLL9=setInterval(function(){var b0=sig9();loadAccess9(true).then(function(){if(sig9()!==b0){clearInterval(POLL9);toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}else if(!pend9()){clearInterval(POLL9);toast("Your receipt was not accepted. Open Unlock for details.","flag","#ffd166")}})},45000)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&CLOUD.user&&!DB.role&&AC9.p&&pend9()){var b1=sig9();loadAccess9(true).then(function(){if(sig9()!==b1){toast("Your payment was approved. Welcome!","chk","#7ee08a");cloudRefresh()}})}});
 /* --- overlays --- */
 function ov9(html,block){var o=$("ov9");if(!o){o=document.createElement("div");o.id="ov9";document.body.appendChild(o)}o.setAttribute("data-b",block?"1":"");o.innerHTML='<div class="ov9c">'+html+'</div>';o.onclick=function(e){if(e.target===o&&!block)closeOv9()}}
 function closeOv9(onlyBlock){var o=$("ov9");if(!o)return;if(onlyBlock&&o.getAttribute("data-b")!=="1")return;o.parentNode.removeChild(o)}
@@ -2865,23 +2880,24 @@ function saveConfirm9(){var f=$("cf-f").value,y=$("cf-y").value;if(!f||!y)return
  cl().from("profiles").insert({user_id:CLOUD.user.id,email:mail9(),faculty:f,year_id:y}).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");closeOv9();loadAccess9(true).then(function(){build7();render();refreshUI();if(AC9.locked)showPay9()})})}
 /* --- the subscribe box --- */
 function stats9(){var p=AC9.p;if(!p)return{l:0,q:0};var l=DB.lessons.filter(function(x){var m=mOf(x.module_id);return m&&m.year_id===p.year_id}).length,q=(AC9.counts||[]).reduce(function(a,c){return a+c.n},0)+DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length;return{l:l,q:q}}
-function showPay9(o){if(!AC9.p||DB.role)return;o=o||{};var p=AC9.p,y=yOf(p.year_id),b=AC9.bundle,e=AC9.enr,st=stats9(),body="",ex=e&&e.status==="active",CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
- var smp=DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length,priced=b&&b.price_da!=null;
- var head='<div class="pw9h"><div class="ov9i">'+LOCK9+'</div><div><h2>Unlock '+h(y?y.name:"your year")+'</h2><p>'+h(p.faculty)+' faculty</p></div></div><div class="pw9s"><div><b>'+st.q+'</b><span>questions</span></div><div><b>'+st.l+'</b><span>lessons</span></div>'+(b&&b.access_until?'<div><b>'+dt9(b.access_until)+'</b><span>access until</span></div>':'')+'</div>';
- var inc=['Every question with a full explanation','Why each wrong answer is wrong','The exact line highlighted in the lesson PDF','Your progress, mistakes and reviews tracked'];
+function showPay9(o){if(!AC9.p||DB.role)return;o=o||{};var prod=o.product==="lessons"?"lessons":"qbank",LS=prod==="lessons",p=AC9.p,y=yOf(p.year_id),b=LS?(AC9.L&&AC9.L.bundle):AC9.bundle,e=LS?(AC9.L&&AC9.L.enrollment):AC9.enr,st=stats9(),body="",ex=e&&e.status==="active",CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ var smp=LS?0:DB.questions.filter(function(x){var m=mOf(x.module_id);return x.is_sample&&m&&m.year_id===p.year_id}).length,priced=b&&b.price_da!=null,nl=DB.lessons.filter(function(x){var m=mOf(x.module_id);return x.article_status==="published"&&m&&m.year_id===p.year_id}).length;
+ var head='<div class="pw9h"><div class="ov9i">'+LOCK9+'</div><div><h2>Unlock '+h(y?y.name:"your year")+(LS?" lessons":"")+'</h2><p>'+h(p.faculty)+' faculty</p></div></div><div class="pw9s">'+(LS?'<div><b>'+nl+'</b><span>lessons</span></div><div><b>'+st.l+'</b><span>topics</span></div>':'<div><b>'+st.q+'</b><span>questions</span></div><div><b>'+st.l+'</b><span>lessons</span></div>')+(b&&b.access_until?'<div><b>'+dt9(b.access_until)+'</b><span>access until</span></div>':'')+'</div>';
+ var inc=LS?['Full written lessons, section by section','Tables, images and colour-coded exam traps','Interactive mind map for each lesson','Linked to the questions in the question bank']:['Every question with a full explanation','Why each wrong answer is wrong','The exact line highlighted in the lesson PDF','Your progress, mistakes and reviews tracked'];
  var list='<ul class="pw9l">'+inc.map(function(t){return '<li><i>'+CK+'</i>'+t+'</li>'}).join("")+'</ul>';
  if(e&&e.status==="pending")body='<div class="pw9n ok"><b>Receipt received</b><span>We are checking your payment. You will get a notification here as soon as it is approved.</span></div>';
  else{
   if(e&&e.status==="rejected")body+='<div class="pw9n bad"><b>Your last receipt was not accepted</b><span>'+h(e.reason||"Please send a clear screenshot of the transfer.")+'</span></div>';
-  if(ex)body+='<div class="pw9n bad"><b>Your access ended'+(e.expires_at?" on "+dt9(e.expires_at):"")+'</b><span>Renew to keep practising.</span></div>';
-    if(!priced)body+='<div class="pw9n soon"><b>Opening soon</b><span>The price for '+h(y?y.name:"your year")+' is not announced yet. '+(smp?"You can try the free sample questions in the meantime.":"Check back shortly.")+'</span></div>';
+  if(ex)body+='<div class="pw9n bad"><b>Your access ended'+(e.expires_at?" on "+dt9(e.expires_at):"")+'</b><span>Renew to keep going.</span></div>';
+  if(!priced)body+='<div class="pw9n soon"><b>Opening soon</b><span>The price for '+h(y?y.name:"your year")+(LS?" lessons":"")+' is not announced yet. '+(smp?"You can try the free sample questions in the meantime.":"Check back shortly.")+'</span></div>';
   else body+='<div class="pw9p"><span>One payment, access until '+(b.access_until?dt9(b.access_until):"the end of the year")+'</span><b>'+dzd9(b.price_da)+'</b></div><div class="pw9st"><div><i>1</i><span>Send the amount with BaridiMob to this RIP</span></div></div><div class="pw9r"><div><code id="rip9">'+h(AC9.rip||"not set yet")+'</code>'+(AC9.rip?'<i onclick="copyRip9()">Copy</i>':'')+'</div></div>'+(AC9.note?'<p class="pw9nt">'+h(AC9.note)+'</p>':'')+'<div class="pw9st"><div><i>2</i><span>Upload a screenshot of the transfer</span></div></div><input type="file" id="rc9" accept="image/*" class="pw9f"><div class="btn pri" style="margin-top:12px" id="rc9b" onclick="sendRcpt9()">Send receipt</div>'}
- var foot=(smp&&o.sample!==false?'<div class="btn sec" style="margin-top:10px" onclick="useSample9()">Try the '+smp+' free sample question'+(smp===1?'':'s')+'</div>':'')+'<div class="pw9x"><span onclick="showMove9()">I moved to a new year</span><span onclick="closeOv9()">Close</span></div>';
- AC9.pending=o;var hb=head.split('<div class="pw9s">'),hd=hb[0];ov9(hd+'<div class="pw9g"><div><div class="pw9s">'+hb[1]+list+'</div><div>'+body+foot+'</div></div>',false);var o9=$("ov9");if(o9)o9.firstChild.classList.add("wide")}
+ var other=LS?(AC9.locked?'<span onclick="showPay9({product:\'qbank\'})">Question bank</span>':''):((AC9.lun?'':'<span onclick="showPay9({product:\'lessons\'})">Lessons</span>')),
+ foot=(smp&&o.sample!==false?'<div class="btn sec" style="margin-top:10px" onclick="useSample9()">Try the '+smp+' free sample question'+(smp===1?'':'s')+'</div>':'')+'<div class="pw9x"><span onclick="showMove9()">I moved to a new year</span>'+other+'<span onclick="closeOv9()">Close</span></div>';
+ o.product=prod;AC9.pending=o;var hb=head.split('<div class="pw9s">'),hd=hb[0];ov9(hd+'<div class="pw9g"><div><div class="pw9s">'+hb[1]+list+'</div><div>'+body+foot+'</div></div>',false);var o9=$("ov9");if(o9)o9.firstChild.classList.add("wide")}
 function copyRip9(){var t=AC9.rip;try{navigator.clipboard.writeText(t).then(function(){toast("RIP copied","chk","#7ee08a")})}catch(e){}}
 function shrink9(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error("Could not read the image"))},"image/jpeg",.82)};im.onerror=function(){rej(new Error("That file is not an image"))};im.src=u})}
 function sendRcpt9(){var i=$("rc9"),f=i&&i.files[0];if(!f)return toast("Choose your screenshot first","flag","#ffd166");var b=$("rc9b");if(b){b.classList.add("dis");b.textContent="Sending\u2026"}
- shrink9(f).then(function(blob){var path=CLOUD.user.id+"/"+Date.now()+".jpg";return cl().storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"}).then(function(r){if(r.error)throw r.error;return cl().from("enrollments").insert({user_id:CLOUD.user.id,email:mail9(),faculty:AC9.p.faculty,year_id:AC9.p.year_id,amount:AC9.bundle.price_da,receipt_path:path,status:"pending"})})})
+ shrink9(f).then(function(blob){var path=CLOUD.user.id+"/"+Date.now()+".jpg";return cl().storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"}).then(function(r){if(r.error)throw r.error;return cl().from("enrollments").insert({user_id:CLOUD.user.id,email:mail9(),faculty:AC9.p.faculty,year_id:AC9.p.year_id,amount:((AC9.pending&&AC9.pending.product==="lessons")?AC9.L.bundle:AC9.bundle).price_da,product:(AC9.pending&&AC9.pending.product)||"qbank",receipt_path:path,status:"pending"})})})
   .then(function(r){if(r.error)throw r.error;toast("Receipt sent. We will confirm soon.","chk","#7ee08a");return loadAccess9(true)}).then(function(){showPay9(AC9.pending)})
   .catch(function(e){toast((e&&e.message)||"Could not send","clock","#ff6b6b");if(b){b.classList.remove("dis");b.textContent="Send receipt"}})}
 function useSample9(){closeOv9();AC9.sample=true;var a=AC9.lastOpen;if(a)openBlock.apply(null,a)}
@@ -2910,10 +2926,11 @@ var _rr9=renderRail;renderRail=function(){_rr9();var r=$("rail");if(!r)return;[]
 /* --- account row in Settings --- */
 var _ab9=adminBlock;adminBlock=function(s2){var o=_ab9(s2);if(CLOUD.on&&CLOUD.user&&AC9.p&&!DB.role){var y=yOf(AC9.p.year_id);o+='<div class="srow" style="margin-top:10px"><div style="flex:1;min-width:0"><div class="t">'+h(AC9.p.faculty)+' \u00b7 '+h(y?y.name:"")+'</div><div class="s">'+(AC9.locked?"Not unlocked yet":"Access active"+(AC9.enr&&AC9.enr.expires_at?" until "+dt9(AC9.enr.expires_at):""))+'</div></div><div class="btn sec sm" onclick="closeSheet();'+(AC9.locked?"showPay9({sample:false})":"showMove9()")+'">'+(AC9.locked?"Unlock":"New year")+'</div></div>'}return o};
 /* --- Studio: free sample flag on a question --- */
-var _ed9=editor7;editor7=function(){var o=_ed9();try{if(AS.ed&&AS.ed.t==="questions")o+='<div class="adc ed7"><h3>Free sample</h3><label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="e-smp"'+(AS.ed.d.is_sample?" checked":"")+' style="width:20px;height:20px"> Students who have not paid can try this question</label><p class="sub" style="margin-top:6px">Keep this to a few questions per year. The rest stay locked until the student pays.</p></div>'}catch(e){}return o};
+function inject9(o,card){var i=o.lastIndexOf('<div class="adr" style="margin-top:16px">');if(i<0)return o+card;return o.slice(0,i)+'</div>'+card+'<div class="adc ed7">'+o.slice(i)}
+var _ed9=editor7;editor7=function(){var o=_ed9();try{if(AS.ed&&AS.ed.t==="questions")o=inject9(o,'<div class="adc ed7"><h3>Free sample</h3><label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="e-smp"'+(AS.ed.d.is_sample?" checked":"")+' style="width:20px;height:20px"> Students who have not paid can try this question</label><p class="sub" style="margin-top:6px">Keep this to a few questions per year. The rest stay locked until the student pays.</p></div>')}catch(e){}return o};
 var _sy9=syncEd;syncEd=function(){_sy9();try{if(AS.ed&&AS.ed.t==="questions"&&$("e-smp"))AS.ed.d.is_sample=$("e-smp").checked}catch(e){}};
 /* --- Studio: Access tab (faculty -> years) --- */
-function bOf9(f,y){return (AS9.bundles||[]).filter(function(b){return b.faculty===f&&b.year_id===y})[0]}
+function bOf9(f,y,pr){pr=pr||"qbank";return (AS9.bundles||[]).filter(function(b){return b.faculty===f&&b.year_id===y&&(b.product||"qbank")===pr})[0]}
 function loadBundles9(){cl().from("bundles").select("*").then(function(r){AS9.bundles=(r&&r.data)||[];if(AD.tab==="access")renderAdmin()});cl().from("app_settings").select("*").then(function(r){AS9.set={};((r&&r.data)||[]).forEach(function(x){AS9.set[x.key]=x.value});if(AD.tab==="access")renderAdmin()})}
 function mode9(b){return !b?"paid":b.free_forever?"forever":(b.free_from&&b.free_until?"window":"paid")}
 function pill9(b){if(!b)return '<span class="pill8 w">Not set</span>';var m=mode9(b);if(m==="forever")return '<span class="pill8 ok">Free forever</span>';if(m==="window"){var now=Date.now(),a=new Date(b.free_from).getTime(),z=new Date(b.free_until).getTime();return '<span class="pill8 ok">'+(now>=a&&now<=z?"Free until "+dt9(b.free_until):"Free "+dt9(b.free_from)+" \u2192 "+dt9(b.free_until))+'</span>'}return '<span class="pill8 '+(b.price_da==null?"w":"")+'">'+(b.price_da==null?"No price":"Paid \u00b7 "+dzd9(b.price_da))+'</span>'}
@@ -2922,37 +2939,123 @@ function accessTab9(){if(AS9.bundles===null||AS9.set===null){loadBundles9();retu
  if(!AS9.fac){
   o+='<div class="adc"><h3>Payment details</h3><p class="sub" style="margin-bottom:8px">Students see your BaridiMob RIP and the amount on the payment window.</p><div class="adg"><label>BaridiMob RIP<input id="st-rip" value="'+esc(AS9.set.baridimob_rip||"")+'" placeholder="Your RIP number"></label><label>Short note (optional)<input id="st-note" value="'+esc(AS9.set.payment_note||"")+'" placeholder="e.g. Send the exact amount"></label></div><div class="adr"><div class="btn pri sm" onclick="saveSet9()">Save</div></div></div>';
   var q=(AS9.q||"").toLowerCase(),fs=FAC.concat(["Other"]).filter(function(f){return !q||f.toLowerCase().indexOf(q)>-1});
-  o+='<div class="adc"><h3>Faculties</h3><input class="oin sm" placeholder="Search a faculty" value="'+esc(AS9.q)+'" oninput="filt9(this.value)" id="ac-q" style="margin-bottom:8px">'+fs.map(function(f){var n=ys.filter(function(y){var b=bOf9(f,y.id);return b&&(b.price_da!=null||b.free_forever||b.free_from)}).length;return '<div class="sr7 fr9" data-n="'+h(f.toLowerCase())+'"><div class="tt" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()"><b style="font-size:17px">'+h(f)+'</b><span>'+n+' of '+ys.length+' years set up</span></div><div class="acts"><div class="btn sec sm" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()">Open</div></div></div>'}).join("")+'</div>';
+  o+='<div class="adc"><h3>Faculties</h3><input class="oin sm" placeholder="Search a faculty" value="'+esc(AS9.q)+'" oninput="filt9(this.value)" id="ac-q" style="margin-bottom:8px">'+fs.map(function(f){var n=ys.filter(function(y){return ["qbank","lessons"].some(function(pr){var b=bOf9(f,y.id,pr);return b&&(b.price_da!=null||b.free_forever||b.free_from)})}).length;return '<div class="sr7 fr9" data-n="'+h(f.toLowerCase())+'"><div class="tt" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()"><b style="font-size:17px">'+h(f)+'</b><span>'+n+' of '+ys.length+' years set up</span></div><div class="acts"><div class="btn sec sm" onclick="AS9.fac=\''+f.replace(/'/g,"\\'")+'\';renderAdmin()">Open</div></div></div>'}).join("")+'</div>';
  }else{
-  o+='<div class="adc"><div class="adr" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+h(AS9.fac)+'</h3><div class="btn sec sm" onclick="AS9.fac=\'\';renderAdmin()">\u2039 All faculties</div></div><p class="sub" style="margin-top:6px">Set each year as paid or free. Free for a period is for campaigns: students get everything between the two dates.</p></div>';
-  ys.forEach(function(y){var b=bOf9(AS9.fac,y.id),m=mode9(b),d0=function(s){return s?String(s).slice(0,10):""};
-   o+='<div class="adc"><div class="adr" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">'+h(y.name)+'</h3>'+pill9(b)+'</div><div class="adg"><label>Access for this year<select id="ac-m-'+y.id+'" onchange="document.getElementById(\'ac-w-'+y.id+'\').style.display=this.value===\'window\'?\'\':\'none\'"><option value="paid"'+(m==="paid"?" selected":"")+'>Paid</option><option value="forever"'+(m==="forever"?" selected":"")+'>Free forever</option><option value="window"'+(m==="window"?" selected":"")+'>Free for a period</option></select></label><label>Price (DA)<input id="ac-p-'+y.id+'" type="number" min="0" value="'+(b&&b.price_da!=null?b.price_da:"")+'" placeholder="e.g. 3000"></label><label>Paid access lasts until<input id="ac-u-'+y.id+'" type="date" value="'+d0(b&&b.access_until)+'"></label></div><div class="adg" id="ac-w-'+y.id+'" style="'+(m==="window"?"":"display:none")+'"><label>Free from<input id="ac-f-'+y.id+'" type="date" value="'+d0(b&&b.free_from)+'"></label><label>Free until<input id="ac-t-'+y.id+'" type="date" value="'+d0(b&&b.free_until)+'"></label></div><div class="adr"><div class="btn pri sm" onclick="saveB9(\''+y.id+'\')">Save</div><div class="btn sec sm" onclick="saveB9(\''+y.id+'\',1)">Save for all faculties</div></div></div>'});
+  o+='<div class="adc"><div class="adr" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+h(AS9.fac)+'</h3><div class="btn sec sm" onclick="AS9.fac=\'\';renderAdmin()">\u2039 All faculties</div></div><p class="sub" style="margin-top:6px">Each year has two things you can sell separately: the question bank and the lessons. Set each one as paid or free. Free for a period is for campaigns.</p></div>';
+  ys.forEach(function(y){o+='<div class="adc"><h3 style="margin-bottom:4px">'+h(y.name)+'</h3>'+[["qbank","Question bank"],["lessons","Lessons"]].map(function(pp){var pr=pp[0],b=bOf9(AS9.fac,y.id,pr),m=mode9(b),k=y.id+"-"+pr,d0=function(s){return s?String(s).slice(0,10):""};
+   return '<div class="bx9"><div class="adr" style="justify-content:space-between;align-items:center;margin:8px 0"><b>'+pp[1]+'</b>'+pill9(b)+'</div><div class="adg"><label>Access<select id="ac-m-'+k+'" onchange="document.getElementById(\'ac-w-'+k+'\').style.display=this.value===\'window\'?\'\':\'none\'"><option value="paid"'+(m==="paid"?" selected":"")+'>Paid</option><option value="forever"'+(m==="forever"?" selected":"")+'>Free forever</option><option value="window"'+(m==="window"?" selected":"")+'>Free for a period</option></select></label><label>Price (DA)<input id="ac-p-'+k+'" type="number" min="0" value="'+(b&&b.price_da!=null?b.price_da:"")+'" placeholder="e.g. 3000"></label><label>Paid access lasts until<input id="ac-u-'+k+'" type="date" value="'+d0(b&&b.access_until)+'"></label></div><div class="adg" id="ac-w-'+k+'" style="'+(m==="window"?"":"display:none")+'"><label>Free from<input id="ac-f-'+k+'" type="date" value="'+d0(b&&b.free_from)+'"></label><label>Free until<input id="ac-t-'+k+'" type="date" value="'+d0(b&&b.free_until)+'"></label></div><div class="adr"><div class="btn pri sm" onclick="saveB9(\''+y.id+'\',\''+pr+'\')">Save</div><div class="btn sec sm" onclick="saveB9(\''+y.id+'\',\''+pr+'\',1)">Save for all faculties</div></div></div>'}).join("")+'</div>'});
  }
  return o}
-function saveB9(yid,all){var m=$("ac-m-"+yid).value,pr=$("ac-p-"+yid).value,au=$("ac-u-"+yid).value,ff=$("ac-f-"+yid).value,ft=$("ac-t-"+yid).value;
+function saveB9(yid,prod,all){var k=yid+"-"+prod,m=$("ac-m-"+k).value,pr=$("ac-p-"+k).value,au=$("ac-u-"+k).value,ff=$("ac-f-"+k).value,ft=$("ac-t-"+k).value;
  if(m==="window"&&(!ff||!ft))return toast("Choose the start and end dates","flag","#ffd166");
  if(m==="paid"&&pr==="")return toast("Enter the price in DA","flag","#ffd166");
  if(all&&!confirm("Apply this to every faculty for this year?"))return;
- var row={year_id:yid,price_da:pr===""?null:Math.max(0,parseInt(pr,10)||0),access_until:au||null,free_forever:m==="forever",free_from:m==="window"?new Date(ff+"T00:00:00").toISOString():null,free_until:m==="window"?new Date(ft+"T23:59:59").toISOString():null,updated_at:new Date().toISOString()},
+ var row={year_id:yid,product:prod,price_da:pr===""?null:Math.max(0,parseInt(pr,10)||0),access_until:au||null,free_forever:m==="forever",free_from:m==="window"?new Date(ff+"T00:00:00").toISOString():null,free_until:m==="window"?new Date(ft+"T23:59:59").toISOString():null,updated_at:new Date().toISOString()},
  rows=(all?FAC.concat(["Other"]):[AS9.fac]).map(function(f){return Object.assign({faculty:f},row)});
- cl().from("bundles").upsert(rows,{onConflict:"faculty,year_id"}).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast("Saved","chk","#7ee08a");loadBundles9()})}
+ cl().from("bundles").upsert(rows,{onConflict:"faculty,year_id,product"}).select().then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast("Saved","chk","#7ee08a");loadBundles9()})}
 function saveSet9(){var a=$("st-rip").value.trim(),b=$("st-note").value.trim();Promise.all([cl().from("app_settings").update({value:a}).eq("key","baridimob_rip").select(),cl().from("app_settings").update({value:b}).eq("key","payment_note").select()]).then(function(rs){var er=rs.filter(function(r){return r.error})[0];if(er)return toast(er.error.message,"clock","#ff6b6b");toast("Saved","chk","#7ee08a");loadBundles9()})}
 /* --- Studio: Payments tab --- */
 function loadPay9(quiet){if(!cl()||!DB.role)return;cl().from("enrollments").select("*").order("submitted_at",{ascending:false}).limit(300).then(function(r){AS9.pay=(r&&r.data)||[];var n=AS9.pay.filter(function(x){return x.status==="pending"}).length,ch=n!==AS9.np;AS9.np=n;if(AD.tab==="pay"||(ch&&!AS.ed&&!$("admin").classList.contains("gone")))renderAdmin()})}
 function payTab9(){if(AS9.pay===null){loadPay9();return '<div class="adc"><p class="sub">Loading\u2026</p></div>'}
  var f=AS9.pf,l=AS9.pay.filter(function(x){return f==="all"||x.status===f}),cnt=function(s){return AS9.pay.filter(function(x){return x.status===s}).length};
  var o='<div class="adc"><h3>Payments</h3><div class="adt" style="padding:0;margin:0">'+[["pending","Waiting"],["active","Approved"],["rejected","Rejected"],["all","All"]].map(function(t){return '<div class="pill'+(f===t[0]?" on":"")+'" onclick="AS9.pf=\''+t[0]+'\';renderAdmin()">'+t[1]+(t[0]!=="all"?" ("+cnt(t[0])+")":"")+'</div>'}).join("")+'</div></div><div class="adc">';
- o+=l.map(function(x){var y=yOf(x.year_id);return '<div class="sr7"><div class="tt"><b style="font-size:16px">'+h(x.email)+'</b><span>'+h(x.faculty)+' \u00b7 '+h(y?y.name:"")+' \u00b7 '+dzd9(x.amount)+' \u00b7 '+dt9(x.submitted_at)+(x.status==="active"&&x.expires_at?' \u00b7 until '+dt9(x.expires_at):'')+(x.reason?' \u00b7 '+h(x.reason):'')+'</span></div><div class="acts"><span class="pill8 '+(x.status==="active"?"ok":x.status==="pending"?"w":"")+'">'+(x.status==="active"?"Approved":x.status==="pending"?"Waiting":"Rejected")+'</span><div class="btn sec sm" onclick="viewRc9(\''+x.id+'\')">Receipt</div>'+(x.status!=="active"?'<div class="btn pri sm" onclick="decide9(\''+x.id+'\',1)">Approve</div>':'')+(x.status==="pending"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="decide9(\''+x.id+'\',0)">Reject</div>':'')+'</div></div>'}).join("")||'<p class="sub">Nothing here.</p>';
+ o+=l.map(function(x){var y=yOf(x.year_id);return '<div class="sr7"><div class="tt"><b style="font-size:16px">'+h(x.email)+'</b><span>'+h(x.faculty)+' \u00b7 '+h(y?y.name:"")+' \u00b7 '+(x.product==="lessons"?"Lessons":"Question bank")+' \u00b7 '+dzd9(x.amount)+' \u00b7 '+dt9(x.submitted_at)+(x.status==="active"&&x.expires_at?' \u00b7 until '+dt9(x.expires_at):'')+(x.reason?' \u00b7 '+h(x.reason):'')+'</span></div><div class="acts"><span class="pill8 '+(x.status==="active"?"ok":x.status==="pending"?"w":"")+'">'+(x.status==="active"?"Approved":x.status==="pending"?"Waiting":"Rejected")+'</span><div class="btn sec sm" onclick="viewRc9(\''+x.id+'\')">Receipt</div>'+(x.status!=="active"?'<div class="btn pri sm" onclick="decide9(\''+x.id+'\',1)">Approve</div>':'')+(x.status==="pending"?'<div class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" onclick="decide9(\''+x.id+'\',0)">Reject</div>':'')+'</div></div>'}).join("")||'<p class="sub">Nothing here.</p>';
  return o+'</div>'}
 function viewRc9(id){var x=AS9.pay.filter(function(r){return r.id===id})[0];if(!x||!x.receipt_path)return;cl().storage.from("receipts").createSignedUrl(x.receipt_path,300).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");ov9('<h2 style="margin-bottom:4px">'+h(x.email)+'</h2><p class="sub" style="margin-bottom:10px">'+dzd9(x.amount)+' \u00b7 '+h(x.faculty)+'</p><img src="'+r.data.signedUrl+'" style="width:100%;border-radius:10px;border:1px solid var(--line)"><div class="pw9x"><span onclick="closeOv9()">Close</span></div>')})}
 function decide9(id,ok){var x=AS9.pay.filter(function(r){return r.id===id})[0];if(!x)return;var upd;
- if(ok){var b=bOf9(x.faculty,x.year_id),finish=function(){var ex=b&&b.access_until?new Date(b.access_until+"T23:59:59").toISOString():null;return cl().from("enrollments").update({status:"active",expires_at:ex,reason:null,decided_at:new Date().toISOString(),decided_by:mail9()}).eq("id",id).select()};
-  upd=(AS9.bundles===null?cl().from("bundles").select("*").then(function(r){AS9.bundles=(r&&r.data)||[];b=bOf9(x.faculty,x.year_id)}):Promise.resolve()).then(finish)}
+ if(ok){var b=bOf9(x.faculty,x.year_id,x.product),finish=function(){var ex=b&&b.access_until?new Date(b.access_until+"T23:59:59").toISOString():null;return cl().from("enrollments").update({status:"active",expires_at:ex,reason:null,decided_at:new Date().toISOString(),decided_by:mail9()}).eq("id",id).select()};
+  upd=(AS9.bundles===null?cl().from("bundles").select("*").then(function(r){AS9.bundles=(r&&r.data)||[];b=bOf9(x.faculty,x.year_id,x.product)}):Promise.resolve()).then(finish)}
  else{var rs=prompt("Why is it rejected? (the student will read this)","The screenshot is unclear or the amount is wrong");if(rs===null)return;upd=cl().from("enrollments").update({status:"rejected",reason:rs,decided_at:new Date().toISOString(),decided_by:mail9()}).eq("id",id).select()}
  upd.then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");toast(ok?"Approved":"Rejected","chk","#7ee08a");loadPay9()})}
 
 function filt9(v){AS9.q=v;v=(v||"").toLowerCase();[].forEach.call(document.querySelectorAll(".fr9"),function(e){e.style.display=e.getAttribute("data-n").indexOf(v)>-1?"":"none"})}
 var _dp9=dailyPair;dailyPair=function(){if(!(AC9.locked&&!isAdm()))return _dp9();var f=[];Q.forEach(function(a,s){a.forEach(function(d,q){if(!isLk9(d))f.push([s,q])})});return f.length?f[Math.floor(Date.now()/864e5)%f.length]:_dp9()};
+
+/* ---------- v10: lessons as a second product (HTML import, preview, lock) ---------- */
+DB.arts={};DB.prev={};DB.tried={};var HT9={},IMG9={};
+function lunl9(){return (typeof isAdm==="function"&&isAdm())||!!AC9.lun}
+function lesRow9(u,m,l){var mn=MODS[m],lt=String(l).toLowerCase();return DB.lessons.filter(function(x){var md=mOf(x.module_id);return (x.title||"").toLowerCase()===lt&&md&&md.name===mn})[0]||null}
+function fetchArt9(id){DB.tried[id]=1;var c=cl();if(!c)return Promise.resolve();
+ return Promise.all([c.from("lesson_articles").select("body").eq("lesson_id",id).maybeSingle(),c.from("lesson_previews").select("body").eq("lesson_id",id).maybeSingle()]).then(function(r){if(r[0]&&r[0].data)DB.arts[id]=r[0].data.body;if(r[1]&&r[1].data)DB.prev[id]=r[1].data.body;if(S.v==="lsn")render();if(AS.ed&&AS.ed.id===id&&!AS.ed.d._imp)renderAdmin()},function(){})}
+function mapHtml9(mp){var u=mp&&mp.url;if(!u||!/^https:\/\//i.test(u))return "";return '<div class="la-map"><iframe src="'+h(u)+'" loading="lazy" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" title="Mind map"></iframe></div><p class="small" style="margin-top:8px"><a href="'+h(u)+'" target="_blank" rel="noopener noreferrer">Open the mind map in a new tab</a></p>'}
+function lockHtml9(A){var hs=(A.heads||[]).slice(1);return '<div class="la-lock"><div class="ll-i">'+LOCK9+'</div><b>Unlock the full lesson</b><p>'+(hs.length?'The rest of this lesson covers:':'Get the full lesson with tables, images and the mind map.')+'</p>'+(hs.length?'<ul>'+hs.map(function(x){return '<li>'+h(x)+'</li>'}).join("")+'</ul>':'')+'<div class="ln-btn pri" onclick="showPay9({product:\'lessons\'})">Unlock lessons</div></div>'}
+var _lb9=lesBuild;
+lesBuild=function(u,m,l){var A=_lb9(u,m,l),r=lesRow9(u,m,l);if(!r)return A;var body=DB.arts[r.id],lock=false;if(!body&&DB.prev[r.id]){body=DB.prev[r.id];lock=true}if(!body)return A;
+ A.lead=body.lead||A.lead;A.facts=body.facts||[];A.authored=true;A.mins=body.mins;A.rid=r.id;A.heads=body.heads||[];
+ A.sections=(body.sections||[]).map(function(x,i){if(x.html!==undefined){var k=r.id+":"+i;HT9[k]=x.html;return {h:x.h,p:["\u2063H:"+k]}}return x});
+ if(body.map&&!lock&&mapHtml9(body.map)){HT9[r.id+":map"]=mapHtml9(body.map);A.sections.push({h:"Mind map",p:["\u2063H:"+r.id+":map"]})}
+ if(lock){HT9[r.id+":lock"]=lockHtml9(A);A.sections.push({h:"Full lesson",p:["\u2063H:"+r.id+":lock"]})}
+ return A};
+var _lm9=lesMins;lesMins=function(A){return A&&A.mins?A.mins:_lm9(A)};
+var _la9=lsnArticle;
+lsnArticle=function(u,m,l){var r=lesRow9(u,m,l);if(r&&!DB.tried[r.id]){fetchArt9(r.id);return '<div class="ln"><div class="la-wrap"><div class="la-bc"><a onclick="openLsn('+u+')">Lessons</a><span>\u203a</span><span>'+h(l)+'</span></div><p class="sub" style="padding:30px 4px">Opening the lesson\u2026</p></div></div>'}
+ var o=_la9(u,m,l);return o.replace(/<p>\u2063H:([^<]+)<\/p>/g,function(_,k){return '<div class="la-h">'+(HT9[k]||"")+'</div>'})};
+var _rlp9=renderLessonPage;renderLessonPage=function(){_rlp9();hydrate9()};
+function hydrate9(){var im=[].slice.call(document.querySelectorAll("img[data-lm]"));if(!im.length||!cl())return;
+ var need=[];im.forEach(function(i){var p=i.getAttribute("data-lm");if(!IMG9[p]&&need.indexOf(p)<0)need.push(p)});
+ var go=function(){im.forEach(function(i){var u=IMG9[i.getAttribute("data-lm")];if(u)i.src=u})};if(!need.length)return go();
+ cl().storage.from("lesson-media").createSignedUrls(need,3600).then(function(r){(r.data||[]).forEach(function(x){if(x.signedUrl)IMG9[x.path]=x.signedUrl});go()})}
+/* --- cleaning pasted HTML --- */
+var OKT9={H3:1,H4:1,H5:1,P:1,UL:1,OL:1,LI:1,STRONG:1,EM:1,B:1,I:1,U:1,BR:1,TABLE:1,THEAD:1,TBODY:1,TFOOT:1,TR:1,TH:1,TD:1,CAPTION:1,COLGROUP:1,COL:1,DIV:1,SPAN:1,A:1,IMG:1,FIGURE:1,FIGCAPTION:1,BLOCKQUOTE:1,HR:1,SMALL:1,CODE:1,SUP:1,SUB:1,MARK:1};
+var DROP9={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,FORM:1,LINK:1,META:1,NAV:1,HEADER:1,FOOTER:1,INPUT:1,BUTTON:1,SELECT:1,TEXTAREA:1,SVG:1,CANVAS:1,VIDEO:1,AUDIO:1,NOSCRIPT:1,TITLE:1,HEAD:1};
+var CLS9={callout:"cb b",x:"cb b",base1:"cb b",y:"cb t",base2:"cb t",base3:"cb a",trap:"cb r",note:"cb p",small:"small",tag:"tag9",fig:"fig",r:"r",l:"l",cb:"cb",b:"b",t:"t",a:"a",p:"p"};
+function clean9(src,pend){var d=new DOMParser().parseFromString("<body>"+src+"</body>","text/html");
+ function unwrap(e){while(e.firstChild)e.parentNode.insertBefore(e.firstChild,e);e.parentNode.removeChild(e)}
+ function walk(n){[].slice.call(n.children).forEach(function(e){var t=e.tagName;if(DROP9[t]){e.parentNode.removeChild(e);return}
+  if(e.classList&&e.classList.contains("maplink")){e.parentNode.removeChild(e);return}
+  walk(e);
+  if(!OKT9[t]){if(t==="H1"||t==="H2"){var h3=d.createElement("h3");while(e.firstChild)h3.appendChild(e.firstChild);e.parentNode.replaceChild(h3,e)}else unwrap(e);return}
+  var cls=[],tk=(e.getAttribute("class")||"").split(/\s+/);if(/\b(x|y|base1|base2|base3|trap|note)\b/.test(tk.join(" ")))tk=tk.filter(function(c){return c!=="callout"});tk.forEach(function(c){if(CLS9[c])CLS9[c].split(" ").forEach(function(z){if(cls.indexOf(z)<0)cls.push(z)})});
+  var keep={};if(t==="A"){var hr=e.getAttribute("href")||"";if(/^https?:\/\//i.test(hr)){keep.href=hr;keep.target="_blank";keep.rel="noopener noreferrer"}else{unwrap(e);return}}
+  if(t==="IMG"){var sr=e.getAttribute("src")||"",lm=e.getAttribute("data-lm")||"";if(/^[0-9a-f-]{36}\/[\w.\-]+$/i.test(lm))keep["data-lm"]=lm;else if(/^data:image\//i.test(sr)&&pend){pend.push(sr);keep["data-pend"]=String(pend.length-1)}else if(/^https:\/\//i.test(sr))keep.src=sr;else{e.parentNode.removeChild(e);return}keep.alt=(e.getAttribute("alt")||"").slice(0,200);keep.loading="lazy"}
+  if(t==="TD"||t==="TH"){["colspan","rowspan"].forEach(function(a){var v=e.getAttribute(a);if(/^\d{1,2}$/.test(v||""))keep[a]=v})}
+  [].slice.call(e.attributes).map(function(a){return a.name}).forEach(function(a){e.removeAttribute(a)});
+  Object.keys(keep).forEach(function(a){e.setAttribute(a,keep[a])});if(cls.length)e.setAttribute("class",cls.join(" "))})}
+ walk(d.body);return d.body.innerHTML.trim()}
+function txt9(html){var d=document.createElement("div");d.innerHTML=html;return (d.textContent||"")}
+function words9(b){var w=0;(b.sections||[]).forEach(function(s){w+=(s.html!==undefined?txt9(s.html):((s.p||[]).join(" ")+" "+(s.ul||[]).join(" "))).split(/\s+/).filter(Boolean).length});return w}
+function parseLesson9(src){var d=new DOMParser().parseFromString(src,"text/html"),pend=[],q=function(x){return d.querySelector(x)},out=[],mapUrl=null,
+  title=((q(".hero h1")||q("h1")||{}).textContent||"").trim(),lead=((q(".hero p")||{}).textContent||"").trim();
+ var secs=[].slice.call(d.querySelectorAll("section"));
+ if(!secs.length){var cur=null;[].slice.call(d.body.children).forEach(function(e){if(e.tagName==="H2"){cur=d.createElement("section");cur.appendChild(e.cloneNode(true));secs.push(cur)}else if(cur&&!/^(HEADER|NAV|FOOTER|SCRIPT|STYLE)$/.test(e.tagName))cur.appendChild(e.cloneNode(true))})}
+ secs.forEach(function(s){var h2=s.querySelector("h2"),hn=h2?h2.textContent.trim():"";
+  if(/mind\s?map/i.test(hn)||s.querySelector(".maplink")){var a=s.querySelector('a[href^="https://"]:not(.maplink)');if(a)mapUrl=a.getAttribute("href");return}
+  if(h2)h2.parentNode.removeChild(h2);var html=clean9(s.innerHTML,pend);if(!txt9(html).trim()&&html.indexOf("<img")<0)return;out.push({h:hn||"Section",html:html})});
+ var body={lead:lead,facts:[],sections:out};if(mapUrl)body.map={url:mapUrl};body.mins=Math.max(2,Math.round(words9(body)/190));
+ return {title:title,body:body,pend:pend}}
+function mapFromHtml9(src){var d=new DOMParser().parseFromString(src,"text/html"),f=d.querySelector("iframe[src^='https://']"),a=d.querySelector("a[href^='https://']:not(.maplink)");return f?f.getAttribute("src"):(a?a.getAttribute("href"):"")}
+/* --- Studio: import card in the lesson editor --- */
+function readF9(f,cb){var r=new FileReader();r.onload=function(){cb(String(r.result))};r.readAsText(f)}
+function setImp9(p){var d=AS.ed.d;syncEd();var old=d._imp?d._imp.body:{};d._imp={body:Object.assign({lead:"",facts:[],sections:[]},old,p.body),pend:p.pend||[]};if(p.title&&!(d.title||"").trim())d.title=p.title;renderAdmin()}
+function impFile9(i){var f=i.files&&i.files[0];if(!f)return;readF9(f,function(t){setImp9(parseLesson9(t))})}
+function impPaste9(){var t=$("imp-t").value;if(!t.trim())return toast("Paste the lesson HTML first","flag","#ffd166");setImp9(parseLesson9(t))}
+function impMapFile9(i){var f=i.files&&i.files[0];if(!f)return;readF9(f,function(t){var u=mapFromHtml9(t);if(!u)return toast("No mind map link found in that file","flag","#ffd166");setImp9({body:{map:{url:u}}})})}
+function impMapUrl9(){var u=($("imp-mu").value||"").trim();if(!/^https:\/\//i.test(u))return toast("The link must start with https://","flag","#ffd166");setImp9({body:{map:{url:u}}})}
+function impMapClear9(){var d=AS.ed.d;syncEd();if(d._imp)delete d._imp.body.map;renderAdmin()}
+function impDelSec9(i){syncEd();AS.ed.d._imp.body.sections.splice(i,1);renderAdmin()}
+function impImg9(i,pos,inp){var f=inp.files&&inp.files[0];if(!f)return;var E=AS.ed;if(!E.id)return toast("Save the lesson first, then open it again to add images","flag","#ffd166");
+ var ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,4)||"jpg",path=E.id+"/"+Date.now()+"-"+Math.floor(Math.random()*1e4)+"."+ext;
+ cl().storage.from("lesson-media").upload(path,f,{contentType:f.type||"image/jpeg"}).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");syncEd();var s=E.d._imp.body.sections[i],fg='<figure class="fig'+(pos==="side"?" r":"")+'"><img data-lm="'+path+'" alt=""></figure>';s.html=pos==="side"?fg+s.html:s.html+fg;IMG9[path]=URL.createObjectURL(f);renderAdmin();toast("Image added","chk","#7ee08a")})}
+var _ed10=editor7;editor7=function(){var E=AS.ed;if(E&&E.t==="lessons"&&E.id&&!E.d._imp){if(DB.arts[E.id]&&DB.arts[E.id].sections&&DB.arts[E.id].sections.some(function(s){return s.html!==undefined})){E.d._imp={body:JSON.parse(JSON.stringify(DB.arts[E.id])),pend:[]}}else if(!DB.tried[E.id])fetchArt9(E.id)}
+ var o=_ed10();try{if(E&&E.t==="lessons"){var im=E.d._imp,b=im&&im.body;
+  var ic0='<div class="adc ed7"><h3>Import a finished lesson</h3><p class="sub" style="margin-bottom:8px">Choose the lesson .html file or paste its HTML. It is cleaned, split into sections and shown in the BAMS lesson layout. Importing again replaces the sections.</p><label>Lesson file</label><input type="file" accept=".html,.htm" onchange="impFile9(this)" class="pw9f"><label>Or paste the HTML</label><textarea id="imp-t" rows="4" placeholder="Paste the lesson HTML here"></textarea><div class="adr"><div class="btn sec sm" onclick="impPaste9()">Read pasted HTML</div></div>';
+  ic0+='<label>Mind map (file or link)</label><input type="file" accept=".html,.htm" onchange="impMapFile9(this)" class="pw9f"><input id="imp-mu" placeholder="https://\u2026 link to the mind map" value="'+esc(b&&b.map?b.map.url:"")+'" style="margin-top:6px"><div class="adr"><div class="btn sec sm" onclick="impMapUrl9()">Use this link</div>'+(b&&b.map?'<div class="btn sec sm" onclick="impMapClear9()">Remove the map</div>':'')+'</div>';
+  if(b){ic0+='<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><b>'+(b.sections||[]).length+' sections ready'+(b.map?" \u00b7 mind map attached":"")+'</b><p class="sub" style="margin:4px 0 8px">Students who have not paid see the first section only. Save the lesson to publish your changes.</p>'+(b.sections||[]).map(function(s,i){var w=s.html!==undefined?txt9(s.html).split(/\s+/).filter(Boolean).length:0;return '<div class="sr7"><div class="tt"><b style="font-size:16px">'+(i+1)+". "+h(s.h)+'</b><span>'+w+' words'+((s.html||"").indexOf("<img")>-1?" \u00b7 has images":"")+'</span></div><div class="acts"><label class="btn sec sm">Image beside<input type="file" accept="image/*" hidden onchange="impImg9('+i+',\'side\',this)"></label><label class="btn sec sm">Image below<input type="file" accept="image/*" hidden onchange="impImg9('+i+',\'below\',this)"></label><div class="btn sec sm" onclick="impDelSec9('+i+')">Remove</div></div></div>'}).join("")}
+  ic0+='</div>';o=inject9(o,ic0)}}catch(e){}return o};
+async function uploadPend9(id,imp){if(!imp||!imp.pend||!imp.pend.length)return;var secs=imp.body.sections||[];
+ for(var i=0;i<imp.pend.length;i++){var du=imp.pend[i],mt=/^data:(image\/[a-z+.-]+)/i.exec(du),ext=(mt?mt[1].split("/")[1]:"png").replace(/[^a-z0-9]/gi,"").slice(0,4),path=id+"/"+Date.now()+"-"+i+"."+ext;
+  try{var bl=await (await fetch(du)).blob();var r=await cl().storage.from("lesson-media").upload(path,bl,{contentType:bl.type||"image/png"});if(!r.error)secs.forEach(function(s){if(s.html)s.html=s.html.split('data-pend="'+i+'"').join('data-lm="'+path+'"')})}catch(e){}}
+ imp.pend=[]}
+function noImg9(s){if(s.html===undefined)return s;return {h:s.h,html:s.html.replace(/<figure[\s\S]*?<\/figure>/g,"").replace(/<img[^>]*>/g,"")}}
+function pushArt9(id,body){body.mins=Math.max(2,Math.round(words9(body)/190));
+ var prev={lead:body.lead||"",facts:body.facts||[],sections:(body.sections||[]).slice(0,1).map(noImg9),heads:(body.sections||[]).map(function(s){return s.h}),mins:body.mins},now=new Date().toISOString();
+ return Promise.all([cl().from("lesson_articles").upsert({lesson_id:id,body:body,updated_at:now}),cl().from("lesson_previews").upsert({lesson_id:id,body:prev,updated_at:now})]).then(function(rs){var e=rs.filter(function(r){return r.error})[0];if(e)throw e.error})}
+function saveLesson9(E,row,d){var q=E.id?cl().from("lessons").update(row).eq("id",E.id).select():cl().from("lessons").insert(row).select();
+ return q.then(function(r){if(r.error){toast(r.error.message||"Could not save","clock","#ff6b6b");return}var les=r.data&&r.data[0];if(!les){toast("Could not save","clock","#ff6b6b");return}
+  var body=d._imp?d._imp.body:d._art;
+  var fin=function(){toast("Saved","chk","#7ee08a");delete DB.arts[les.id];delete DB.prev[les.id];delete DB.tried[les.id];AS.ed=null;AS.top=1;return cloudRefresh().then(function(){renderAdmin()})};
+  if(!body)return fin();
+  return uploadPend9(les.id,d._imp).then(function(){return pushArt9(les.id,body)}).then(fin,function(e){toast((e&&e.message)||"The lesson text could not be saved","clock","#ff6b6b")})},function(e){toast((e&&e.message)||"Could not save","clock","#ff6b6b")})}
 
 start();
 </script>
