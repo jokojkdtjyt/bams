@@ -3099,8 +3099,14 @@ function txt9(html){var d=document.createElement("div");d.innerHTML=html;return 
 function words9(b){var w=0;(b.sections||[]).forEach(function(s){w+=(s.html!==undefined?txt9(s.html):((s.p||[]).join(" ")+" "+(s.ul||[]).join(" "))).split(/\s+/).filter(Boolean).length});return w}
 function parseLesson9(src){var d=new DOMParser().parseFromString(src,"text/html"),pend=[],q=function(x){return d.querySelector(x)},out=[],mapUrl=null,
   title=((q(".hero h1")||q("h1")||{}).textContent||"").trim(),lead=((q(".hero p")||{}).textContent||"").trim();
- var secs=[].slice.call(d.querySelectorAll("section"));
- if(!secs.length){var cur=null;[].slice.call(d.body.children).forEach(function(e){if(e.tagName==="H2"){cur=d.createElement("section");cur.appendChild(e.cloneNode(true));secs.push(cur)}else if(cur&&!/^(HEADER|NAV|FOOTER|SCRIPT|STYLE)$/.test(e.tagName))cur.appendChild(e.cloneNode(true))})}
+ function byH2(root){var res=[],cur=null,first=true;[].slice.call(root.childNodes).forEach(function(e){if(e.nodeType!==1){if(cur&&e.nodeType===3&&e.textContent.trim())cur.appendChild(e.cloneNode(true));return}
+   if(e.tagName==="H2"){cur=d.createElement("section");cur.appendChild(e.cloneNode(true));res.push(cur)}
+   else if(/^(HEADER|NAV|FOOTER|SCRIPT|STYLE)$/.test(e.tagName)||(e.tagName==="H1"&&!cur)){}
+   else if(!cur&&e.querySelector&&e.querySelector("h2")){res=res.concat(byH2(e))}
+   else if(cur)cur.appendChild(e.cloneNode(true));else{cur=d.createElement("section");cur.appendChild(e.cloneNode(true));res.push(cur)}});return res}
+ var secs=[];[].slice.call(d.querySelectorAll("section")).forEach(function(sc){if(sc.parentNode.closest&&sc.parentNode.closest("section"))return;secs=secs.concat(sc.querySelectorAll("h2").length>1?byH2(sc):[sc])});
+ if(!secs.length)secs=byH2(d.body);
+ if(!secs.length&&d.body.innerHTML.trim()){var w=d.createElement("section");w.innerHTML=d.body.innerHTML;secs=[w]}
  secs.forEach(function(s){var h2=s.querySelector("h2"),hn=h2?h2.textContent.trim():"";
   if(/mind\s?map/i.test(hn)||s.querySelector(".maplink")){var a=s.querySelector('a[href^="https://"]:not(.maplink)');if(a)mapUrl=a.getAttribute("href");return}
   if(h2)h2.parentNode.removeChild(h2);var html=clean9(s.innerHTML,pend);if(!txt9(html).trim()&&html.indexOf("<img")<0)return;out.push({h:hn||"Section",html:html})});
@@ -3110,8 +3116,8 @@ function mapFromHtml9(src){var d=new DOMParser().parseFromString(src,"text/html"
 /* --- Studio: import card in the lesson editor --- */
 function readF9(f,cb){var r=new FileReader();r.onload=function(){cb(String(r.result))};r.readAsText(f)}
 function setImp9(p){var d=AS.ed.d;syncEd();var old=d._imp?d._imp.body:{};d._imp={body:Object.assign({lead:"",facts:[],sections:[]},old,p.body),pend:p.pend||[]};if(p.title&&!(d.title||"").trim())d.title=p.title;renderAdmin()}
-function impFile9(i){var f=i.files&&i.files[0];if(!f)return;readF9(f,function(t){setImp9(parseLesson9(t))})}
-function impPaste9(){var t=$("imp-t").value;if(!t.trim())return toast("Paste the lesson HTML first","flag","#ffd166");setImp9(parseLesson9(t))}
+function impFile9(i){var f=i.files&&i.files[0];if(!f)return;toast("Reading "+f.name+"\u2026","chk","#7ee08a");readF9(f,function(t){try{var p=parseLesson9(t);if(!p.body.sections.length&&!p.body.map)return toast("No lesson text found in that file","flag","#ffd166");setImp9(p);toast(p.body.sections.length+" sections ready","chk","#7ee08a")}catch(e){toast("Could not read that file: "+((e&&e.message)||"unknown error"),"clock","#ff6b6b")}i.value=""})}
+function impPaste9(){var t=$("imp-t").value;if(!t.trim())return toast("Paste the lesson HTML first","flag","#ffd166");try{var p=parseLesson9(t);if(!p.body.sections.length)return toast("No lesson text found in that HTML","flag","#ffd166");setImp9(p);toast(p.body.sections.length+" sections ready","chk","#7ee08a")}catch(e){toast("Could not read that HTML: "+((e&&e.message)||"unknown error"),"clock","#ff6b6b")}}
 function impMapFile9(i){var f=i.files&&i.files[0];if(!f)return;readF9(f,function(t){var u=mapFromHtml9(t);if(!u)return toast("No mind map link found in that file","flag","#ffd166");setImp9({body:{map:{url:u}}})})}
 function impMapUrl9(){var u=($("imp-mu").value||"").trim();if(!/^https:\/\//i.test(u))return toast("The link must start with https://","flag","#ffd166");setImp9({body:{map:{url:u}}})}
 function impMapClear9(){var d=AS.ed.d;syncEd();if(d._imp)delete d._imp.body.map;renderAdmin()}
