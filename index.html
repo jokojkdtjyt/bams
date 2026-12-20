@@ -3171,6 +3171,8 @@ function locCard9(d){var mm=d.module_id?mOf(d.module_id):null;if(d._ly===undefin
 function ly9(v){syncEd();var d=AS.ed.d;d._ly=v;d._lu="";d.module_id="";renderAdmin()}
 function lu9(v){syncEd();var d=AS.ed.d;d._lu=v;d.module_id="";renderAdmin()}
 function lm9(v){syncEd();AS.ed.d.module_id=v;renderAdmin()}
+/* --- lessons that have an article but no questions yet still show in the Lessons tab --- */
+var _lx9=lessons;lessons=function(s,m){var o=_lx9(s,m);if(!(DB.lessons&&DB.lessons.length)||m==null||s==null||typeof SUBJ==="undefined"||!SUBJ[s])return o;var un=SUBJ[s][1],mn=MODS[m];DB.lessons.forEach(function(x){if(x.status!=="published"||x.article_status!=="published")return;var md=mOf(x.module_id);if(!md||md.name!==mn)return;var u=md.unit_id?uOf(md.unit_id):null,yy=yOf(md.year_id);if((u?u.name:(yy?yy.name:""))!==un)return;if(o.indexOf(x.title)<0)o.push(x.title)});return o};
 
 start();
 </script>
