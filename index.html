@@ -739,6 +739,17 @@ body.v-lsn #left{left:0;right:0;width:auto;border-right:0;background:transparent
 @media (max-width:650px){.la-h .fig.r{float:none;width:100%;margin:12px 0}}
 .la-map iframe{width:100%;height:min(70vh,600px);border:1px solid var(--line2);border-radius:12px;background:#fff}
 .la-lock{border:1.5px dashed var(--line2);border-radius:14px;padding:20px;text-align:center;background:var(--p100);margin:8px 0}.la-lock b{display:block;font-size:1.1em}.la-lock p{color:var(--sub);margin:6px 0 8px}.la-lock ul{list-style:none;padding:0;margin:0 0 14px}.la-lock li{padding:3px 0;color:var(--med)}.la-lock li::before{content:"\1F512";font-size:.8em;margin-right:8px}
+.ln-mod{background:none;box-shadow:none;padding:6px 0 4px;margin-top:26px}
+.ln-mh{margin:0 4px 14px}
+.ln-t{background:var(--white);border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 22px rgba(20,40,80,.07);transition:transform .18s,box-shadow .18s}
+.ln-t:hover{background:var(--white);transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,40,80,.08),0 14px 30px rgba(20,40,80,.13)}
+.ln-t .ck{background:var(--white)}
+.la-mapc{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:16px;background:var(--white);box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 22px rgba(20,40,80,.09);text-decoration:none;color:var(--text);transition:transform .18s,box-shadow .18s}
+.la-mapc:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,40,80,.08),0 14px 30px rgba(20,40,80,.14)}
+.la-mapc .mi{width:48px;height:48px;border-radius:14px;background:var(--pri);color:var(--p500);display:flex;align-items:center;justify-content:center;flex:none}
+.la-mapc .mi svg{width:26px;height:26px}
+.la-mapc .mt{flex:1;text-align:left;align-items:flex-start;display:flex;flex-direction:column;gap:2px}.la-mapc .mt b{font-size:18px}.la-mapc .mt small{color:var(--sub);font-size:15px}
+.la-mapc .mg{padding:9px 20px;border-radius:999px;background:var(--p500);color:#fff;font-size:16px}
 .la-done{background:none;padding:0;margin-top:22px;border:0;border-radius:0}
 .la-done span{display:none}
 .la-done{justify-content:flex-end}
@@ -2397,7 +2408,7 @@ function lsnPractise(u,m,l){S.unit=u;S.pm=m;openBlock(u,m,undefined,l)}
 function lsnIndex(u){
  var ms=mods(u),tot=0,rd=0;ms.forEach(function(m){lessons(u,m).forEach(function(l){tot++;if(LRD[lkey(u,m,l)])rd++})});
  var nx=lsnNext(u),pct=tot?Math.round(rd/tot*100):0,ck='<span class="ck"><svg class="i" viewBox="0 0 24 24">'+P.tick+'</svg></span>';
- var hero='<div class="ln-hero"><div><div class="ln-eye">Lessons</div><h1>'+h(SUBJ[u][1])+'</h1><p>'+ms.length+' modules \u00b7 '+tot+' lessons</p></div><div class="ln-pr"><div class="lr"><span><b>'+rd+'</b> of '+tot+' lessons read</span><span>'+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="ln-btns">'+(nx?'<div class="ln-btn pri" onclick="openLsn('+u+','+nx.m+',\''+nx.l.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\')">'+(rd?"Continue":"Start")+': '+h(nx.l)+'</div>':'<div class="ln-btn pri" style="pointer-events:none">All lessons read</div>')+'<label class="ln-btn" title="Add your own lesson text from a .json file">Import lessons<input type="file" accept=".json" hidden onchange="lsnImport(this.files[0])"></label></div></div></div>';
+ var hero='<div class="ln-hero"><div><div class="ln-eye">Lessons</div><h1>'+h(SUBJ[u][1])+'</h1><p>'+ms.length+' modules \u00b7 '+tot+' lessons</p></div><div class="ln-pr"><div class="lr"><span><b>'+rd+'</b> of '+tot+' lessons read</span><span>'+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="ln-btns">'+(nx?'<div class="ln-btn pri" onclick="openLsn('+u+','+nx.m+',\''+nx.l.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\')">'+(rd?"Continue":"Start")+': '+h(nx.l)+'</div>':'<div class="ln-btn pri" style="pointer-events:none">All lessons read</div>')+'</div></div></div>';
  var body=ms.map(function(m){var ls=lessons(u,m);return '<section class="ln-mod"><div class="ln-mh"><h2>'+h(MODS[m])+'</h2><span>'+ls.length+' lesson'+(ls.length===1?'':'s')+'</span></div><div class="ln-grid">'+ls.map(function(l){var A=lesBuild(u,m,l),n=lesQs(u,m,l).length,r=LRD[lkey(u,m,l)];return '<div class="ln-t'+(r?' rd':'')+'" onclick="openLsn('+u+','+m+',\''+l.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\')"><b>'+h(l)+'</b><small>'+lesMins(A)+' min read \u00b7 '+n+' question'+(n===1?'':'s')+'</small>'+ck+'</div>'}).join("")+'</div></section>'}).join("");
  LSB=body;return '<div class="ln">'+hero+lsnSearchBar()+'<div id="lsn-body">'+body+'</div></div>'}
 function lsnArticle(u,m,l){
@@ -2999,7 +3010,7 @@ function lunl9(){return (typeof isAdm==="function"&&isAdm())||!!AC9.lun}
 function lesRow9(u,m,l){var mn=MODS[m],lt=String(l).toLowerCase();return DB.lessons.filter(function(x){var md=mOf(x.module_id);return (x.title||"").toLowerCase()===lt&&md&&md.name===mn})[0]||null}
 function fetchArt9(id){DB.tried[id]=1;var c=cl();if(!c)return Promise.resolve();
  return Promise.all([c.from("lesson_articles").select("body").eq("lesson_id",id).maybeSingle(),c.from("lesson_previews").select("body").eq("lesson_id",id).maybeSingle()]).then(function(r){if(r[0]&&r[0].data)DB.arts[id]=r[0].data.body;if(r[1]&&r[1].data)DB.prev[id]=r[1].data.body;if(S.v==="lsn")render();if(AS.ed&&AS.ed.id===id&&!AS.ed.d._imp)renderAdmin()},function(){})}
-function mapHtml9(mp){var u=mp&&mp.url;if(!u||!/^https:\/\//i.test(u))return "";return '<div class="la-map"><iframe src="'+h(u)+'" loading="lazy" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" title="Mind map"></iframe></div><p class="small" style="margin-top:8px"><a href="'+h(u)+'" target="_blank" rel="noopener noreferrer">Open the mind map in a new tab</a></p>'}
+function mapHtml9(mp){var u=mp&&mp.url;if(!u||!/^https:\/\//i.test(u))return "";return '<a class="la-mapc" href="'+h(u)+'" target="_blank" rel="noopener noreferrer"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 10.5 6.4 6.4M14 10.5l3.6-3M10 13.5l-3.6 4M14 13.5l3.6 3"/></svg></span><span class="mt"><b>Open the mind map</b><small>Opens in a new tab, full screen</small></span><span class="mg">Open</span></a>'}
 function lockHtml9(A){var hs=(A.heads||[]).slice(1);return '<div class="la-lock"><div class="ll-i">'+LOCK9+'</div><b>Unlock the full lesson</b><p>'+(hs.length?'The rest of this lesson covers:':'Get the full lesson with tables, images and the mind map.')+'</p>'+(hs.length?'<ul>'+hs.map(function(x){return '<li>'+h(x)+'</li>'}).join("")+'</ul>':'')+'<div class="ln-btn pri" onclick="showPay9({product:\'lessons\'})">Unlock lessons</div></div>'}
 var _lb9=lesBuild;
 lesBuild=function(u,m,l){var A=_lb9(u,m,l),r=lesRow9(u,m,l);if(!r)return A;var body=DB.arts[r.id],lock=false;if(!body&&DB.prev[r.id]){body=DB.prev[r.id];lock=true}if(!body)return A;
