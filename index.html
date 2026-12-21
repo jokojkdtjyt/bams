@@ -828,7 +828,7 @@ input[type=file]::file-selector-button:hover{filter:brightness(1.08)}
 .ln-mod{background:none;box-shadow:none;padding:6px 0 4px;margin-top:26px}
 .ln-mh{margin:0 4px 14px}
 .ln-t{background:var(--white);border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 22px rgba(20,40,80,.07);transition:transform .18s,box-shadow .18s}
-.ln-t:hover{background:var(--white);transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,40,80,.08),0 14px 30px rgba(20,40,80,.13)}
+.ln-t{position:relative}.lk9{position:absolute;top:16px;right:16px;color:var(--sub);opacity:.6;display:flex}.lk9 svg{width:18px;height:18px}.ln-t.lkd b{padding-right:26px}.ln-t:hover{background:var(--white);transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,40,80,.08),0 14px 30px rgba(20,40,80,.13)}
 .ln-t .ck{background:var(--white)}
 .la-mapc{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:16px;background:var(--white);box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 22px rgba(20,40,80,.09);text-decoration:none;color:var(--text);transition:transform .18s,box-shadow .18s}
 .la-mapc:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,40,80,.08),0 14px 30px rgba(20,40,80,.14)}
@@ -3391,6 +3391,10 @@ var _stx9=statusTab;statusTab=function(){return _stx9()+backupCard9()};
 function backup9(){var T=["years","units","modules","lessons","lesson_articles","questions","documents","document_pages","annotations","bundles","enrollments","profiles","partners","partner_payouts","app_settings","team_members"],out={app:"BAMS",exported_at:new Date().toISOString(),tables:{}},b=$("bk9");if(b){b.textContent="Preparing\u2026";b.style.pointerEvents="none"}
  var fetchAll=function(t){var rows=[],pg=0,step=function(){return cl().from(t).select("*").range(pg*1000,pg*1000+999).then(function(r){if(r.error){out.tables[t]={error:r.error.message};return}var d=r.data||[];rows=rows.concat(d);if(d.length===1000){pg++;return step()}out.tables[t]=rows})};return step()};
  T.reduce(function(p,t){return p.then(function(){return fetchAll(t)})},Promise.resolve()).then(function(){var blob=new Blob([JSON.stringify(out)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bams-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast("Backup downloaded","chk","#7ee08a")}).catch(function(e){toast((e&&e.message)||"Backup failed","clock","#ff6b6b")}).then(function(){if(b){b.textContent="Download backup";b.style.pointerEvents=""}})}
+
+/* ---- lock icon on lesson tiles ---- */
+function lessLocked9(u,m,l){try{if(isAdm()||!AC9.p||AC9.lun)return false;var row=lesRow9(u,m,l);if(!row)return false;return (AC9.lm||[]).indexOf(row.module_id)<0}catch(e){return false}}
+var _li9=lsnIndex;lsnIndex=function(u){var r=_li9.apply(this,arguments);try{return r.replace(/<div class="ln-t([^"]*)" onclick="openLsn\((\d+),(\d+),'((?:[^'\\]|\\.)*)'\)">/g,function(all,c,uu,mm,t){var title=t.replace(/\\(.)/g,"$1");return lessLocked9(+uu,+mm,title)?'<div class="ln-t'+c+' lkd" onclick="openLsn('+uu+','+mm+",'"+t+'\')"><span class="lk9">'+LOCK9+'</span>':all})}catch(e){return r}};
 
 start();
 </script>
