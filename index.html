@@ -797,6 +797,7 @@ input[type=file]::file-selector-button:hover{filter:brightness(1.08)}
 .trm9{font-size:15.5px;line-height:1.55;color:var(--ink)}.trm9 h4{font-size:16px;margin:14px 0 4px}.trm9 p{color:var(--sub)}.lnk9{color:var(--p500);cursor:pointer;font-weight:600}
 .exp9{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff7e0;color:#7a5a00;border-radius:16px;padding:12px 16px;margin:12px 20px 0;box-shadow:0 1px 2px rgba(20,40,80,.05)}.exp9 span{font-size:15.5px}
 .pn9{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#eaf3ff;border-radius:18px;padding:14px 18px;margin:12px 20px 0;box-shadow:0 1px 2px rgba(20,40,80,.05)}.pn9i{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p500);display:flex;align-items:center;justify-content:center;flex:none}.pn9i svg{width:22px;height:22px}.pn9t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.pn9t b{font-size:17px;color:var(--ink)}.pn9t span{font-size:15px;color:var(--sub)}
+.m14-r.m9-on{background:var(--pri)}.m9-empty{display:flex;align-items:center;justify-content:center;min-height:300px}.m9-hint{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px;color:var(--sub)}.m9-hint svg{width:38px;height:38px;color:var(--p500);opacity:.55;stroke:currentColor;fill:none}.m9-hint b{font-size:22px;color:var(--ink)}.m9-hint span{font-size:17px;max-width:280px;line-height:1.4}@keyframes m9sl{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}.m9-in{animation:m9sl .38s cubic-bezier(.2,.8,.2,1)}
 .pt9h{margin:6px 4px 18px}.pt9h h1{font-size:30px;font-weight:600}.pt9h p{color:var(--sub);font-size:17px;margin-top:4px}
 .pt9g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
 .pt9s{background:var(--white);border-radius:20px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 24px rgba(20,40,80,.07);display:flex;flex-direction:column;gap:4px}
@@ -3400,6 +3401,35 @@ var _li9=lsnIndex;lsnIndex=function(u){var r=_li9.apply(this,arguments);try{retu
 /* ---- reassurance card on home while a receipt is waiting ---- */
 function pendB9(){if(DB.role)return"";var l=(AC9.myEnr||[]).filter(function(e){return e.status==="pending"});if(!l.length)return"";var e=l[0],nm=(e.product==="lessons"?"Lessons":"Question bank")+(e.scope==="year"?"":" \u00b7 "+nmT9(expTarget9(e)));
  return '<div class="pn9"><div class="pn9i">'+ic("clock")+'</div><div class="pn9t"><b>Receipt received \u2014 waiting for approval</b><span>'+h(nm)+' \u00b7 sent '+dt9(e.submitted_at)+'. We will unlock it as soon as we check the transfer, and you will get a message here.</span></div><div class="btn sec sm" onclick="showPay9({product:\''+e.product+'\',t:\''+expTarget9(e)+'\'})">Details</div></div>'}
+
+/* ---- Question bank: lessons stay hidden until a module is chosen ---- */
+pickDefaultMod=function(u){var ms=mods(u);return(S.nav.m!==null&&ms.indexOf(S.nav.m)>-1)?S.nav.m:null};
+var _selMod9=selMod;selMod=function(m){S.m9a=1;_selMod9(m)};
+var _rnN9=renderNav;
+renderNav=function(na){_rnN9(na);try{var L=$("left"),cs=L.querySelectorAll(".m14-c"),u=S.nav.u;if(cs.length>1&&u!==null){var ms=mods(u);
+ if(S.nav.m===null&&ms.length){if(phone())cs[1].style.display="none";else{cs[1].classList.add("m9-empty");cs[1].innerHTML='<div class="m9-hint">'+ic("prac")+'<b>Choose a module</b><span>Pick one on the left, and its lessons will slide in here.</span></div>'}}
+ else if(S.nav.m!==null){var rows=cs[0].querySelectorAll(".m14-r"),i=ms.indexOf(S.nav.m);if(rows[i])rows[i].classList.add("m9-on");if(S.m9a){cs[1].classList.add("m9-in");S.m9a=0}}}}catch(e){}};
+
+/* ---- Review blocks (today's review / mistakes / flagged): filter by unit from the left rail ---- */
+var RF9={keep:false};
+function isRev9(){return S.v==="block"&&(S.block==="srs"||S.block==="wrong"||S.block==="flag")}
+var _bbR9=buildBlock;
+buildBlock=function(){var r=_bbR9();if(S.rfu!=null&&isRev9()){if(S.block==="srs"){r=[];srsDue().forEach(function(k){var o=qOf(k);if(o&&o.s===S.rfu)r.push([o.s,o.q])});return r.slice(0,30)}r=r.filter(function(p){return p[0]===S.rfu})}return r};
+var _obR9=openBlock;
+openBlock=function(){if(!RF9.keep)S.rfu=null;return _obR9.apply(this,arguments)};
+function rfSet9(u){RF9.keep=true;try{S.rfu=u;openBlock(S.block)}finally{RF9.keep=false}}
+var _ttR9=title;
+title=function(){var t=_ttR9();if(isRev9()&&S.rfu!=null&&SUBJ[S.rfu])t+=" \u00b7 "+SUBJ[S.rfu][1];return t};
+P.allq9='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
+var _rrR9=renderRail;
+renderRail=function(){
+ if(S.v==="block"&&!isRev9()&&typeof S.block!=="number"){_rrR9();[].forEach.call(document.querySelectorAll("#rail .ri.on"),function(e){e.classList.remove("on")});return}
+ if(!isRev9())return _rrR9();
+ var keep=S.rfu;S.rfu=null;var pool=[];try{pool=buildBlock()}finally{S.rfu=keep}
+ var cnt={};pool.forEach(function(p){cnt[p[0]]=(cnt[p[0]]||0)+1});
+ var it=['<div class="ri" title="Home" style="animation:none" onclick="go(\'home\')">'+ic("home")+'</div><div class="ri sep"></div>','<div class="ri'+(keep==null?' on':'')+'" title="All units ('+pool.length+')" style="--c:#2777be;animation:none" onclick="rfSet9(null)">'+ic("allq9")+'</div>'];
+ visUnits().forEach(function(s,i){if(!cnt[s])return;it.push('<div class="ri'+(keep===s?' on':'')+'" title="'+h(SUBJ[s][1])+' ('+cnt[s]+')" style="--c:#2777be;animation:none" onclick="rfSet9('+s+')">'+ic(uIcon15(s,i))+'</div>')});
+ $("rail").innerHTML=it.join("");RK="rev9"};
 
 start();
 </script>
