@@ -796,6 +796,7 @@ input[type=file]::file-selector-button:hover{filter:brightness(1.08)}
 #pt9{position:fixed;inset:0;z-index:170;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#pt9.gone{display:none}
 .trm9{font-size:15.5px;line-height:1.55;color:var(--ink)}.trm9 h4{font-size:16px;margin:14px 0 4px}.trm9 p{color:var(--sub)}.lnk9{color:var(--p500);cursor:pointer;font-weight:600}
 .exp9{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff7e0;color:#7a5a00;border-radius:16px;padding:12px 16px;margin:12px 20px 0;box-shadow:0 1px 2px rgba(20,40,80,.05)}.exp9 span{font-size:15.5px}
+.pn9{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#eaf3ff;border-radius:18px;padding:14px 18px;margin:12px 20px 0;box-shadow:0 1px 2px rgba(20,40,80,.05)}.pn9i{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p500);display:flex;align-items:center;justify-content:center;flex:none}.pn9i svg{width:22px;height:22px}.pn9t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.pn9t b{font-size:17px;color:var(--ink)}.pn9t span{font-size:15px;color:var(--sub)}
 .pt9h{margin:6px 4px 18px}.pt9h h1{font-size:30px;font-weight:600}.pt9h p{color:var(--sub);font-size:17px;margin-top:4px}
 .pt9g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
 .pt9s{background:var(--white);border-radius:20px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,40,80,.06),0 8px 24px rgba(20,40,80,.07);display:flex;flex-direction:column;gap:4px}
@@ -3368,7 +3369,7 @@ function expB9(){var now=Date.now(),out=[];(AC9.myEnr||[]).forEach(function(e){i
  if(!out.length)return"";out.sort(function(a,b){return a.left-b.left});var x=out[0],e=x.e,days=Math.ceil(x.left/864e5),nm=(e.product==="lessons"?"Lessons":"Question bank")+(e.scope==="year"?"":" \u00b7 "+nmT9(expTarget9(e)));
  var msg=x.left<0?'Your <b>'+h(nm)+'</b> access ended on '+dt9(e.expires_at)+'.':'Your <b>'+h(nm)+'</b> access ends '+(days<=1?"tomorrow":"in "+days+" days")+' ('+dt9(e.expires_at)+').';
  return '<div class="exp9"><span>'+msg+'</span><div class="btn pri sm" onclick="showPay9({product:\''+e.product+'\',t:\''+expTarget9(e)+'\'})">Renew</div></div>'}
-var _rhx9=renderHome;renderHome=function(){var r=_rhx9.apply(this,arguments);try{var b=expB9(),el=$("home");if(el&&b&&!el.querySelector(".exp9"))el.insertAdjacentHTML("afterbegin",b)}catch(e){}return r};
+var _rhx9=renderHome;renderHome=function(){var r=_rhx9.apply(this,arguments);try{var b=expB9(),el=$("home");if(el&&b&&!el.querySelector(".exp9"))el.insertAdjacentHTML("afterbegin",b);var pc=pendB9();if(el&&pc&&!el.querySelector(".pn9"))el.insertAdjacentHTML("afterbegin",pc)}catch(e){}return r};
 
 /* ---- help link + terms ---- */
 var HELP9="";
@@ -3395,6 +3396,10 @@ function backup9(){var T=["years","units","modules","lessons","lesson_articles",
 /* ---- lock icon on lesson tiles ---- */
 function lessLocked9(u,m,l){try{if(isAdm()||!AC9.p||AC9.lun)return false;var row=lesRow9(u,m,l);if(!row)return false;return (AC9.lm||[]).indexOf(row.module_id)<0}catch(e){return false}}
 var _li9=lsnIndex;lsnIndex=function(u){var r=_li9.apply(this,arguments);try{return r.replace(/<div class="ln-t([^"]*)" onclick="openLsn\((\d+),(\d+),'((?:[^'\\]|\\.)*)'\)">/g,function(all,c,uu,mm,t){var title=t.replace(/\\(.)/g,"$1");return lessLocked9(+uu,+mm,title)?'<div class="ln-t'+c+' lkd" onclick="openLsn('+uu+','+mm+",'"+t+'\')"><span class="lk9">'+LOCK9+'</span>':all})}catch(e){return r}};
+
+/* ---- reassurance card on home while a receipt is waiting ---- */
+function pendB9(){if(DB.role)return"";var l=(AC9.myEnr||[]).filter(function(e){return e.status==="pending"});if(!l.length)return"";var e=l[0],nm=(e.product==="lessons"?"Lessons":"Question bank")+(e.scope==="year"?"":" \u00b7 "+nmT9(expTarget9(e)));
+ return '<div class="pn9"><div class="pn9i">'+ic("clock")+'</div><div class="pn9t"><b>Receipt received \u2014 waiting for approval</b><span>'+h(nm)+' \u00b7 sent '+dt9(e.submitted_at)+'. We will unlock it as soon as we check the transfer, and you will get a message here.</span></div><div class="btn sec sm" onclick="showPay9({product:\''+e.product+'\',t:\''+expTarget9(e)+'\'})">Details</div></div>'}
 
 start();
 </script>
