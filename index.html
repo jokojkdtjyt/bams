@@ -2723,7 +2723,7 @@ function s7save(){syncEd();var E=AS.ed,d=E.d,t=E.t,row={},n;
   row={title:d.title.trim(),content:c,status:d.status,article_status:d.article_status||"draft"};if(!d.module_id)return toast("Choose the year, unit and module this lesson belongs to","flag","#ffd166");row.module_id=d.module_id;if(!E.id)row.position=nextPos(sibs(t,d))}
  else{var opts=d.options.map(function(x){return x.trim()}),map={},o2=[];opts.forEach(function(x,i){if(x){map[i]=o2.length;o2.push(x)}});var cor=(d.correct||[]).filter(function(i){return map[i]!==undefined}).map(function(i){return map[i]});
   if(!d.stem.trim()||o2.length<2||!cor.length||!d.module_id)return toast("Needs a module, a question, 2+ options and a correct answer","flag","#ffd166");
-  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null,is_sample:!!d.is_sample};if(!E.id)row.position=nextPos(sibs(t,d))}
+  row={module_id:d.module_id,lesson_id:d.lesson_id||null,stem:d.stem.trim(),options:o2,correct:cor,explanation:d.explanation||"",takeaway:d.takeaway||"",image_url:d.image_url||"",extra:d.extra||{},status:d.status,faculty:d.faculty||null,is_sample:!!d.is_sample,in_quiz:!!d.in_quiz,exam_source:(d.exam_source||"").trim()||null,is_benchmark:!!d.is_benchmark};if(!E.id)row.position=nextPos(sibs(t,d))}
  if(t==="lessons")return saveLesson9(E,row,d);
  V7do(E.id?cl().from(t).update(row).eq("id",E.id).select():cl().from(t).insert(row).select(),"Saved").then(function(ok){if(ok){AS.ed=null;AS.top=1;renderAdmin()}})}
 /* ---- Questions tab ---- */
@@ -3492,7 +3492,7 @@ var _sy9L=syncEd;syncEd=function(){_sy9L();try{if(AS.ed&&AS.ed.t==="lessons"&&$(
 var _sl9=saveLesson9;saveLesson9=function(E,row,d){var was=E.id?!!((DB.lessons.filter(function(x){return x.id===E.id})[0]||{}).free_sample):false,now=!!d.free_sample;row.free_sample=now;var r=_sl9(E,row,d);if(E.id&&was!==now){try{cl().from("questions").update({is_sample:now}).eq("lesson_id",E.id).then(function(){})}catch(e){}}return r};
 /* ---- log answers so the Live tab can see who is studying ---- */
 var AL9={q:[],t:null};
-function alog9(k,ok){try{if(DB.role||!CLOUD.user||!AC9.p||!cl())return;var cq=typeof k==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(k);AL9.q.push({user_id:CLOUD.user.id,faculty:AC9.p.faculty,year_id:AC9.p.year_id,question_id:cq?k:null,correct:cq?!!ok:null});if(!AL9.t)AL9.t=setTimeout(alFlush9,6000)}catch(e){}}
+function alog9(k,ok){try{if(DB.role||!CLOUD.user||!AC9.p||!cl())return;var cq=typeof k==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(k);AL9.q.push({user_id:CLOUD.user.id,faculty:AC9.p.faculty,year_id:AC9.p.year_id,question_id:cq?k:null,correct:cq?!!ok:null,selected:(cq&&AL9.ls&&AL9.ls.k===k)?[AL9.ls.i]:null,ms:(cq&&AL9.ls&&AL9.ls.k===k)?AL9.ls.ms:null});if(!AL9.t)AL9.t=setTimeout(alFlush9,6000)}catch(e){}}
 function alFlush9(){AL9.t=null;var q=AL9.q;AL9.q=[];if(!q.length)return;try{var r=cl().from("answer_log").insert(q);if(r&&r.then)r.then(function(){},function(){})}catch(e){}}
 addEventListener("visibilitychange",function(){if(document.hidden)alFlush9()});
 var _su9=srsUpdate;srsUpdate=function(k,ok){alog9(k,ok);return _su9.apply(this,arguments)};
@@ -3625,6 +3625,12 @@ var _an9=adNav9;adNav9=function(t){var o=_an9(t);return o+(ADI9[AD.tab]&&!AS.ed?
 /* student banner */
 function campB9(){if(DB.role||!window.CAMP9)return"";var t=new Date().toISOString().slice(0,10),f=(typeof PF!=="undefined"&&PF.fac)||"",o="";CAMP9.forEach(function(c){if(!c.active||t<c.starts_on||t>c.ends_on||(c.faculty&&c.faculty!==f))return;try{if(localStorage.getItem("bams_cp_"+c.id))return}catch(e){}o+='<div class="cp9"><div><b>'+h(c.title)+'</b>'+(c.body?'<span>'+h(c.body)+'</span>':'')+'</div><i onclick="this.parentNode.remove();try{localStorage.setItem(\'bams_cp_'+c.id+'\',1)}catch(e){}" aria-label="Close">\u00d7</i></div>'});return o}
 var _rhc9=renderHome;renderHome=function(){var r=_rhc9.apply(this,arguments);try{if(window.CAMP9===undefined&&cl()&&!DB.role){window.CAMP9=[];cl().from("campaigns").select("*").then(function(q){window.CAMP9=(q&&q.data)||[];if(typeof renderHome==="function"&&$("home"))renderHome()})}var el=$("home"),b=campB9();if(el&&b&&!el.querySelector(".cp9"))el.insertAdjacentHTML("afterbegin",b)}catch(e){}return r};
+
+/* ---- data foundation: what option was picked, how long it took, exam source, benchmark ---- */
+var _rm29=renderMid;renderMid=function(){try{var c=cur();if(c){var k=key(c.s,c.q);if(AL9.t0k!==k){AL9.t0k=k;AL9.t0=Date.now()}}}catch(e){}return _rm29.apply(this,arguments)};
+var _an29=answer;answer=function(i){try{var c=cur();if(c){var k=key(c.s,c.q);if(S.ans[k]===undefined)AL9.ls={k:k,i:i,ms:Math.min(600000,Math.max(0,Date.now()-(AL9.t0||Date.now())))}}}catch(e){}return _an29.apply(this,arguments)};
+var _ed29=editor7;editor7=function(){var o=_ed29();try{if(AS.ed&&AS.ed.t==="questions")o=inject9(o,'<div class="adc ed7"><h3>Source and testing</h3><label>Which exam is it from? (optional)<input id="e-src" class="oin" value="'+esc(AS.ed.d.exam_source||"")+'" placeholder="e.g. Oran 2023 rattrapage"></label><label style="display:flex;gap:10px;align-items:center;font-size:16px;margin-top:10px"><input type="checkbox" id="e-bm"'+(AS.ed.d.is_benchmark?" checked":"")+' style="width:20px;height:20px"> Keep as a test question for the future AI</label><p class="sub" style="margin-top:6px">Tick this only for your trickiest questions. They are kept out of anything used to train the AI so they can test it fairly.</p></div>')}catch(e){}return o};
+var _sy29=syncEd;syncEd=function(){_sy29();try{if(AS.ed&&AS.ed.t==="questions"){if($("e-src"))AS.ed.d.exam_source=$("e-src").value;if($("e-bm"))AS.ed.d.is_benchmark=$("e-bm").checked}}catch(e){}};
 
 start();
 </script>
