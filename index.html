@@ -2856,7 +2856,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S8.cur)clos
 
 /* ---------- student side: Sources card under the explanation ---------- */
 function annLoad8(qid){if(S8.ann[qid])return Promise.resolve(S8.ann[qid]);
- return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=((r&&r.data)||[]).filter(function(a){var f=a.documents&&a.documents.faculty;return !f||isAdm()||f===PF.fac});return S8.ann[qid]},function(){return []})}
+ return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count,faculty,archived)").eq("question_id",qid).order("position").order("created_at").then(function(r){S8.ann[qid]=((r&&r.data)||[]).filter(function(a){var d=a.documents||{},f=d.faculty;if(d.archived&&!isAdm())return false;return !f||isAdm()||f===PF.fac});return S8.ann[qid]},function(){return []})}
 function srcHtml8(list){return '<div class="sh"><span>Show in the lesson PDF</span></div><div class="body"><div class="s8l">'+list.map(function(a){var d=a.documents||{};return '<div class="s8c" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')"><span class="s8a">'+h(srcLabel8(a))+'</span><b>'+h(d.title||"Document")+'</b><span class="s8p">page '+a.page+(a.status==="review"?" \u00b7 needs review":"")+'</span>'+(a.lesson_ref?'<span class="s8r">'+h(a.lesson_ref)+'</span>':'')+'<span class="s8o">Show \u203a</span></div>'}).join("")+'</div></div>'}
 function chip8(a){var l=(a.lesson_ref||"").split(":").pop().trim();return '<span class="s8b'+(a.status==="review"?" rv":"")+'" onclick="openSrc8(\''+a.question_id+'\',\''+a.id+'\')">'+(a.status==="review"?"Needs review \u00b7 ":"Show in PDF \u00b7 ")+'p.'+a.page+(l?' \u00b7 '+h(l):'')+'</span>'}
 function src8(){if(!CLOUD.on||!cl()||S.v!=="block"||S.tab!=="Explanation")return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud||!c.d[9].id)return;var ev=$("exp").querySelector(".ev");if(!ev||!ev.querySelector(".card"))return;
@@ -3686,6 +3686,30 @@ function exportAI9(){if(!cl())return;toast("Preparing the file\u2026","chk","#7e
   (r[3].data||[]).forEach(function(c){out.push({type:"concept",slug:c.slug,fr:c.name_fr,en:c.name_en,ar:c.name_ar,short_forms:c.abbreviations,mesh:c.mesh_id,icd11:c.icd11_code,snomed:c.snomed_code})});
   (r[4].data||[]).forEach(function(k){out.push({type:"link",from:(cn[k.from_id]||{}).slug,relation:k.rel,to:(cn[k.to_id]||{}).slug})});
   var b=new Blob([out.map(function(x){return JSON.stringify(x)}).join("\n")],{type:"application/x-ndjson"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="bams-ai-export-"+new Date().toISOString().slice(0,10)+".jsonl";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast(out.length+" records exported","chk","#7ee08a")}).catch(function(){toast("Export failed","clock","#ff6b6b")})}
+
+/* ---- new school year: upload a new version of a PDF and carry the highlights over ---- */
+var _dt32=docsTab;docsTab=function(){var o=_dt32();if(!AS8.docs)return o;
+ var k=o.indexOf("<h3>Documents ("),head=k>-1?o.slice(0,k):o,tail=k>-1?o.slice(k):"",n=0;
+ tail=tail.replace(/<div class="sr7"><div class="tt"><b>([^<]*)<\/b><span>([^<]*)/g,function(m,t,s){var d=AS8.docs[n++]||{};return '<div class="sr7"'+(d.archived?' style="opacity:.6"':'')+'><div class="tt"><b>'+t+'</b><span>'+s+(d.school_year?' \u00b7 '+h(d.school_year):'')});
+ n=0;tail=tail.replace(/<div class="btn sec sm" onclick="prevDoc8\('([^']+)'\)">Open<\/div>/g,function(m,id){var d=AS8.docs.filter(function(x){return x.id===id})[0]||{};return m+(d.archived?'<span class="pill8">Old version</span>':'<div class="btn sec sm" onclick="newVer8(\''+id+'\')">New version</div>')});
+ return head+tail};
+function newVer8(id){var d=AS8.docs.filter(function(x){return x.id===id})[0];if(!d)return;var y=new Date().getFullYear(),guess=(d.school_year&&/^\d{4}/.test(d.school_year))?(parseInt(d.school_year)+1)+"-"+String((parseInt(d.school_year)+2)%100).padStart(2,"0"):y+"-"+String((y+1)%100).padStart(2,"0");
+ ov9('<h2 style="margin-bottom:6px">New version of \u201c'+h(d.title)+'\u201d</h2><p class="sub" style="margin-bottom:10px">Upload this year\u2019s PDF. We copy every source highlight onto it and look for the same sentence. The ones we find are ready. The ones we cannot find are marked for you to check. The old PDF is kept, but students stop seeing it.</p><label class="sub">School year<input id="nv-y" class="oin" value="'+guess+'" style="margin:4px 0 10px"></label><label class="sub">New PDF file<input id="nv-f" type="file" accept="application/pdf" style="margin-top:4px"></label><div class="adr" style="margin-top:12px"><div class="btn pri" onclick="runVer8(\''+id+'\')">Start</div><div class="btn sec" onclick="closeOv9()">Cancel</div></div>')}
+function runVer8(id){if(AS8.dbusy)return;var d=AS8.docs.filter(function(x){return x.id===id})[0],f=$("nv-f").files[0],yr=($("nv-y").value||"").trim();if(!f)return toast("Choose the new PDF","flag","#ffd166");if(!yr)return toast("Write the school year","flag","#ffd166");if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
+ closeOv9();AS8.dbusy=true;AS8.dmsg="Checking the new PDF...";renderAdmin();
+ var base=d.code.replace(/-\d{4}(-\d{2})?$/,""),code=(base+"-"+yr).replace(/[^A-Za-z0-9._-]/g,"-"),path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=0,nd=null,npdf=null,total=0,okN=0,badN=0;
+ lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+ .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:d.title,file_path:path,page_count:pages,module_id:d.module_id,lesson_id:d.lesson_id,unit_id:d.unit_id,faculty:d.faculty,school_year:yr,replaces:d.id}).select().single()})
+ .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}nd=r.data;AS8.dmsg="Reading the text of the new PDF...";renderAdmin();return pdfOf8(nd)})
+ .then(function(pdf){npdf=pdf;return indexPdf8(pdf,nd.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})})
+ .then(function(){return cl().from("annotations").select("*").eq("document_id",d.id).order("position")})
+ .then(function(r){var list=(r&&r.data)||[],i=0;total=list.length;
+  function nxt(){if(i>=list.length)return Promise.resolve();var a=list[i++];AS8.dmsg="Carrying over highlights: "+i+" of "+total+"...";renderAdmin();
+   return locateAny8(npdf,a.page,a.source_text).catch(function(){return {ok:false}}).then(function(x){var row={question_id:a.question_id,document_id:nd.id,page:x.ok&&x.moved?x.page:a.page,source_text:a.source_text,anchor:a.anchor,lesson_ref:a.lesson_ref,position:a.position,status:x.ok?"ok":"review",rects:x.ok?x.rects:null};if(x.ok)okN++;else badN++;return cl().from("annotations").insert(row).select().then(function(){return nxt()})})}
+  return nxt()})
+ .then(function(){return cl().from("documents").update({archived:true}).eq("id",d.id).select()})
+ .then(function(){S8.ann={};AS8.dbusy=false;AS8.dmsg="New version ready ("+yr+"). "+okN+" of "+total+" source highlights were found in the new PDF"+(badN?", "+badN+" need a manual look (hidden from students until you fix them)":"")+". The old PDF is now hidden from students.";loadDocs8()})
+ .catch(function(e){AS8.dbusy=false;AS8.dmsg="Could not finish: "+((e&&e.message)||"error")+(/duplicate|unique/i.test((e&&e.message)||"")?" (a version with that school year already exists)":"");loadDocs8()})}
 
 start();
 </script>
