@@ -3764,6 +3764,44 @@ function intBlocks9(lid){var b=IN9.body[lid];if(b===undefined||b===null)return '
  rows.sort(function(a,c){return c.n-a.n});var mx=rows.length?rows[0].n:1;
  return '<div class="adc" style="margin:0 0 10px;background:var(--pri)"><h4 style="margin:0 0 8px">Most highlighted paragraphs</h4>'+(rows.length?rows.slice(0,12).map(function(x){return '<div style="margin-bottom:10px"><div style="font-size:14px">'+h(x.t.length>220?x.t.slice(0,220)+"\u2026":x.t)+'</div><div class="bar9"><i style="width:'+Math.round(100*x.n/mx)+'%"></i></div><span class="sub" style="font-size:12.5px">'+x.n+' students</span></div>'}).join(""):'<p class="sub">No paragraph has been highlighted by at least 3 students yet.</p>')+'</div>'}
 
+/* ---------- Studio: bulk PDF upload (file name = Unit - Module - Title.pdf) ---------- */
+var BU9={busy:false,log:[]};
+function bulkCard9(){
+ var yrs=yrs9();
+ return '<div class="adc ed7"><h3>Bulk upload</h3><p class="sub">Choose many PDFs at once. Name each file <b>Unit - Module - Title.pdf</b> (for example <i>Cardiovascular - Anatomy - Anatomy of the aorta.pdf</i>). BAMS files each one in the right unit and module, uploads it and reads its text. Files that already exist are skipped.</p>'+
+ '<label>Faculty / state</label><select id="bu9-fac">'+facOpts8("")+'</select><label>Year</label><select id="bu9-yr"><option value="">Choose a year</option>'+yrs.map(function(y){return '<option value="'+y.id+'">'+h(y.name)+'</option>'}).join("")+'</select>'+
+ '<label>PDF files</label><input id="bu9-f" type="file" accept="application/pdf" multiple>'+
+ '<div class="adr" style="margin-top:14px"><div class="btn pri sm" onclick="bulkRun9()">'+(BU9.busy?"Working...":"Upload all")+'</div></div>'+
+ (BU9.log.length?'<div style="margin-top:10px">'+BU9.log.map(function(l){return '<p class="sub" style="margin:3px 0">'+h(l)+'</p>'}).join("")+'</div>':'')+'</div>'}
+function bulkSlug9(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)}
+function bulkRun9(){
+ if(BU9.busy)return;var yr=$("bu9-yr").value,fac=$("bu9-fac").value||null,fs=Array.prototype.slice.call($("bu9-f").files||[]);
+ if(!yr)return toast("Choose the year","flag","#ffd166");if(!fs.length)return toast("Choose the PDF files","flag","#ffd166");
+ var units=DB.units.filter(function(u){return u.year_id===yr}),have={};(AS8.docs||[]).forEach(function(d){have[d.code]=1});
+ BU9.busy=true;BU9.log=["Starting: "+fs.length+" files"];renderAdmin();var i=0,ok=0;
+ function say(t){BU9.log.push(t);if(BU9.log.length>60)BU9.log.shift();renderAdmin()}
+ function next(){
+  if(i>=fs.length){BU9.busy=false;say("Done: "+ok+" of "+fs.length+" uploaded.");loadDocs8();return}
+  var f=fs[i++],nm=f.name.replace(/\.pdf$/i,""),p=nm.split(" - ");
+  if(p.length<3){say("Skipped (name must be Unit - Module - Title): "+f.name);return next()}
+  var un=p[0].trim(),mo=p[1].trim(),title=p.slice(2).join(" - ").trim();
+  var u=units.filter(function(x){return x.name.toLowerCase()===un.toLowerCase()})[0];
+  if(!u){say("Skipped (unit not found: "+un+"): "+f.name);return next()}
+  var m=DB.modules.filter(function(x){return x.unit_id===u.id&&x.name.toLowerCase()===mo.toLowerCase()})[0];
+  if(!m&&!/^(whole unit|unit|biochemistry)$/i.test(mo)){say("Skipped (module not found: "+mo+"): "+f.name);return next()}
+  var code=bulkSlug9(un+"-"+mo+"-"+title)+"-"+new Date().getFullYear().toString().slice(2)+(new Date().getFullYear()+1).toString().slice(2);
+  if(have[code]){say("Already there: "+title);return next()}
+  if(f.size>52428800){say("Too big (50 MB max): "+f.name);return next()}
+  var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;
+  say("Uploading: "+title);
+  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+  .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:(m?title:mo+": "+title),file_path:path,page_count:pages,module_id:m?m.id:null,lesson_id:null,unit_id:m?null:u.id,faculty:fac,school_year:"2026-2027"}).select().single()})
+  .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}have[code]=1;return pdfOf8(r.data).then(function(pdf){return indexPdf8(pdf,r.data.id)}).then(function(){ok++;say("OK: "+title+" ("+pages+" pages)")},function(){ok++;say("OK, but text not read: "+title)})})
+  .catch(function(e){say("Failed: "+title+" - "+((e&&e.message)||"error"))}).then(next)
+ }
+ next()}
+var _dt33=docsTab;docsTab=function(){var o=_dt33();if(typeof o!=="string")return o;var k='<div class="adc"><h3>Documents (';var ix=o.indexOf(k);return ix<0?o:o.slice(0,ix)+bulkCard9()+o.slice(ix)};
+
 start();
 </script>
 </body>
