@@ -3829,7 +3829,7 @@ function mapView9(){
  E.forEach(function(e){var a=N[e.a],b=N[e.b],on=!sel||(nb[a.id]&&nb[b.id]&&(a.id===sel||b.id===sel));o+='<line x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+b.y.toFixed(1)+'" stroke="'+(e.k==="t"?"#b8c4bd":"#5f7a6d")+'" stroke-width="'+(e.k==="t"?1:1.8)+'"'+(e.k==="t"?' stroke-dasharray="3 3"':'')+' opacity="'+(on?0.9:0.12)+'"/>'});
  N.forEach(function(p){var on=!sel||nb[p.id],r=p.k==="c"?7+Math.min(p.deg,8)*1.3:5;o+='<g onclick="mpNav9(\''+p.id+'\')" style="cursor:pointer" opacity="'+(on?1:0.18)+'"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+col[p.k]+'"'+(p.id===sel?' stroke="#15202b" stroke-width="3"':'')+'/>'+((p.k==="c"||p.id===sel||(sel&&nb[p.id]))?'<text x="'+p.x.toFixed(1)+'" y="'+(p.y+r+12).toFixed(1)+'" text-anchor="middle" font-size="'+(p.k==="c"?12:10)+'" fill="#15202b" style="paint-order:stroke;stroke:#f8fafb;stroke-width:3px">'+h(p.t.length>30?p.t.slice(0,28)+"\u2026":p.t)+'</text>':'')+'</g>'});
  o+='</svg>';
- if(sel){var p=N.filter(function(x){return x.id===sel})[0];if(p){var lines=[];E.forEach(function(e){var a=N[e.a],b=N[e.b];if(a.id!==sel&&b.id!==sel)return;if(e.k==="l")lines.push(a.id===sel?(a.t+" "+REL9[e.rel]+" "+b.t):(a.t+" "+REL9[e.rel]+" "+b.t));else lines.push((a.id===sel?b:a).t+(((a.id===sel?b:a).k==="l")?" (lesson)":" (PDF)"))});o+='<div style="margin-top:10px"><b>'+h(p.t)+'</b>'+(p.f?' <span class="sub">'+h(p.f)+'</span>':'')+(lines.length?lines.map(function(l){return '<p class="sub" style="margin:3px 0">'+h(l)+'</p>'}).join(""):'<p class="sub">Nothing connected yet.</p>')+'</div>'}}
+ if(sel){var p=N.filter(function(x){return x.id===sel})[0];if(p)o+=mpCard9(p)}
  return o+'</div>'}
 function mpNorm9(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/oesoph/g,"esoph").replace(/haem/g,"hem").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w&&["and","of","the","system","in","du","de","la","le","les","des"].indexOf(w)<0}).map(function(w){return w.replace(/s$/,"")})}
 function autoMatch9(){
@@ -3845,6 +3845,21 @@ var _ct34=conTab9;conTab9=function(){var o=_ct34();if(CC9.l===null||typeof o!=="
 function mpSearch9(){var q=($("mp-q").value||"").trim();MP9.q=q;if(!q)return;var w=mpNorm9(q).join(" ");var m=CC9.l.filter(function(c){return [c.name_en,c.name_fr].concat(c.abbreviations||[]).some(function(x){return x&&mpNorm9(x).join(" ").indexOf(w)>=0})})[0];if(!m)return toast("No topic called that yet","flag","#ffd166");MP9.sel="c"+m.id;renderAdmin()}
 function tagAll9(){toast("Tagging...","flag","#ffd166");cl().rpc("auto_tag_all").then(function(r){if(r.error)return toast("Could not tag","flag","#ff6b6b");var n=r.data||0;autoMatch9();setTimeout(function(){MP9.pos=null;loadCon9()},800);toast(n+" new tags","check","#27d6a2")})}
 var _ip37=indexPdf8;indexPdf8=function(pdf,id){return Promise.resolve(_ip37(pdf,id)).then(function(x){try{cl().rpc("auto_tag_doc",{p_id:id}).then(function(){},function(){})}catch(e){}return x})};
+
+function mpMod9(t){var mid=t.lesson_id?(DB.lessons.filter(function(x){return x.id===t.lesson_id})[0]||{}).module_id:((AS8.docs||[]).filter(function(x){return x.id===t.document_id})[0]||{}).module_id;var m=mid?DB.modules.filter(function(x){return x.id===mid})[0]:null;return m?m.name:"Other"}
+function mpCard9(p){
+ var cid=p.id.slice(1),G={},rel=[],nq=0,esc=h;
+ if(p.k!=="c"){var ts=CC9.t.filter(function(t){return (p.k==="l"?t.lesson_id:t.document_id)===p.id.slice(1)}),cs=ts.map(function(t){return (CC9.l.filter(function(c){return c.id===t.concept_id})[0]||{}).name_en}).filter(Boolean);return '<div class="adc" style="margin-top:12px;background:var(--bg2,#f2f6f4)"><b>'+esc(p.t)+'</b><p class="sub" style="margin:6px 0 0">'+(p.k==="l"?"Lesson":"Course PDF")+(cs.length?" about: "+esc(cs.join(", ")):"")+'</p></div>'}
+ CC9.t.filter(function(t){return t.concept_id===cid}).forEach(function(t){if(t.question_id){nq++;return}var ti=mpTitle9(t);if(!ti)return;var g=mpMod9(t);(G[g]=G[g]||[]).push((t.document_id?"PDF: ":"Lesson: ")+ti)});
+ CC9.k.filter(function(k){return k.status==="approved"&&(k.from_id===cid||k.to_id===cid)}).forEach(function(k){rel.push(k.from_id===cid?(REL9[k.rel]+" "+cnm9(k.to_id)):(cnm9(k.from_id)+" "+REL9[k.rel]+" this"))});
+ var ord=["Anatomy","Histology","Physiology","Biophysics","Clinical cases"],ks=Object.keys(G).sort(function(a,b){var x=ord.indexOf(a),y=ord.indexOf(b);return (x<0?9:x)-(y<0?9:y)});
+ var box=function(t,items){return '<div style="flex:1 1 220px;border:1px solid var(--line,#dfe6e2);border-radius:12px;padding:10px 12px;background:#fff"><div style="font-weight:700;margin-bottom:4px">'+esc(t)+'</div>'+items.map(function(i){return '<div class="sub" style="margin:3px 0">'+esc(i)+'</div>'}).join("")+'</div>'};
+ var o='<div style="margin-top:14px"><div style="font-weight:700;font-size:17px">'+esc(p.t)+(p.f?' <span class="sub" style="font-weight:500">'+esc(p.f)+'</span>':'')+'</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">';
+ ks.forEach(function(g){o+=box(g,G[g])});
+ if(nq)o+=box("Questions",[nq+" question"+(nq>1?"s":"")+" tagged with this topic"]);
+ if(rel.length)o+=box("Related topics",rel);
+ if(!ks.length&&!nq&&!rel.length)o+='<p class="sub">Nothing connected yet.</p>';
+ return o+'</div></div>'}
 
 start();
 </script>
