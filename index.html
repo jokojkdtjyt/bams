@@ -4145,6 +4145,45 @@ function fuRun9(){
  p.then(function(){FU9.busy=false;FU9.files=[];fuSay9("Done: "+tally.ok+" uploaded, "+tally.had+" already there, "+tally.bad+" failed.");loadDocs8()})}
 var _bk54=bulkCard9;bulkCard9=function(){return folderCard9()+_bk54()};
 
+/* ---------- Studio: exam inbox (upload exams; they are sorted into the question bank later) ---------- */
+var EX9={fac:"",yr:"",files:[],list:null,busy:false,msg:""};
+function exLoad9(){if(!cl()||EX9.ld)return;EX9.ld=1;cl().from("exam_inbox").select("id,year_id,faculty,title,files,status,questions_added,questions_flagged,note,created_at").order("created_at",{ascending:false}).limit(100).then(function(r){EX9.ld=0;EX9.list=(r&&r.data)||[];if(r&&r.error)EX9.msg="Could not load the list: "+r.error.message;renderAdmin()},function(){EX9.ld=0;EX9.list=[];renderAdmin()})}
+function exFac9(i){EX9.fac=i<0?"":FAC[i];renderAdmin()}
+function exYr9(id){EX9.yr=id;renderAdmin()}
+function exPick9(list){EX9.files=Array.prototype.slice.call(list||[]).filter(function(f){return /\.(pdf|jpe?g|png|webp)$/i.test(f.name)});EX9.msg=EX9.files.length?"":"Choose PDF or picture files.";renderAdmin()}
+/* one PDF = one exam; all pictures chosen together = one exam */
+function exGroups9(){var p=[],im=[];EX9.files.forEach(function(f){(/\.pdf$/i.test(f.name)?p:im).push(f)});var g=p.map(function(f){return[f]});if(im.length){im.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});g.push(im)}return g}
+function exText9(f){if(!/\.pdf$/i.test(f.name))return Promise.resolve("");
+ return lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){var out=[],p=Promise.resolve();
+  for(var i=1;i<=pdf.numPages;i++)(function(n){p=p.then(function(){return pdf.getPage(n)}).then(function(pg){return pg.getTextContent()}).then(function(tc){var t=tc.items.map(function(x){return x.str+(x.hasEOL?"\n":"")}).join(" ").replace(/[ \t]+/g," ").trim();if(t.length>30)out.push("[page "+n+"]\n"+t)})})(i);
+  return p.then(function(){return out.join("\n\n")})}).catch(function(){return""})}
+function exOne9(group,yr,fac){var folder=yr+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),files=[],p=Promise.resolve();
+ group.forEach(function(f,i){p=p.then(function(){var path=folder+"/"+(i+1)+"."+f.name.split(".").pop().toLowerCase();
+  return cl().storage.from("exams").upload(path,f,{contentType:f.type||"application/octet-stream"}).then(function(r){if(r.error)throw r.error;files.push({path:path,name:f.name})})})});
+ return p.then(function(){return exText9(group[0])}).then(function(body){var title=group[0].name.replace(/\.[^.]+$/,"")+(group.length>1?" (+"+(group.length-1)+" pictures)":"");
+  return cl().from("exam_inbox").insert({year_id:yr,faculty:fac,title:title,files:files,body:body||null}).then(function(r){if(r.error)throw r.error})})
+ .catch(function(e){if(files.length)cl().storage.from("exams").remove(files.map(function(x){return x.path})).then(function(){},function(){});throw e})}
+function exRun9(){if(EX9.busy||!cl())return;if(!EX9.yr)return toast("Choose the year","flag","#ffd166");var groups=exGroups9();if(!groups.length)return toast("Choose the exam files","flag","#ffd166");
+ var yr=EX9.yr,fac=EX9.fac||null,ok=0,bad=[],p=Promise.resolve();EX9.busy=true;EX9.msg="Uploading...";renderAdmin();
+ groups.forEach(function(g){p=p.then(function(){return exOne9(g,yr,fac)}).then(function(){ok++},function(e){bad.push(g[0].name+": "+((e&&e.message)||"error"))})});
+ p.then(function(){EX9.busy=false;EX9.files=[];EX9.msg=ok+" exam"+(ok===1?"":"s")+" uploaded."+(bad.length?" Failed: "+bad.join("; "):"");exLoad9();renderAdmin()})}
+function exDel9(id){var x=(EX9.list||[]).filter(function(e){return e.id===id})[0];if(!x||!confirm("Remove \""+x.title+"\"?"))return;
+ cl().from("exam_inbox").delete().eq("id",id).select().then(function(r){if(r.error||!r.data||!r.data.length)return toast("Could not remove","clock","#ff6b6b");cl().storage.from("exams").remove((x.files||[]).map(function(f){return f.path})).then(function(){},function(){});exLoad9()})}
+function examCard9(){
+ if(EX9.list===null){exLoad9()}
+ var yrs=yrs9();if(!EX9.yr&&yrs.length===1)EX9.yr=yrs[0].id;
+ var o='<div class="adc ed7" id="ex9"><h3>Upload exams</h3><p class="sub">Drop exam PDFs or photos here. They wait until they are sorted into the question bank, then show as <b>Done</b>. Each PDF is one exam; photos chosen together are one exam.</p>'+
+ '<label>State</label><div style="display:flex;flex-wrap:wrap">'+fuChip9(!EX9.fac,"All states","exFac9(-1)")+FAC.map(function(f,i){return fuChip9(EX9.fac===f,f,"exFac9("+i+")")}).join("")+'</div>'+
+ '<label>Year</label><div style="display:flex;flex-wrap:wrap">'+yrs.map(function(y){return fuChip9(EX9.yr===y.id,y.name,"exYr9('"+y.id+"')")}).join("")+'</div>'+
+ '<label>Exam files</label><input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple onchange="exPick9(this.files)">'+
+ (EX9.files.length?'<p class="sub" style="margin-top:6px">'+EX9.files.length+' file'+(EX9.files.length===1?'':'s')+' chosen.</p>':'')+
+ '<div class="adr" style="margin-top:12px"><div class="btn pri sm" onclick="exRun9()">'+(EX9.busy?"Uploading...":"Upload")+'</div></div>'+
+ (EX9.msg?'<p class="sub" style="margin-top:8px">'+h(EX9.msg)+'</p>':'');
+ (EX9.list||[]).forEach(function(x){var y=DB.years.filter(function(z){return z.id===x.year_id})[0];
+  o+='<div class="sr7"><div class="tt"><b>'+h(x.title)+'</b><span>'+h(x.faculty||"All states")+' \u00b7 '+h(y?y.name:"")+(x.status==="done"?' \u00b7 '+(x.questions_added|0)+' questions added'+(x.questions_flagged?', '+x.questions_flagged+' need checking':''):'')+(x.note?' \u00b7 '+h(x.note):'')+'</span></div><div class="acts"><span class="pill8'+(x.status==="done"?" ok":"")+'">'+(x.status==="done"?"Done":"Waiting")+'</span>'+(x.status==="waiting"?'<div class="btn sec sm" onclick="exDel9(\''+x.id+'\')">Remove</div>':'')+'</div></div>'});
+ return o+'</div>'}
+var _qt55=qTab;qTab=function(){var o=_qt55();return typeof o==="string"?examCard9()+o:o};
+
 start();
 </script>
 </body>
