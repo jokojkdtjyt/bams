@@ -4012,6 +4012,18 @@ function imgFit9(f){return new Promise(function(res){try{var t=f&&f.type;if(!f||
 /* bulk upload: keep full file name in the code so long names never collide */
 bulkSlug9=function(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90)};
 
+/* ---------- meaning search data: small batches, retry one by one, never stop on one bad chunk ---------- */
+embedPending9=function(){if(!cl())return Promise.reject(new Error("offline"));var total=0,bad={};
+ function txt(x,n){return((x.heading||"")+" "+x.body).slice(0,n)}
+ function call(texts){return cl().functions.invoke("embed",{body:{texts:texts}}).then(function(f){if(f.error||!f.data||!f.data.embeddings||f.data.embeddings.length!==texts.length)throw(f.error||new Error("embed failed"));return f.data.embeddings})}
+ function save(x,v){return cl().from("doc_chunks").update({embedding:JSON.stringify(v)}).eq("id",x.id).then(function(u){if(u.error)throw u.error;total++})}
+ function one(x){return call([txt(x,2000)]).then(function(e){return save(x,e[0])},function(){return call([txt(x,800)]).then(function(e){return save(x,e[0])},function(){bad[x.id]=1})})}
+ function group(b){return call(b.map(function(x){return txt(x,2000)})).then(function(e){return Promise.all(b.map(function(x,k){return save(x,e[k])}))},function(){var p=Promise.resolve();b.forEach(function(x){p=p.then(function(){return one(x)})});return p})}
+ function round(){return cl().from("doc_chunks").select("id,heading,body").is("embedding",null).limit(40).then(function(r){if(r.error)throw r.error;var rows=(r.data||[]).filter(function(x){return!bad[x.id]});if(!rows.length)return total;var i=0;
+  function nb(){if(i>=rows.length)return Promise.resolve();var b=rows.slice(i,i+3);i+=3;return group(b).then(nb)}
+  return nb().then(round)})}
+ return round()};
+
 start();
 </script>
 </body>
