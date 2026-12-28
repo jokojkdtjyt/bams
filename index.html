@@ -4024,6 +4024,52 @@ embedPending9=function(){if(!cl())return Promise.reject(new Error("offline"));va
   return nb().then(round)})}
  return round()};
 
+/* ---------- PDFs in R2 load piece by piece (only the pages being read); every piece is kept on the device ---------- */
+var RG9={blk:32768,first:65536,dbP:null,url:{},put:{},alias:{}};
+function cat9(list){var n=0;list.forEach(function(x){n+=x.byteLength});var o=new Uint8Array(n),p=0;list.forEach(function(x){o.set(new Uint8Array(x),p);p+=x.byteLength});return o.buffer}
+function rgdb9(){if(!RG9.dbP)RG9.dbP=new Promise(function(ok,no){try{var r=indexedDB.open("bams_pdf_blk",1);r.onupgradeneeded=function(){r.result.createObjectStore("b")};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}}).catch(function(){return null});return RG9.dbP}
+function rgGet9(keys){return rgdb9().then(function(db){if(!db)return keys.map(function(){return null});return Promise.all(keys.map(function(k){return new Promise(function(ok){try{var q=db.transaction("b").objectStore("b").get(k);q.onsuccess=function(){ok(q.result||null)};q.onerror=function(){ok(null)}}catch(e){ok(null)}})}))})}
+function rgPut9(pairs){return rgdb9().then(function(db){if(!db||!pairs.length)return;try{var s=db.transaction("b","readwrite").objectStore("b");pairs.forEach(function(p){s.put(p[1],p[0])})}catch(e){}})}
+function rgUrl9(doc,fresh){var u=RG9.url[doc.id];if(!fresh&&u&&Date.now()-u.t<480000)return Promise.resolve(u.u);return store9.sign("get",{document_id:doc.id}).then(function(x){RG9.url[doc.id]={u:x,t:Date.now()};return x})}
+/* bytes a..b-1; a link that expired is renewed once */
+function rgFetch9(doc,a,b,again){return rgUrl9(doc,again).then(function(u){return fetch(u,{headers:{Range:"bytes="+a+"-"+(b-1)}})}).then(function(r){if((r.status===403||r.status===400)&&!again)return rgFetch9(doc,a,b,true);if(!r.ok)throw new Error("R2 download failed ("+r.status+")");return r.arrayBuffer().then(function(ab){return{st:r.status,ab:ab,cr:r.headers.get("Content-Range")}})})}
+function rgOpen9(L,doc){var B=RG9.blk,pre=doc.id+"|"+doc.file_path+"|",n0=RG9.first/B,ks=[pre+"len"];for(var i=0;i<n0;i++)ks.push(pre+i);
+ return rgGet9(ks).then(function(h){var len=h[0],bs=h.slice(1),need=len?Math.ceil(Math.min(len,RG9.first)/B):n0;
+  if(len&&bs.slice(0,need).every(Boolean))return{len:len,init:cat9(bs.slice(0,need))};
+  return rgFetch9(doc,0,RG9.first).then(function(r){if(r.st===200)return{whole:r.ab};
+   var m=/\/(\d+)\s*$/.exec(r.cr||"");if(!m)return{whole:null};len=+m[1];var pairs=[[pre+"len",len]];
+   for(var j=0;j*B<r.ab.byteLength;j++)pairs.push([pre+j,r.ab.slice(j*B,(j+1)*B)]);rgPut9(pairs);return{len:len,init:r.ab}})})
+ .then(function(o){
+  if(o.whole===null)return store9.get(doc).then(function(r){if(r.error||!r.data)throw new Error("Could not open this PDF");return r.data.arrayBuffer()}).then(function(ab){S8.mode="downloaded";cput8(doc.id+"|"+doc.file_path,ab.slice(0));return L.getDocument({data:new Uint8Array(ab)}).promise});
+  if(o.whole){S8.mode="downloaded";cput8(doc.id+"|"+doc.file_path,o.whole.slice(0));return L.getDocument({data:new Uint8Array(o.whole)}).promise}
+  var len=o.len,T=new L.PDFDataRangeTransport(len,new Uint8Array(o.init));
+  T.requestDataRange=function(begin,end){end=Math.min(end,len);var b0=Math.floor(begin/B),b1=Math.ceil(end/B),k=[];for(var i=b0;i<b1;i++)k.push(pre+i);
+   rgGet9(k).then(function(bs){var miss=[];bs.forEach(function(x,i){if(!x)miss.push(b0+i)});if(!miss.length)return bs;var a=miss[0],z=miss[miss.length-1];
+    return rgFetch9(doc,a*B,Math.min((z+1)*B,len)).then(function(r){var base=r.st===200?0:a*B,pairs=[];for(var j=a;j<=z;j++){if(bs[j-b0])continue;var pc=r.ab.slice(j*B-base,(j+1)*B-base);bs[j-b0]=pc;pairs.push([pre+j,pc])}rgPut9(pairs);return bs})})
+   .then(function(bs){var all=cat9(bs);T.onDataRange(begin,new Uint8Array(all,begin-b0*B,end-begin))}).catch(function(e){try{console.warn("BAMS: part of the PDF did not load",e)}catch(_){}})};
+  S8.mode="streamed";return L.getDocument({range:T,length:len,rangeChunkSize:B,disableAutoFetch:true,disableStream:true}).promise})}
+var _po53=pdfOf8;pdfOf8=function(doc){if(!doc||!doc.id)return _po53(doc);var id=doc.id;if(S8.pdf[id])return S8.pdf[id];
+ var al=RG9.alias[doc.file_path];if(al){delete RG9.alias[doc.file_path];doc.file_path=al;doc.storage_key=al;cl().from("documents").update({file_path:al,storage_key:al}).eq("id",id).then(function(){})}
+ var f=RG9.put[doc.file_path];
+ if(f){delete RG9.put[doc.file_path];S8.pdf[id]=lib8().then(function(L){return f.arrayBuffer().then(function(ab){cput8(id+"|"+doc.file_path,ab.slice(0));S8.mode="cached";return L.getDocument({data:new Uint8Array(ab)}).promise})}).catch(function(e){delete S8.pdf[id];throw e});return S8.pdf[id]}
+ var kind=doc.storage_provider?Promise.resolve(doc.storage_provider):cl().from("documents").select("storage_provider").eq("id",id).maybeSingle().then(function(r){return(r&&r.data&&r.data.storage_provider)||"supabase"},function(){return"supabase"});
+ S8.pdf[id]=kind.then(function(k){doc.storage_provider=k;if(k!=="r2"){delete S8.pdf[id];return _po53(doc)}
+  return cget8(id+"|"+doc.file_path).then(function(hit){if(hit){delete S8.pdf[id];return _po53(doc)}return lib8().then(function(L){return rgOpen9(L,doc)})})}).catch(function(e){delete S8.pdf[id];throw e});
+ return S8.pdf[id]};
+
+/* ---------- the same PDF file is stored once: a new upload with the same fingerprint reuses the stored file ---------- */
+var _sp53=store9.put;store9.put=function(path,file,opts){
+ return Promise.resolve(file&&file.arrayBuffer?file.arrayBuffer().then(sha9):null).catch(function(){return null}).then(function(h){
+  if(!h)return _sp53(path,file,opts).then(function(r){if(!r.error)RG9.put[path]=file;return r});
+  return cl().from("documents").select("file_path,storage_provider").eq("sha256",h).limit(1).then(function(q){var d=q&&q.data&&q.data[0];
+   return store9.cfg().then(function(p){
+    if(d&&d.file_path&&(d.storage_provider||"supabase")===p){RG9.alias[path]=d.file_path;RG9.put[d.file_path]=file;return{data:{path:d.file_path},error:null,reused:true}}
+    return _sp53(path,file,opts).then(function(r){if(!r.error)RG9.put[path]=file;return r})})})})};
+/* never delete a stored file that another document still uses */
+var _sd53=store9.del;store9.del=function(paths){paths=(paths||[]).filter(Boolean);if(!paths.length)return Promise.resolve({data:[],error:null});
+ return cl().from("documents").select("file_path").in("file_path",paths).then(function(q){var used={};((q&&q.data)||[]).forEach(function(x){used[x.file_path]=1});var go=paths.filter(function(p){return!used[p]&&!RG9.alias[p]});
+  return go.length?_sd53(go):{data:[],error:null}},function(){return{data:[],error:null}})};
+
 start();
 </script>
 </body>
