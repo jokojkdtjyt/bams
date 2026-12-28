@@ -3973,6 +3973,17 @@ function ocrDoc9(pdf){if(pdf._ocrP)return pdf._ocrP;var n=pdf.numPages,empty=[],
 var _pt46=pageText8;pageText8=function(pdf,p){return Promise.resolve(_pt46(pdf,p)).then(function(t){if(t&&t.length>20)return t;return ocrDoc9(pdf).then(function(o){return(o.pages[p]&&o.pages[p].text)||t||""})})};
 var _cl46=chLines9;chLines9=function(pdf){return Promise.resolve(_cl46(pdf)).then(function(pgs){return ocrDoc9(pdf).then(function(o){if(!o.scanned)return pgs;pdf._ocrUsed=true;pgs.forEach(function(pg){var q=o.pages[pg.n];if(q&&q.lines.length&&!pg.lines.length)pg.lines=q.lines});return pgs})})};
 
+/* ---------- find pages that contain pictures/diagrams (no AI: just looks at the PDF's image objects) ---------- */
+function figPages9(pdf){var n=pdf.numPages,per=[],p=1,OP=(window.pdfjsLib&&pdfjsLib.OPS)||{};
+ function nxt(){if(p>n)return Promise.resolve();var cp=p++;return pdf.getPage(cp).then(function(pg){return pg.getOperatorList()}).then(function(ol){var keys={};
+  for(var i=0;i<ol.fnArray.length;i++){var f=ol.fnArray[i];if(f===OP.paintImageXObject||f===OP.paintInlineImageXObject||f===OP.paintImageMaskXObject||f===OP.paintJpegXObject){var a=ol.argsArray[i]||[],w=+a[1]||0,h=+a[2]||0;if(w>=64&&h>=64)keys[w+"x"+h]=1}}
+  per.push({p:cp,k:keys});return nxt()}).catch(function(){per.push({p:cp,k:{}});return nxt()})}
+ return nxt().then(function(){var cnt={};per.forEach(function(x){Object.keys(x.k).forEach(function(k){cnt[k]=(cnt[k]||0)+1})});
+  /* a picture size that shows up on 40%+ of the pages is a slide background or logo, not a figure */
+  return per.filter(function(x){return Object.keys(x.k).some(function(k){return n<3||cnt[k]<0.4*n})}).map(function(x){return x.p})})}
+function figSave9(pdf,docId){return figPages9(pdf).then(function(pg){return cl().from("document_pages").update({has_figure:false}).eq("document_id",docId).then(function(){if(!pg.length)return 0;return cl().from("document_pages").update({has_figure:true}).eq("document_id",docId).in("page",pg).then(function(r){if(r.error)throw r.error;return pg.length})})})}
+var _ip47=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip47(pdf,id,prog)).then(function(x){return figSave9(pdf,id).then(function(){return x},function(){return x})})};
+
 start();
 </script>
 </body>
