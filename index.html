@@ -3906,7 +3906,7 @@ function chBuild9(pages){var np=pages.length,cnt={},sz={};
 function chunkPdf9(pdf){return chLines9(pdf).then(chBuild9)}
 function uid9(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=="x"?r:(r&3|8)).toString(16)})}
 function chSave9(pdf,docId){var fp=(pdf.fingerprints&&pdf.fingerprints[0])||pdf.fingerprint||"";
- return chunkPdf9(pdf).then(function(ch){var ids=ch.map(function(){return uid9()}),rows=ch.map(function(c,i){return{id:ids[i],document_id:docId,doc_version:fp?"pdfjs:"+fp:null,seq:c.seq,page:c.page,page_end:c.page_end,heading:c.heading,body:c.body,rects:c.rects,prev_id:i>0?ids[i-1]:null,next_id:i<ids.length-1?ids[i+1]:null}});
+ return chunkPdf9(pdf).then(function(ch){var ids=ch.map(function(){return uid9()}),rows=ch.map(function(c,i){return{id:ids[i],document_id:docId,doc_version:fp?"pdfjs:"+fp+(pdf._ocrUsed?"+ocr":""):null,seq:c.seq,page:c.page,page_end:c.page_end,heading:c.heading,body:c.body,rects:c.rects,prev_id:i>0?ids[i-1]:null,next_id:i<ids.length-1?ids[i+1]:null}});
   return cl().from("doc_chunks").delete().eq("document_id",docId).then(function(d){if(d.error)throw d.error;var jobs=[],i;for(i=0;i<rows.length;i+=50)(function(b){jobs.push(cl().from("doc_chunks").insert(b).then(function(r){if(r.error)throw r.error}))})(rows.slice(i,i+50));return Promise.all(jobs)})
   .then(function(){if(fp)return cl().from("documents").update({checksum:"pdfjs:"+fp}).eq("id",docId).is("checksum",null).then(function(){return rows.length});return rows.length})})}
 var _ip39=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip39(pdf,id,prog)).then(function(x){return chSave9(pdf,id).then(function(){try{cl().rpc("verify_links").then(function(){},function(){})}catch(e){}try{embedPending9().then(function(){},function(){})}catch(e){}return x},function(){return x})})};
@@ -3952,6 +3952,26 @@ var _dt45=docsTab;docsTab=function(){var o=_dt45();if(typeof o!=="string"||!AS8.
   return '<select title="How much to trust this PDF when two PDFs say the same thing" onchange="setTier9(\''+id+'\',this.value)" style="border:1px solid rgba(0,0,0,.18);border-radius:8px;padding:5px 8px;font-size:12px;background:transparent;color:inherit">'+TIER9.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===t?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'+m})};
 function setTier9(id,v){v=parseInt(v,10);if(!cl()||!(v>=1&&v<=4))return;cl().from("documents").update({source_tier:v}).eq("id",id).then(function(r){if(r.error){toast("Could not save","clock","#ff6b6b");loadDocs8();return}
  var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(d)d.source_tier=v;toast("Saved","chk","#7ee08a")})}
+
+/* ---------- free text reading (OCR) for scanned PDFs: runs in the browser, only on pages with no text ---------- */
+var OCR9={lib:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",worker:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",core:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0",lang:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int",langs:"eng",scale:2,max:400,minConf:45};
+function ocrLoad9(){if(window.Tesseract)return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src=OCR9.lib;s.onload=ok;s.onerror=function(){no(new Error("Could not load the text-reading tool"))};document.head.appendChild(s)})}
+function ocrMsg9(a,n){var m="Reading scanned pages (OCR): page "+a+" of "+n+"...";try{if(typeof HC9!=="undefined"&&HC9.busy){HC9.msg=m;renderAdmin()}else if(typeof AS8!=="undefined"&&AS8.dbusy){AS8.dmsg=m;renderAdmin()}}catch(e){}}
+function ocrLinesOf9(res,S,vp){var out=[];((res&&res.data&&res.data.lines)||[]).forEach(function(l){var t=(l.text||"").replace(/\s+/g," ").trim();if(t.length<2||(l.confidence!=null&&l.confidence<OCR9.minConf))return;
+  var al=(t.match(/[A-Za-z0-9\u00C0-\u024F\u0600-\u06FF]/g)||[]).length;if(al/t.length<0.55)return;var b=l.bbox,h=(b.y1-b.y0)/S*0.75,x=b.x0/S,x2=b.x1/S,y=vp.height-b.y1/S;
+  out.push({y:y,x:x,x2:x2,h:h,text:t,box:{x:Math.max(0,x/vp.width),y:Math.max(0,(vp.height-y-h)/vp.height),w:Math.min(1,(x2-x)/vp.width),h:Math.min(1,h*1.25/vp.height)}})});return out}
+/* Resolves to {scanned:bool, pages:{n:{text,lines}}}; cached on the pdf object. Never rejects: a failure just means no OCR text. */
+function ocrDoc9(pdf){if(pdf._ocrP)return pdf._ocrP;var n=pdf.numPages,empty=[],chars=0,p=1;
+ function scan(){if(p>n)return Promise.resolve();var cp=p++;return pdf.getPage(cp).then(function(pg){return pg.getTextContent()}).then(function(tc){var c=0;tc.items.forEach(function(it){c+=(it.str||"").trim().length});chars+=c;if(c<15)empty.push(cp);return scan()})}
+ pdf._ocrP=scan().then(function(){var res={scanned:false,pages:{}};if(!n||chars>=30*n||!empty.length||empty.length>OCR9.max)return res;res.scanned=true;
+  return ocrLoad9().then(function(){return Tesseract.createWorker(OCR9.langs,1,{workerPath:OCR9.worker,corePath:OCR9.core,langPath:OCR9.lang})}).then(function(w){var i=0;
+   function nxt(){if(i>=empty.length)return w.terminate().then(function(){return res},function(){return res});var cp=empty[i++];ocrMsg9(i,empty.length);
+    return pdf.getPage(cp).then(function(pg){var vp=pg.getViewport({scale:1}),v2=pg.getViewport({scale:OCR9.scale}),c=document.createElement("canvas");c.width=Math.ceil(v2.width);c.height=Math.ceil(v2.height);
+     return pg.render({canvasContext:c.getContext("2d"),viewport:v2}).promise.then(function(){return w.recognize(c)}).then(function(r){c.width=c.height=0;var ls=ocrLinesOf9(r,OCR9.scale,vp);res.pages[cp]={lines:ls,text:ls.map(function(l){return l.text}).join("\n")}})}).then(nxt,function(){return nxt()})}
+   return nxt()})}).catch(function(){return{scanned:false,pages:{},failed:true}});
+ return pdf._ocrP}
+var _pt46=pageText8;pageText8=function(pdf,p){return Promise.resolve(_pt46(pdf,p)).then(function(t){if(t&&t.length>20)return t;return ocrDoc9(pdf).then(function(o){return(o.pages[p]&&o.pages[p].text)||t||""})})};
+var _cl46=chLines9;chLines9=function(pdf){return Promise.resolve(_cl46(pdf)).then(function(pgs){return ocrDoc9(pdf).then(function(o){if(!o.scanned)return pgs;pdf._ocrUsed=true;pgs.forEach(function(pg){var q=o.pages[pg.n];if(q&&q.lines.length&&!pg.lines.length)pg.lines=q.lines});return pgs})})};
 
 start();
 </script>
