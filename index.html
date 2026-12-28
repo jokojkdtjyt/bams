@@ -4009,6 +4009,9 @@ function imgFit9(f){return new Promise(function(res){try{var t=f&&f.type;if(!f||
   var k=Math.min(1,IMG9.max/m),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   c.toBlob(function(b){res(b&&b.size<f.size*0.95&&b.type===t?b:f)},t,0.85)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u}catch(e){res(f)}})}
 
+/* bulk upload: keep full file name in the code so long names never collide */
+bulkSlug9=function(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90)};
+
 start();
 </script>
 </body>
