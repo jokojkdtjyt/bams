@@ -3945,6 +3945,14 @@ function embedPending9(){if(!cl())return Promise.reject(new Error("offline"));va
 function searchMeaning9(q,k,unit,mod){return cl().functions.invoke("embed",{body:{texts:[q]}}).then(function(f){if(f.error||!f.data||!f.data.embeddings)throw (f.error||new Error("embed failed"));
  return cl().rpc("search_chunks_v",{p_q:q,p_emb:JSON.stringify(f.data.embeddings[0]),p_k:k||5,p_unit:unit||null,p_module:mod||null}).then(function(r){if(r.error)throw r.error;return r.data})})}
 
+/* ---------- how much to trust each PDF (source tier 1-4), used when search ranks passages ---------- */
+var TIER9=[[1,"Official course"],[2,"Slides / notes"],[3,"Textbook"],[4,"Other"]];
+var _dt45=docsTab;docsTab=function(){var o=_dt45();if(typeof o!=="string"||!AS8.docs)return o;
+ return o.replace(/<div class="btn sec sm" onclick="prevDoc8\('([^']+)'\)">Open<\/div>/g,function(m,id){var d=AS8.docs.filter(function(x){return x.id===id})[0]||{},t=d.source_tier||2;
+  return '<select title="How much to trust this PDF when two PDFs say the same thing" onchange="setTier9(\''+id+'\',this.value)" style="border:1px solid rgba(0,0,0,.18);border-radius:8px;padding:5px 8px;font-size:12px;background:transparent;color:inherit">'+TIER9.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===t?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'+m})};
+function setTier9(id,v){v=parseInt(v,10);if(!cl()||!(v>=1&&v<=4))return;cl().from("documents").update({source_tier:v}).eq("id",id).then(function(r){if(r.error){toast("Could not save","clock","#ff6b6b");loadDocs8();return}
+ var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(d)d.source_tier=v;toast("Saved","chk","#7ee08a")})}
+
 start();
 </script>
 </body>
