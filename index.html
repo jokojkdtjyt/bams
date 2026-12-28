@@ -2799,7 +2799,7 @@ function cget8(k){return idb8().then(function(db){return new Promise(function(ok
 function cput8(k,ab){return idb8().then(function(db){var t=db.transaction("f","readwrite");t.objectStore("f").put(ab,k)}).catch(function(){})}
 function pdfOf8(doc){var id=doc.id;if(S8.pdf[id])return S8.pdf[id];var ck=id+"|"+doc.file_path;
  S8.pdf[id]=lib8().then(function(L){return cget8(ck).then(function(hit){if(hit){S8.mode="cached";return L.getDocument({data:new Uint8Array(hit.slice(0))}).promise}
-  return cl().storage.from("course-pdfs").download(doc.file_path).then(function(r){if(r.error||!r.data)throw new Error("Could not open this PDF"+(r.error&&r.error.message?": "+r.error.message:""));S8.mode="downloaded";return r.data.arrayBuffer().then(function(ab){cput8(ck,ab.slice(0));return L.getDocument({data:new Uint8Array(ab)}).promise})})})}).catch(function(e){delete S8.pdf[id];throw e});
+  return store9.get(doc).then(function(r){if(r.error||!r.data)throw new Error("Could not open this PDF"+(r.error&&r.error.message?": "+r.error.message:""));S8.mode="downloaded";return r.data.arrayBuffer().then(function(ab){cput8(ck,ab.slice(0));return L.getDocument({data:new Uint8Array(ab)}).promise})})})}).catch(function(e){delete S8.pdf[id];throw e});
  return S8.pdf[id]}
 /* ---------- text locator (finds a passage inside a PDF page, returns normalized rects) ---------- */
 function nz8(s){return String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\u0370-\u03ff\u0400-\u04ff\u0600-\u06ff]/g,"")}
@@ -2891,12 +2891,12 @@ function upDoc8(){if(AS8.dbusy)return;var code=($("d8-code").value||"").trim(),t
  if(!/^[A-Za-z0-9._-]{2,60}$/.test(code))return toast("Code: 2-60 letters, numbers, dash or dot","flag","#ffd166");if(!title)return toast("Give it a title","flag","#ffd166");if(!f)return toast("Choose a PDF file","flag","#ffd166");if(!yr||!un)return toast("Choose the year and the unit","flag","#ffd166");if(un==="none"&&!mod)return toast("Choose the module","flag","#ffd166");
  if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
  AS8.dbusy=true;AS8.dmsg="Checking the PDF...";renderAdmin();var path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=null;
- lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+ lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return store9.put(path,f,{contentType:"application/pdf"})})
  .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:mod,lesson_id:les,unit_id:(!mod&&un!=="none")?un:null,faculty:fac}).select().single()})
- .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}AS8.dmsg="Uploaded. Reading the text...";renderAdmin();return lib8().then(function(L){return pdfOf8(r.data)}).then(function(pdf){return indexPdf8(pdf,r.data.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})}).then(function(k){AS8.dmsg="Uploaded: "+title+" ("+pages+" pages, "+k+" with readable text).";AS8.dbusy=false;loadDocs8()},function(){AS8.dmsg="Uploaded, but the text could not be read. Use Read text on the document.";AS8.dbusy=false;loadDocs8()})})
+ .then(function(r){if(r.error){store9.del([path]);throw r.error}AS8.dmsg="Uploaded. Reading the text...";renderAdmin();return lib8().then(function(L){return pdfOf8(r.data)}).then(function(pdf){return indexPdf8(pdf,r.data.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})}).then(function(k){AS8.dmsg="Uploaded: "+title+" ("+pages+" pages, "+k+" with readable text).";AS8.dbusy=false;loadDocs8()},function(){AS8.dmsg="Uploaded, but the text could not be read. Use Read text on the document.";AS8.dbusy=false;loadDocs8()})})
  .catch(function(e){AS8.dbusy=false;AS8.dmsg="Upload failed: "+((e&&e.message)||"unknown error")+(/duplicate|unique/i.test((e&&e.message)||"")?" (that code is already used)":"");renderAdmin()})}
 function prevDoc8(id){var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(!d)return;show8({id:"p",question_id:"",page:1,anchor:"correct",rects:null,status:"ok",documents:d})}
-function delDoc8(id){if(!twoTap(id))return;var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];cl().from("documents").delete().eq("id",id).select().then(function(r){if(r.error)return toast(/foreign|violat/i.test(r.error.message)?"This document is used by questions. Remove those sources first.":r.error.message,"clock","#ff6b6b");if(d)cl().storage.from("course-pdfs").remove([d.file_path]);delete S8.pdf[id];loadDocs8()})}
+function delDoc8(id){if(!twoTap(id))return;var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];cl().from("documents").delete().eq("id",id).select().then(function(r){if(r.error)return toast(/foreign|violat/i.test(r.error.message)?"This document is used by questions. Remove those sources first.":r.error.message,"clock","#ff6b6b");if(d)store9.del([d.file_path]);delete S8.pdf[id];loadDocs8()})}
 
 /* ---------- Studio: Sources section inside the question editor ---------- */
 var _ed8=editor7;editor7=function(){var o=_ed8();try{if(AS.ed&&AS.ed.t==="questions")o+='<div class="adc ed7"><h3>Who sees this question</h3><select id="e-fac">'+facOpts8(AS.ed.d.faculty||"")+'</select><p class="sub" style="margin-top:6px">Leave on "All faculties" unless the question belongs to one faculty\'s exam. Students only see questions for their own faculty. You always see all of them.</p></div>'+srcEd8()}catch(e){}return o};
@@ -3701,9 +3701,9 @@ function newVer8(id){var d=AS8.docs.filter(function(x){return x.id===id})[0];if(
 function runVer8(id){if(AS8.dbusy)return;var d=AS8.docs.filter(function(x){return x.id===id})[0],f=$("nv-f").files[0],yr=($("nv-y").value||"").trim();if(!f)return toast("Choose the new PDF","flag","#ffd166");if(!yr)return toast("Write the school year","flag","#ffd166");if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
  closeOv9();AS8.dbusy=true;AS8.dmsg="Checking the new PDF...";renderAdmin();
  var base=d.code.replace(/-\d{4}(-\d{2})?$/,""),code=(base+"-"+yr).replace(/[^A-Za-z0-9._-]/g,"-"),path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=0,nd=null,npdf=null,total=0,okN=0,badN=0;
- lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+ lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return store9.put(path,f,{contentType:"application/pdf"})})
  .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:d.title,file_path:path,page_count:pages,module_id:d.module_id,lesson_id:d.lesson_id,unit_id:d.unit_id,faculty:d.faculty,school_year:yr,replaces:d.id}).select().single()})
- .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}nd=r.data;AS8.dmsg="Reading the text of the new PDF...";renderAdmin();return pdfOf8(nd)})
+ .then(function(r){if(r.error){store9.del([path]);throw r.error}nd=r.data;AS8.dmsg="Reading the text of the new PDF...";renderAdmin();return pdfOf8(nd)})
  .then(function(pdf){npdf=pdf;return indexPdf8(pdf,nd.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})})
  .then(function(){return cl().from("annotations").select("*").eq("document_id",d.id).order("position")})
  .then(function(r){var list=(r&&r.data)||[],i=0;total=list.length;
@@ -3794,9 +3794,9 @@ function bulkRun9(){
   if(f.size>52428800){say("Too big (50 MB max): "+f.name);return next()}
   var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;
   say("Uploading: "+title);
-  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;return cl().storage.from("course-pdfs").upload(path,f,{contentType:"application/pdf"})})
+  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
   .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:(m?title:mo+": "+title),file_path:path,page_count:pages,module_id:m?m.id:null,lesson_id:null,unit_id:m?null:u.id,faculty:fac,school_year:"2026-2027"}).select().single()})
-  .then(function(r){if(r.error){cl().storage.from("course-pdfs").remove([path]);throw r.error}have[code]=1;return pdfOf8(r.data).then(function(pdf){return indexPdf8(pdf,r.data.id)}).then(function(){ok++;say("OK: "+title+" ("+pages+" pages)")},function(){ok++;say("OK, but text not read: "+title)})})
+  .then(function(r){if(r.error){store9.del([path]);throw r.error}have[code]=1;return pdfOf8(r.data).then(function(pdf){return indexPdf8(pdf,r.data.id)}).then(function(){ok++;say("OK: "+title+" ("+pages+" pages)")},function(){ok++;say("OK, but text not read: "+title)})})
   .catch(function(e){say("Failed: "+title+" - "+((e&&e.message)||"error"))}).then(next)
  }
  next()}
@@ -3983,6 +3983,20 @@ function figPages9(pdf){var n=pdf.numPages,per=[],p=1,OP=(window.pdfjsLib&&pdfjs
   return per.filter(function(x){return Object.keys(x.k).some(function(k){return n<3||cnt[k]<0.4*n})}).map(function(x){return x.p})})}
 function figSave9(pdf,docId){return figPages9(pdf).then(function(pg){return cl().from("document_pages").update({has_figure:false}).eq("document_id",docId).then(function(){if(!pg.length)return 0;return cl().from("document_pages").update({has_figure:true}).eq("document_id",docId).in("page",pg).then(function(r){if(r.error)throw r.error;return pg.length})})})}
 var _ip47=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip47(pdf,id,prog)).then(function(x){return figSave9(pdf,id).then(function(){return x},function(){return x})})};
+
+/* ---------- ONE place that knows where PDF bytes live (today: Supabase bucket; later: Cloudflare R2) ---------- */
+var store9={
+ put:function(path,file,opts){return cl().storage.from("course-pdfs").upload(path,file,opts)},
+ del:function(paths){return cl().storage.from("course-pdfs").remove(paths)},
+ /* resolves to {data:Blob,error} like supabase storage.download */
+ get:function(doc){if(doc&&doc.storage_provider==="r2")return r2get9(doc);return cl().storage.from("course-pdfs").download(doc.file_path)}};
+/* R2 reading goes through a server function that checks access and returns a short-lived link. Not set up yet. */
+function r2get9(doc){return cl().functions.invoke("pdf-url",{body:{document_id:doc.id}}).then(function(f){if(f.error||!f.data||!f.data.url)return{data:null,error:new Error("R2 storage is not set up yet")};
+ return fetch(f.data.url).then(function(r){if(!r.ok)throw new Error("R2 download failed ("+r.status+")");return r.blob()}).then(function(b){return{data:b,error:null}},function(e){return{data:null,error:e}})},function(e){return{data:null,error:e}})}
+
+/* ---------- fingerprint of the exact PDF file (SHA-256) so the same file is never stored twice ---------- */
+function sha9(bytes){return crypto.subtle.digest("SHA-256",bytes).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+var _ip48=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip48(pdf,id,prog)).then(function(x){try{if(!window.crypto||!crypto.subtle||!pdf.getData)return x;return pdf.getData().then(function(d){return sha9(d)}).then(function(h){return cl().from("documents").update({sha256:h}).eq("id",id).is("sha256",null)}).then(function(){return x},function(){return x})}catch(e){return x}})};
 
 start();
 </script>
