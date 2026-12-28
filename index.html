@@ -3236,7 +3236,7 @@ function impMapClear9(){var d=AS.ed.d;syncEd();if(d._imp)delete d._imp.body.map;
 function impDelSec9(i){syncEd();AS.ed.d._imp.body.sections.splice(i,1);renderAdmin()}
 function impImg9(i,pos,inp){var f=inp.files&&inp.files[0];if(!f)return;var E=AS.ed;if(!E.id)return toast("Save the lesson first, then open it again to add images","flag","#ffd166");
  var ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,4)||"jpg",path=E.id+"/"+Date.now()+"-"+Math.floor(Math.random()*1e4)+"."+ext;
- cl().storage.from("lesson-media").upload(path,f,{contentType:f.type||"image/jpeg"}).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");syncEd();var s=E.d._imp.body.sections[i],fg='<figure class="fig'+(pos==="side"?" r":"")+'"><img data-lm="'+path+'" alt=""></figure>';s.html=pos==="side"?fg+s.html:s.html+fg;IMG9[path]=URL.createObjectURL(f);renderAdmin();toast("Image added","chk","#7ee08a")})}
+ imgFit9(f).then(function(f2){return cl().storage.from("lesson-media").upload(path,f2,{contentType:f2.type||f.type||"image/jpeg"})}).then(function(r){if(r.error)return toast(r.error.message,"clock","#ff6b6b");syncEd();var s=E.d._imp.body.sections[i],fg='<figure class="fig'+(pos==="side"?" r":"")+'"><img data-lm="'+path+'" alt=""></figure>';s.html=pos==="side"?fg+s.html:s.html+fg;IMG9[path]=URL.createObjectURL(f);renderAdmin();toast("Image added","chk","#7ee08a")})}
 var _ed10=editor7;editor7=function(){var E=AS.ed;if(E&&E.t==="lessons"&&E.id&&!E.d._imp){if(DB.arts[E.id]&&DB.arts[E.id].sections&&DB.arts[E.id].sections.some(function(s){return s.html!==undefined})){E.d._imp={body:JSON.parse(JSON.stringify(DB.arts[E.id])),pend:[]}}else if(!DB.tried[E.id])fetchArt9(E.id)}
  var o=_ed10();try{if(E&&E.t==="lessons"){var im=E.d._imp,b=im&&im.body;
   var ic0='<div class="adc ed7"><h3>Import a finished lesson</h3><p class="sub" style="margin-bottom:8px">Choose the lesson .html file or paste its HTML. It is cleaned, split into sections and shown in the BAMS lesson layout. Importing again replaces the sections.</p><label>Lesson file</label><input type="file" onchange="impFile9(this)" class="pw9f"><label>Or paste the HTML</label><textarea id="imp-t" rows="4" placeholder="Paste the lesson HTML here"></textarea><div class="adr"><div class="btn sec sm" onclick="impPaste9()">Read pasted HTML</div></div>';
@@ -3245,7 +3245,7 @@ var _ed10=editor7;editor7=function(){var E=AS.ed;if(E&&E.t==="lessons"&&E.id&&!E
   ic0+='</div>';o=inject9(o,ic0)}}catch(e){}return o};
 async function uploadPend9(id,imp){if(!imp||!imp.pend||!imp.pend.length)return;var secs=imp.body.sections||[];
  for(var i=0;i<imp.pend.length;i++){var du=imp.pend[i],mt=/^data:(image\/[a-z+.-]+)/i.exec(du),ext=(mt?mt[1].split("/")[1]:"png").replace(/[^a-z0-9]/gi,"").slice(0,4),path=id+"/"+Date.now()+"-"+i+"."+ext;
-  try{var bl=await (await fetch(du)).blob();var r=await cl().storage.from("lesson-media").upload(path,bl,{contentType:bl.type||"image/png"});if(!r.error)secs.forEach(function(s){if(s.html)s.html=s.html.split('data-pend="'+i+'"').join('data-lm="'+path+'"')})}catch(e){}}
+  try{var bl=await (await fetch(du)).blob();bl=await imgFit9(bl);var r=await cl().storage.from("lesson-media").upload(path,bl,{contentType:bl.type||"image/png"});if(!r.error)secs.forEach(function(s){if(s.html)s.html=s.html.split('data-pend="'+i+'"').join('data-lm="'+path+'"')})}catch(e){}}
  imp.pend=[]}
 function noImg9(s){if(s.html===undefined)return s;return {h:s.h,html:s.html.replace(/<figure[\s\S]*?<\/figure>/g,"").replace(/<img[^>]*>/g,"")}}
 function pushArt9(id,body){body.mins=Math.max(2,Math.round(words9(body)/190));
@@ -3985,18 +3985,29 @@ function figSave9(pdf,docId){return figPages9(pdf).then(function(pg){return cl()
 var _ip47=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip47(pdf,id,prog)).then(function(x){return figSave9(pdf,id).then(function(){return x},function(){return x})})};
 
 /* ---------- ONE place that knows where PDF bytes live (today: Supabase bucket; later: Cloudflare R2) ---------- */
-var store9={
- put:function(path,file,opts){return cl().storage.from("course-pdfs").upload(path,file,opts)},
- del:function(paths){return cl().storage.from("course-pdfs").remove(paths)},
+var store9={cfgP:null,
+ /* "supabase" or "r2": which storage new PDFs go to (one row in storage_config; an admin flips it) */
+ cfg:function(){if(!store9.cfgP)store9.cfgP=Promise.resolve(cl().from("storage_config").select("provider").eq("id",1).maybeSingle()).then(function(r){return(r&&r.data&&r.data.provider)||"supabase"},function(){return"supabase"});return store9.cfgP},
+ /* asks the server function for a short-lived R2 link; the R2 keys never reach the browser */
+ sign:function(action,o){return cl().functions.invoke("pdf-url",{body:Object.assign({action:action},o)}).then(function(f){if(f.error||!f.data||!f.data.url){var m=(f.data&&f.data.error)||(f.error&&f.error.message)||"error";throw new Error(m==="r2_not_configured"?"R2 storage is not set up yet":m)}return f.data.url})},
+ put:function(path,file,opts){return store9.cfg().then(function(p){if(p!=="r2")return cl().storage.from("course-pdfs").upload(path,file,opts);
+  return store9.sign("put",{key:path}).then(function(u){return fetch(u,{method:"PUT",body:file,headers:{"Content-Type":"application/pdf"}})}).then(function(r){if(!r.ok)throw new Error("R2 upload failed ("+r.status+")");return{data:{path:path},error:null}}).catch(function(e){return{data:null,error:e}})})},
+ del:function(paths){return store9.cfg().then(function(p){var a=cl().storage.from("course-pdfs").remove(paths);if(p!=="r2")return a;
+  return Promise.all(paths.map(function(k){return store9.sign("delete",{key:k}).then(function(u){return fetch(u,{method:"DELETE"})}).catch(function(){})})).then(function(){return a})})},
  /* resolves to {data:Blob,error} like supabase storage.download */
  get:function(doc){if(doc&&doc.storage_provider==="r2")return r2get9(doc);return cl().storage.from("course-pdfs").download(doc.file_path)}};
-/* R2 reading goes through a server function that checks access and returns a short-lived link. Not set up yet. */
-function r2get9(doc){return cl().functions.invoke("pdf-url",{body:{document_id:doc.id}}).then(function(f){if(f.error||!f.data||!f.data.url)return{data:null,error:new Error("R2 storage is not set up yet")};
- return fetch(f.data.url).then(function(r){if(!r.ok)throw new Error("R2 download failed ("+r.status+")");return r.blob()}).then(function(b){return{data:b,error:null}},function(e){return{data:null,error:e}})},function(e){return{data:null,error:e}})}
+function r2get9(doc){return store9.sign("get",{document_id:doc.id}).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("R2 download failed ("+r.status+")");return r.blob()}).then(function(b){return{data:b,error:null}},function(e){return{data:null,error:e}})}
 
 /* ---------- fingerprint of the exact PDF file (SHA-256) so the same file is never stored twice ---------- */
 function sha9(bytes){return crypto.subtle.digest("SHA-256",bytes).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 var _ip48=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip48(pdf,id,prog)).then(function(x){try{if(!window.crypto||!crypto.subtle||!pdf.getData)return x;return pdf.getData().then(function(d){return sha9(d)}).then(function(h){return cl().from("documents").update({sha256:h}).eq("id",id).is("sha256",null)}).then(function(){return x},function(){return x})}catch(e){return x}})};
+
+/* ---------- smaller images before they are stored: longest side 1600 px, same format, only when it really gets smaller ---------- */
+var IMG9={max:1600,minBytes:300*1024};
+function imgFit9(f){return new Promise(function(res){try{var t=f&&f.type;if(!f||!/^image\/(jpeg|png|webp)$/.test(t)||f.size<IMG9.minBytes)return res(f);
+ var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){URL.revokeObjectURL(u);var m=Math.max(im.width,im.height);if(m<=IMG9.max&&f.size<4*IMG9.minBytes)return res(f);
+  var k=Math.min(1,IMG9.max/m),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  c.toBlob(function(b){res(b&&b.size<f.size*0.95&&b.type===t?b:f)},t,0.85)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u}catch(e){res(f)}})}
 
 start();
 </script>
