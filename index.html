@@ -3987,7 +3987,7 @@ var _ip47=indexPdf8;indexPdf8=function(pdf,id,prog){return Promise.resolve(_ip47
 /* ---------- ONE place that knows where PDF bytes live (today: Supabase bucket; later: Cloudflare R2) ---------- */
 var store9={cfgP:null,
  /* "supabase" or "r2": which storage new PDFs go to (one row in storage_config; an admin flips it) */
- cfg:function(){if(!store9.cfgP)store9.cfgP=Promise.resolve(cl().from("storage_config").select("provider").eq("id",1).maybeSingle()).then(function(r){return(r&&r.data&&r.data.provider)||"supabase"},function(){return"supabase"});return store9.cfgP},
+ cfg:function(){if(!store9.cfgP)store9.cfgP=Promise.resolve().then(function(){return cl().from("storage_config").select("provider").eq("id",1).maybeSingle()}).then(function(r){return(r&&r.data&&r.data.provider)||"supabase"},function(){return"supabase"});return store9.cfgP},
  /* asks the server function for a short-lived R2 link; the R2 keys never reach the browser */
  sign:function(action,o){return cl().functions.invoke("pdf-url",{body:Object.assign({action:action},o)}).then(function(f){if(f.error||!f.data||!f.data.url){var m=(f.data&&f.data.error)||(f.error&&f.error.message)||"error";throw new Error(m==="r2_not_configured"?"R2 storage is not set up yet":m)}return f.data.url})},
  put:function(path,file,opts){return store9.cfg().then(function(p){if(p!=="r2")return cl().storage.from("course-pdfs").upload(path,file,opts);
