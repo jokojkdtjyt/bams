@@ -4217,6 +4217,40 @@ var _vu58=visUnits;visUnits=function(){var o=_vu58();if(!DB.live)return o;SUBJ.f
 var _md59=mods;mods=function(s){var o=_md59.apply(this,arguments);if(!DB.live||s==null||s<SUBJ0.length)return o;o=o.slice();MODS.forEach(function(x,m){if(o.indexOf(m)<0&&lessons(s,m).length)o.push(m)});return o.sort(function(a,b){return a-b})};
 var _no60=navOK;navOK=function(){var n=S.nav;if(DB.live&&n.u!==null&&Q[n.u]&&!Q[n.u].length&&visUnits().indexOf(n.u)>-1){if(n.m!==null&&mods(n.u).indexOf(n.m)<0)n.m=null;if(n.m===null||(n.l!==null&&lessons(n.u,n.m).indexOf(n.l)<0))n.l=null;S.unit=n.u;if(n.m!==null)S.pm=n.m;return}_no60()};
 
+/* ---------- folder upload, fast: several files at once; the text is read afterwards, in the background ---------- */
+var FUQ9={lock:Promise.resolve(),read:Promise.resolve(),left:0,mods:{}};
+/* titles and modules are made one at a time (order stays right, no doubles); only the file sending runs side by side */
+function fuLock9(fn){var p=FUQ9.lock.then(fn);FUQ9.lock=p.then(function(){},function(){});return p}
+function fuRead9(doc,title){FUQ9.left++;FUQ9.read=FUQ9.read.then(function(){var t;return Promise.race([pdfOf8(doc).then(function(pdf){return indexPdf8(pdf,doc.id)}),new Promise(function(_,no){t=setTimeout(function(){no(new Error("took too long"))},120000)})]).then(function(){clearTimeout(t)},function(){clearTimeout(t);fuSay9("Uploaded, but its text could not be read: "+title)})}).then(function(){FUQ9.left--;if(!FUQ9.left&&!FU9.busy)fuSay9("All text is read. You can close the page.")})}
+fuOne9=function(g,it,fac,tally){
+ var title=it.title,f=it.f,yy=new Date().getFullYear(),m,les;
+ return fuLock9(function(){var gk=g.year.id+"|"+(g.unit?g.unit.id:"")+"|"+fuKey9(g.mod);
+  if(!FUQ9.mods[gk])FUQ9.mods[gk]=Promise.resolve(ensM(g.year,g.unit,g.mod)).catch(function(e){delete FUQ9.mods[gk];throw e});
+  return FUQ9.mods[gk].then(function(mm){m=mm;var k=fuKey9(title),old=DB.lessons.filter(function(l){return l.module_id===m.id&&fuKey9(l.title)===k})[0];
+   return old||dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published",article_status:"published"})})
+ }).then(function(l){les=l;
+  var code=bulkSlug9((g.unit?g.unit.name:g.year.name)+"-"+m.name+"-"+title+(fac?"-"+fac:""))+"-"+String(yy).slice(2)+String(yy+1).slice(2);
+  var have=(AS8.docs||[]).filter(function(d){return !d.archived&&(d.code===code||(d.module_id===m.id&&fuKey9(d.title)===fuKey9(title)&&(!d.faculty||d.faculty===fac)))})[0];
+  if(have){if(!have.sha256)fuRead9(have,title);
+   if(have.lesson_id){tally.had++;fuSay9("Already there: "+title);return}
+   return cl().from("documents").update({lesson_id:les.id}).eq("id",have.id).select().then(function(r){if(r.error)throw r.error;have.lesson_id=les.id;tally.had++;fuSay9("Already uploaded, now attached to its lesson: "+title)})}
+  if(f.size>52428800)throw new Error("too big (50 MB max)");
+  var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;fuSay9("Uploading: "+title);
+  return lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})})
+   .then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
+   .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:m.id,lesson_id:les.id,unit_id:null,faculty:fac,school_year:yy+"-"+(yy+1)}).select().single()})
+   .then(function(r){if(r.error){store9.del([path]);throw r.error}if(AS8.docs)AS8.docs.push(r.data);tally.ok++;fuSay9("OK: "+title+" ("+pages+" pages)");fuRead9(r.data,title)})})};
+fuRun9=function(){
+ if(FU9.busy||!cl())return;if(!FU9.yr)return toast("Choose the year","flag","#ffd166");
+ var plan=fuPlan9();if(!plan.length)return toast("Choose a folder","flag","#ffd166");
+ if(!plan.every(function(g){return g.ok}))return toast("Choose the unit for each folder","flag","#ffd166");
+ var fac=FU9.fac||null,tally={ok:0,had:0,bad:0},jobs=[],next=0;plan.forEach(function(g){g.items.forEach(function(it){jobs.push([g,it])})});
+ FU9.busy=true;FUQ9.mods={};FU9.log=["Starting: "+jobs.length+" PDFs, 4 at a time. Keep this page open."];renderAdmin();
+ function one(){if(next>=jobs.length)return Promise.resolve();var j=jobs[next++];return Promise.resolve().then(function(){return fuOne9(j[0],j[1],fac,tally)}).catch(function(e){tally.bad++;fuSay9("Failed: "+j[1].title+" - "+((e&&e.message)||"error"))}).then(one)}
+ new Promise(function(res){loadDocs8(function(){res()})}).then(function(){return Promise.all([one(),one(),one(),one()])}).then(function(){FU9.busy=false;FU9.files=[];fuSay9("Done: "+tally.ok+" uploaded, "+tally.had+" already there, "+tally.bad+" failed."+(FUQ9.left?" Still reading the text of "+FUQ9.left+" - leave the page open.":""));loadDocs8()})};
+/* one meaning-search pass at a time, instead of a new one for every file */
+var _ep71=embedPending9,EP71=null,EP71again=false;embedPending9=function(){if(EP71){EP71again=true;return EP71}EP71=_ep71().then(function(x){EP71=null;if(EP71again){EP71again=false;return embedPending9()}return x},function(e){EP71=null;EP71again=false;throw e});return EP71};
+
 start();
 </script>
 </body>
