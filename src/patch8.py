@@ -1,6 +1,6 @@
 import re,sys
 src=open('base_index.html').read()
-js=open('v7.js').read()+'\n'+open('v8.js').read()
+js=open('v7.js').read()+'\n'+open('v8.js').read()+'\n'+open('v9.js').read()
 css='''
 
 /* ---------- v9 access ---------- */

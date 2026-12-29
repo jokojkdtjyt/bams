@@ -10,7 +10,8 @@ Study platform (question bank and courses) for medical students in Algeria. Cont
 Then commit and push. The site updates one to two minutes later; check it loads before saying it is live.
 
 - `src/base_index.html`: base app
-- `src/v7.js`, `src/v8.js`: features added on top. The signed-out landing page is the last block of `v8.js`
+- `src/v7.js`, `src/v8.js`, `src/v9.js`: features added on top. The signed-out landing page is the last block of `v8.js`
+- Question extras in the database: `keys` (words to underline), `hint`, `passage` (true when a lesson passage exists), `block` (lesson `data-block-id` an exam question came from)
 - `src/patch8.py`: joins them, adds styles and public config
 - `terms.html`: edited directly
 
