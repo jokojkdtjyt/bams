@@ -43,11 +43,15 @@ function hintBox9(c,hint,bar){
  if(PS9[qid])put(PS9[qid]);else ask(false)}
 
 /* ---------- home: continue where you stopped, in the profile card ---------- */
-function cont9(){var l=S.last,el=$("home");if(!l||!el||el.querySelector(".cont9")||typeof l.b!=="number"||!Q[l.b])return;
- var old=el.querySelector('.mc [onclick="editProfile()"]');if(!old)return;
- var t=0,a=0;Q[l.b].forEach(function(d,q){if((l.m!=null&&modOf(d)!==l.m)||(l.l!=null&&lessonOf(l.b,q)!==l.l))return;t++;if(S.ans[key(l.b,q)]!==undefined)a++});if(!t||a>=t)return;
- var name=l.l!=null?l.l:l.m!=null?MODS[l.m]:SUBJ[l.b][1];
- old.outerHTML='<div class="btn sec cont9" style="margin-top:10px" role="button" tabindex="0" onclick="resume()" onkeydown="if(event.key===\'Enter\')resume()"><span>Continue where you stopped</span><small>'+h(name)+' · '+a+' of '+t+' answered</small></div>'}
+function left9(u,m,l){var t=0,a=0;Q[u].forEach(function(d,q){if((m!=null&&modOf(d)!==m)||(l!=null&&lessonOf(u,q)!==l))return;t++;if(S.ans[key(u,q)]!==undefined)a++});return {t:t,a:a}}
+/* last block if it is not finished, otherwise a lesson that was started and not finished */
+function stop9(){var l=S.last;
+ if(l&&typeof l.b==="number"&&Q[l.b]){var n=left9(l.b,l.m,l.l);if(n.t&&n.a<n.t)return {u:l.b,m:l.m,l:l.l,n:n,last:true}}
+ var us=visUnits(),best=null;us.forEach(function(u){if(!Q[u])return;var seen={};Q[u].forEach(function(d,q){var m=modOf(d),t=lessonOf(u,q),k=m+"|"+t;if(t==null||seen[k])return;seen[k]=1;var n=left9(u,m,t);if(n.a&&n.a<n.t&&(!best||n.a/n.t>best.n.a/best.n.t))best={u:u,m:m,l:t,n:n}})});return best}
+var STOP9=null;function goStop9(){var x=STOP9;if(!x)return;if(x.last)return resume();openBlock(x.u,x.m,"tutor",x.l)}
+function cont9(){var el=$("home"),old=el&&el.querySelector('.mc [onclick="editProfile()"]');if(!old)return;var x=STOP9=stop9();if(!x){old.remove();return}
+ var name=x.l!=null?x.l:x.m!=null?MODS[x.m]:SUBJ[x.u][1];
+ old.outerHTML='<div class="btn sec cont9" style="margin-top:10px" role="button" tabindex="0" onclick="goStop9()" onkeydown="if(event.key===\'Enter\')goStop9()"><span>Continue where you stopped</span><small>'+h(name)+' \u00b7 '+x.n.a+' of '+x.n.t+' answered</small></div>'}
 var _rh9x=renderHome;renderHome=function(){var r=_rh9x.apply(this,arguments);try{cont9()}catch(e){console.error(e)}return r};
 
 /* ---------- lessons: sections open on click, and "in the exam" marks ---------- */
