@@ -4251,6 +4251,31 @@ fuRun9=function(){
 /* one meaning-search pass at a time, instead of a new one for every file */
 var _ep71=embedPending9,EP71=null,EP71again=false;embedPending9=function(){if(EP71){EP71again=true;return EP71}EP71=_ep71().then(function(x){EP71=null;if(EP71again){EP71again=false;return embedPending9()}return x},function(e){EP71=null;EP71again=false;throw e});return EP71};
 
+/* ---------- folder upload: try each file again by itself, keep what failed, say why, one button to retry ---------- */
+FU9.bad=[];FU9.unread=[];
+var FUW9=2000;
+function fuWhy9(e){var m=(e&&(e.message||e.error_description||e.name))||String(e||"error");
+ if(/NotReadable|NotFound|could not be read|permission/i.test(((e&&e.name)||"")+" "+m))return"your computer would not open this file (if it is in OneDrive, open it once, then retry)";
+ if(/failed to fetch|networkerror|load failed/i.test(m))return"the internet connection dropped";
+ return m}
+var _one72=fuOne9;fuOne9=function(g,it,fac,tally){var n=0;
+ function go(){return Promise.resolve().then(function(){return _one72(g,it,fac,tally)}).catch(function(e){if(++n>=3){FU9.bad.push({g:g,it:it,fac:fac,why:fuWhy9(e)});throw new Error(fuWhy9(e))}
+  fuSay9("Trying again: "+it.title);return new Promise(function(r){setTimeout(r,FUW9*n)}).then(go)})}
+ return go()};
+fuRead9=function(doc,title){FUQ9.left++;FUQ9.read=FUQ9.read.then(function(){var t;
+  function read(){return Promise.race([pdfOf8(doc).then(function(pdf){return indexPdf8(pdf,doc.id)}),new Promise(function(_,no){t=setTimeout(function(){no(new Error("took too long"))},120000)})]).then(function(){clearTimeout(t)},function(e){clearTimeout(t);throw e})}
+  return read().catch(function(){return new Promise(function(r){setTimeout(r,FUW9)}).then(read)}).catch(function(e){FU9.unread.push({doc:doc,title:title,why:fuWhy9(e)});fuSay9("Uploaded, but its text could not be read: "+title)})
+ }).then(function(){FUQ9.left--;if(!FUQ9.left&&!FU9.busy)fuSay9(FU9.bad.length||FU9.unread.length?"Finished. Some need a retry, see the list above.":"All text is read. You can close the page.")})};
+function fuRetry9(){if(FU9.busy||!cl())return;var bad=FU9.bad,un=FU9.unread;if(!bad.length&&!un.length)return;FU9.bad=[];FU9.unread=[];FU9.busy=true;FUQ9.mods={};
+ var tally={ok:0,had:0,bad:0},p=new Promise(function(res){loadDocs8(function(){res()})});FU9.log=[];fuSay9("Retrying "+(bad.length+un.length)+"...");
+ bad.forEach(function(j){p=p.then(function(){return fuOne9(j.g,j.it,j.fac,tally)}).catch(function(e){tally.bad++;fuSay9("Failed: "+j.it.title+" - "+fuWhy9(e))})});
+ p.then(function(){un.forEach(function(u){fuRead9(u.doc,u.title)});FU9.busy=false;fuSay9("Done: "+tally.ok+" uploaded, "+tally.had+" already there, "+tally.bad+" failed."+(FUQ9.left?" Still reading the text of "+FUQ9.left+" - leave the page open.":""));loadDocs8()},function(e){FU9.busy=false;FU9.bad=bad;FU9.unread=un;fuSay9("Could not retry: "+fuWhy9(e))})}
+var _run72=fuRun9;fuRun9=function(){if(!FU9.busy){FU9.bad=[];FU9.unread=[]}return _run72()};
+var _card72=folderCard9;folderCard9=function(){var o=_card72(),all=FU9.bad.map(function(j){return[j.it.title,"not uploaded: "+j.why]}).concat(FU9.unread.map(function(u){return[u.title,"uploaded, text not read: "+u.why]}));
+ if(!all.length)return o;
+ var box='<div style="margin-top:12px;padding:12px;border:1px solid #e0a13a;border-radius:12px"><b>'+all.length+' need a retry</b>'+all.map(function(x){return'<p class="sub" style="margin:4px 0"><b>'+h(x[0])+'</b> \u2014 '+h(x[1])+'</p>'}).join("")+(FU9.busy?'':'<div class="adr" style="margin-top:8px"><div class="btn pri sm" onclick="fuRetry9()">Retry failed ('+all.length+')</div></div>')+'</div>';
+ var i=o.lastIndexOf("</div>");return o.slice(0,i)+box+o.slice(i)};
+
 start();
 </script>
 </body>
