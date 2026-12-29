@@ -4213,7 +4213,8 @@ var _rg56=renderGate;renderGate=function(){_rg56();var g=$("gate");if(!g||g.clas
 var _ac58=applyCustom;applyCustom=function(){_ac58.apply(this,arguments);if(!DB.live)return;var added=0;
  DB.lessons.forEach(function(x){if(x.status!=="published"||x.article_status!=="published")return;var md=mOf(x.module_id);if(!md)return;var u=md.unit_id?uOf(md.unit_id):null,y=yOf(md.year_id);if(!y)return;unitIdx(u?u.name:y.name,yNum(y),"");modIdx(md.name);added++});
  if(added)icons7()};
-var _vu58=visUnits;visUnits=function(){var o=_vu58();if(!DB.live)return o;SUBJ.forEach(function(_,s){if(o.indexOf(s)<0&&vis(s)&&MODS.some(function(x,m){return lessons(s,m).length>0}))o.push(s)});return o.sort(function(a,b){return a-b})};
+var _vu58=visUnits;visUnits=function(){var o=_vu58();if(!DB.live)return o;SUBJ.forEach(function(_,s){if(s>=SUBJ0.length&&o.indexOf(s)<0&&vis(s)&&MODS.some(function(x,m){return lessons(s,m).length>0}))o.push(s)});return o.sort(function(a,b){return a-b})};
+var _md59=mods;mods=function(s){var o=_md59.apply(this,arguments);if(!DB.live||s==null||s<SUBJ0.length)return o;o=o.slice();MODS.forEach(function(x,m){if(o.indexOf(m)<0&&lessons(s,m).length)o.push(m)});return o.sort(function(a,b){return a-b})};
 
 start();
 </script>
