@@ -4209,6 +4209,11 @@ var _rg56=renderGate;renderGate=function(){_rg56();var g=$("gate");if(!g||g.clas
  var sub=t&&t.nextElementSibling;if(sub&&sub.tagName==="P"){sub.className="sub lg-sub";if(code)sub.remove();else sub.textContent="One account for your questions and lessons."}
  var tm=c.lastElementChild;if(tm&&tm.tagName==="P"){tm.className="sub lg-terms";tm.removeAttribute("style")}};
 
+/* a unit or module that has lesson titles shows up even before it has any question */
+var _ac58=applyCustom;applyCustom=function(){_ac58.apply(this,arguments);if(!DB.live)return;var added=0;
+ DB.lessons.forEach(function(x){if(x.status!=="published"||x.article_status!=="published")return;var md=mOf(x.module_id);if(!md)return;var u=md.unit_id?uOf(md.unit_id):null,y=yOf(md.year_id);if(!y)return;unitIdx(u?u.name:y.name,yNum(y),"");modIdx(md.name);added++});
+ if(added)icons7()};
+
 start();
 </script>
 </body>
