@@ -114,3 +114,16 @@ var _rh9s=renderHome;renderHome=function(){var r=_rh9s.apply(this,arguments);try
 /* after sign-in, take the login key out of the address bar */
 (function(){var n=0,iv=setInterval(function(){if(++n>60)return clearInterval(iv);if(!/access_token=/.test(location.hash))return clearInterval(iv);if(!CLOUD.client)return;
  CLOUD.client.auth.getSession().then(function(r){if(r&&r.data&&r.data.session&&/access_token=/.test(location.hash)){history.replaceState(null,"",location.pathname+location.search);clearInterval(iv)}})},500)})();
+
+/* ---------- "Open in 3D": anatomy lessons that have a lesson in the BAMS Anatomy Lab ---------- */
+var LAB9={url:"https://jokojkdtjyt.github.io/bams-anatomy-lab/?lesson=",of:{"liver and bile ducts":"liver","the oral cavity":"oral-cavity","small intestine":"small-intestine"}};
+function lab9(m,l){return MODS[m]==="Anatomy"&&LAB9.of[String(l||"").trim().toLowerCase()]||null}
+function labBtn9(){var lk=S.lk,id=lk&&lab9(lk.m,lk.l),art=document.querySelector("#left .la-b");if(!id||!art||art.querySelector(".lab9"))return;
+ var a=document.createElement("a");a.className="lab9";a.href=LAB9.url+id;a.target="_blank";a.rel="noopener";a.innerHTML="<b>Open in 3D</b><span>Turn the model, name each part and practise</span>";
+ var at=art.querySelector(".la-lead");if(at)at.parentNode.insertBefore(a,at.nextSibling);else{var h1=art.querySelector("h1");h1.parentNode.insertBefore(a,h1.nextSibling)}}
+(function(){var st=document.createElement("style");st.textContent=
+".lab9{position:relative;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin:22px 0 30px;text-decoration:none!important;color:var(--sub);font-size:17px;line-height:1.5}"+
+".lab9 b{display:inline-flex;align-items:center;min-height:54px;padding:0 30px;border-radius:999px;background:#1d7a57;color:#fff;font-size:18px;font-weight:500;transition:background-color .3s cubic-bezier(.2,.7,.2,1)}"+
+".lab9:hover b{background:#166346}.lab9:focus-visible{outline:3px solid #1d7a57;outline-offset:6px;border-radius:30px}.lab9 span{flex:1 1 220px;color:var(--sub)}"+
+"@media (max-width:640px){.lab9 b{width:100%;justify-content:center}}@media (prefers-reduced-motion:reduce){.lab9 b{transition:none}}";document.head.appendChild(st)})();
+var _rlpL9=renderLessonPage;renderLessonPage=function(){var r=_rlpL9.apply(this,arguments);try{labBtn9()}catch(e){console.error(e)}return r};
