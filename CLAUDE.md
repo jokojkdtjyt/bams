@@ -23,3 +23,4 @@ Backend: Supabase project `eyrsbpoohooaxnylnizu` (database, sign-in, edge functi
 - Do not invent medical content. Never modify original PDFs.
 - The owner is not a programmer: explain in plain words, one step at a time, and add no features they did not ask for.
 - Keep the landing page simple and direct.
+- Design changes inside the app follow `STYLE.md`, the style the owner approved. Read it first.
