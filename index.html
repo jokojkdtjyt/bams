@@ -4244,24 +4244,35 @@ var _qt75=qTab;qTab=function(){return _qt75().replace(/(<div class="sr7"><div cl
 /* ---------- landing page for signed-out visitors (white with green dots) + the small sign in card ---------- */
 var LD9={open:false,timer:0};
 (function(){var st=document.createElement("style");st.textContent=
-"#gate.ld9{display:block;padding:0;overflow-x:hidden;overflow-y:auto;background:#fff radial-gradient(rgba(29,122,87,.35) 1.6px,transparent 2px) 0 0/28px 28px;color:#17241f}#gate.ld9.gone{display:none}"+
-".ld *{box-sizing:border-box}.ld h1,.ld h2,.ld h3,.ld p{margin:0}.ld button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:0}.ld a{color:inherit;text-decoration:none}.ld :focus-visible{outline:3px solid #1d7a57;outline-offset:2px}"+
+"#gate.ld9{display:block;padding:0;overflow-x:hidden;overflow-y:auto;background:#e9eee9;color:#22322c}#gate.ld9.gone{display:none}"+
+".ld *{box-sizing:border-box}.ld h1,.ld h2,.ld h3,.ld p{margin:0}.ld button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:0}.ld a{color:inherit;text-decoration:none}.ld :focus-visible{outline:3px solid #3d7560;outline-offset:2px}"+
+".ld-wave{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}"+
 ".ld-w{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:100%;max-width:520px;margin:0 auto;padding:72px 20px 20px}"+
-".ld .ld-lang{position:absolute;top:20px;right:20px;display:flex;gap:6px}.ld .ld-lang button{min-width:44px;min-height:36px;border-radius:50px;border:1px solid #9cc7b4;background:#fff;color:#12513b;font-size:14px}.ld .ld-lang button.on{background:#1d7a57;border-color:#1d7a57;color:#fff}"+
-".ld h1{font-size:46px;line-height:1;font-weight:800;color:#12513b}.ld .ld-tg{font-size:22px;line-height:1.35;margin-top:14px;min-height:62px}.ld-tw{font-weight:800;color:#1d7a57}"+
-".ld-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.ld-ch{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:50px;background:#fff;border:1px solid #9cc7b4;color:#12513b;font-size:17px;transition:background .3s,color .3s,transform .3s}.ld-ch::before{content:'';width:10px;height:10px;border-radius:50%;background:#1d7a57}.ld-ch.hl{background:#1d7a57;border-color:#1d7a57;color:#fff;transform:scale(1.08)}.ld-ch.hl::before{background:#fff}"+
+".ld .ld-lang{position:absolute;top:20px;right:20px;display:flex;gap:6px}.ld .ld-lang button{min-width:44px;min-height:36px;border-radius:50px;border:1px solid #b4c9be;background:#f4f6f2;color:#2b5445;font-size:14px}.ld .ld-lang button.on{background:#3d7560;border-color:#3d7560;color:#fff}"+
+".ld h1{font-size:46px;line-height:1;font-weight:800;color:#2b5445}.ld .ld-tg{font-size:22px;line-height:1.35;margin-top:14px;min-height:62px}.ld-tw{font-weight:800;color:#3d7560}"+
+".ld-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.ld-ch{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:50px;background:#f4f6f2;border:1px solid #b4c9be;color:#2b5445;font-size:17px;transition:background .3s,color .3s,transform .3s}.ld-ch::before{content:'';width:10px;height:10px;border-radius:50%;background:#3d7560}.ld-ch.hl{background:#3d7560;border-color:#3d7560;color:#fff;transform:scale(1.08)}.ld-ch.hl::before{background:#fff}"+
 ".ld .ld-note{margin-top:14px;font-size:16px;color:#4d615a}"+
-".ld .ld-go{margin-top:auto;width:100%;max-width:380px;min-height:52px;border-radius:14px;background:#1d7a57;color:#fff;font-size:19px;font-weight:700}"+
-".ld-m{position:fixed;inset:0;z-index:5;background:rgba(10,25,19,.45);display:none;align-items:center;justify-content:center;padding:16px}.ld-m.on{display:flex}.ld-card{position:relative;width:100%;max-width:340px;background:#fff;border-radius:16px;padding:32px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:ldUp .2s ease-out}.ld-card h2{font-size:20px;font-weight:600;margin-bottom:20px}.ld .ld-x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px;color:#5b6c66}.ld-card .lg56 .btn,.ld-card .lg56 .oin{height:48px;font-size:15px;border-radius:10px}.ld-card .ld-t{font-size:12px;color:#5b6c66;margin-top:16px}.ld .ld-card .ld-t a{text-decoration:underline}"+
+".ld .ld-go{margin-top:auto;width:100%;max-width:380px;min-height:52px;border-radius:14px;background:#3d7560;color:#fff;font-size:19px;font-weight:700}"+
+".ld-m{position:fixed;inset:0;z-index:5;background:rgba(10,25,19,.45);display:none;align-items:center;justify-content:center;padding:16px}.ld-m.on{display:flex}.ld-card{position:relative;width:100%;max-width:340px;background:#f4f6f2;border-radius:16px;padding:32px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:ldUp .2s ease-out}.ld-card h2{font-size:20px;font-weight:600;margin-bottom:20px}.ld .ld-x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px;color:#5b6c66}.ld-card .lg56 .btn,.ld-card .lg56 .oin{height:48px;font-size:15px;border-radius:10px}.ld-card .ld-t{font-size:12px;color:#5b6c66;margin-top:16px}.ld .ld-card .ld-t a{text-decoration:underline}"+
 "@media(prefers-reduced-motion:reduce){.ld *{animation:none!important;transition:none!important}}";
 document.head.appendChild(st)})();
 function ldHtml9(){var fr=S.set.lang==="fr",T=function(x){return fr&&FRD[x]||x};
- return '<div class="ld ld-w"><div class="ld-lang">'+["en","fr"].map(function(l){return '<button class="'+((fr?"fr":"en")===l?"on":"")+'" onclick="ldLang9(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join("")+'</div>'+
+ return '<canvas class="ld-wave" aria-hidden="true"></canvas><div class="ld ld-w"><div class="ld-lang">'+["en","fr"].map(function(l){return '<button class="'+((fr?"fr":"en")===l?"on":"")+'" onclick="ldLang9(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join("")+'</div>'+
  '<h1>BAMS</h1><p class="ld-tg">'+T("Practice questions for")+' <span class="ld-tw"></span></p>'+
  '<div class="ld-chips">'+TW.map(function(w){return '<div class="ld-ch">'+T(w[0])+'</div>'}).join("")+'</div>'+
  '<p class="ld-note">'+T("Takes about 30 seconds to set up")+'</p>'+
  '<button class="ld-go" onclick="ldOpen9(true)">'+T("Get started")+'</button></div>'+
  '<div class="ld ld-m" id="ldm" onclick="if(event.target===this)ldOpen9(false)"><div class="ld-card" id="ldc" role="dialog" aria-modal="true" aria-label="Sign in"></div></div>'}
+/* the background dots drift in a slow, shallow swell; still if the device asks for less motion */
+function ldWave9(){cancelAnimationFrame(LD9.raf);var g=$("gate"),c=g&&g.querySelector(".ld-wave");if(!c)return;
+ var x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ (function draw(t){if(!c.isConnected||g.classList.contains("gone"))return;
+  var w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2),s=28;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.fillStyle="#4f8a70";var T=still?0:(t||0)/1000;
+  for(var j=0;j*s<=h+s;j++)for(var i=0;i*s<=w+s;i++){var p=i*.32+j*.22-T*.7,v=Math.sin(p);
+   x.globalAlpha=.3+.14*v;x.beginPath();x.arc(i*s+Math.cos(p)*3,j*s+v*6,1.7,0,6.2832);x.fill()}
+  if(!still||!t)LD9.raf=requestAnimationFrame(draw)})(0)}
 /* types each subject in turn and lights up its chip */
 function ldType9(){clearTimeout(LD9.timer);var w=0,n=0,del=false;
  (function step(){var g=$("gate"),t=g&&g.querySelector(".ld-tw");if(!t||g.classList.contains("gone"))return;
@@ -4276,7 +4287,7 @@ function ldCard9(){var c=$("ldc");if(!c)return;var code=AS.L.step==="code";
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&LD9.open)ldOpen9(false)});
 renderGate=function(){var g=$("gate");if(!g)return;if(!CLOUD.on||CLOUD.user||!AS.gate){g.classList.add("gone");LD9.open=false;return}
  g.classList.remove("gone");g.classList.add("ld9");if(AS.L.msg||AS.L.step==="code")LD9.open=true;
- if(!g.querySelector("#ldm")){g.innerHTML=ldHtml9();ldType9()}
+ if(!g.querySelector("#ldm")){g.innerHTML=ldHtml9();ldWave9();ldType9()}
  var m=$("ldm");m.classList.toggle("on",LD9.open);if(LD9.open)ldCard9()};
 if($("gate")&&!$("gate").classList.contains("gone"))renderGate();
 
