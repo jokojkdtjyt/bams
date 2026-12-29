@@ -4215,6 +4215,7 @@ var _ac58=applyCustom;applyCustom=function(){_ac58.apply(this,arguments);if(!DB.
  if(added)icons7()};
 var _vu58=visUnits;visUnits=function(){var o=_vu58();if(!DB.live)return o;SUBJ.forEach(function(_,s){if(s>=SUBJ0.length&&o.indexOf(s)<0&&vis(s)&&MODS.some(function(x,m){return lessons(s,m).length>0}))o.push(s)});return o.sort(function(a,b){return a-b})};
 var _md59=mods;mods=function(s){var o=_md59.apply(this,arguments);if(!DB.live||s==null||s<SUBJ0.length)return o;o=o.slice();MODS.forEach(function(x,m){if(o.indexOf(m)<0&&lessons(s,m).length)o.push(m)});return o.sort(function(a,b){return a-b})};
+var _no60=navOK;navOK=function(){var n=S.nav;if(DB.live&&n.u!==null&&Q[n.u]&&!Q[n.u].length&&visUnits().indexOf(n.u)>-1){if(n.m!==null&&mods(n.u).indexOf(n.m)<0)n.m=null;if(n.m===null||(n.l!==null&&lessons(n.u,n.m).indexOf(n.l)<0))n.l=null;S.unit=n.u;if(n.m!==null)S.pm=n.m;return}_no60()};
 
 start();
 </script>
