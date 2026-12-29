@@ -4312,15 +4312,17 @@ function xtra9(d){var r=row9(d);return (r&&r.extra)||{}}
 /* ---------- explanations slide down under each option ---------- */
 var EXP9=$("exp"),HOME9=EXP9.parentNode,SEEN9={};
 function dock9(){
+ if(S.tab!=="Notes")S.tab="Explanation";
  if(S.v!=="block"||S.done)return;var c=cur();if(!c)return;var M=$("mid"),d=c.d,k=key(c.s,c.q),done=isDone(k);
  if(!done&&!(S.tab==="Notes"&&document.body.classList.contains("exp-open")))return;
  if(EXP9.parentNode!==M)M.insertBefore(EXP9,M.querySelector(":scope > .kh")||M.querySelector(":scope > .mact"));
+ EXP9.classList.toggle("notes9",S.tab==="Notes");
  if(!done)return;
  var opts=M.querySelectorAll(".opt"),cc=cor(d),sel=selOf(A(k)),ev=EXP9.querySelector(".ev");
  if(opts.length&&!M.querySelector(".why9")){
   var fresh=!SEEN9[k];SEEN9[k]=1;var main=cc[0];
   [].forEach.call(opts,function(o,i){var isC=cc.indexOf(i)>-1,note=(d[4]&&d[4][i])||"",html="";
-   if(i===main)html='<b class="h9">Why this is the answer</b>'+(d[3]||"No explanation was provided for this question.")+(note?"<div>"+note+"</div>":"");else if(note)html=note;
+   if(i===main)html='<b class="h9">Why this is the answer</b>'+(d[3]||"No explanation was provided for this question.")+(note?"<div>"+note+"</div>":"")+(d[5]?'<div class="tk9"><b>Key takeaway</b> '+d[5]+"</div>":"");else if(note)html=note;
    if(!html)return;var w=document.createElement("div");w.className="why9"+(isC?" ok":sel.indexOf(i)>-1?" no":"")+(fresh?" in":"");w.setAttribute("data-o",LET[i]);w.innerHTML=html;o.parentNode.insertBefore(w,o.nextSibling)})}
  if(ev&&S.tab==="Explanation"&&opts.length){[].forEach.call(ev.querySelectorAll(".card"),function(card){var sh=card.querySelector(".sh"),t=sh?sh.textContent:"";if(/^(Why you were right|Why the answer is|Partly right|Why not the others)/.test(t))card.style.display="none"})}
 }
@@ -4328,8 +4330,9 @@ var _rm9x=renderMid;renderMid=function(){if(EXP9.parentNode!==HOME9)HOME9.append
 var _re9x=renderExp;renderExp=function(){var r=_re9x.apply(this,arguments);try{if(S.v!=="block"||S.done){if(EXP9.parentNode!==HOME9)HOME9.appendChild(EXP9)}else dock9()}catch(e){console.error(e)}return r};
 var _ce9=closeExp;closeExp=function(){_ce9();var c=cur();if(c&&!isDone(key(c.s,c.q))&&EXP9.parentNode!==HOME9)HOME9.appendChild(EXP9)};
 /* the lesson PDF button sits under the option it explains */
-function moveChips9(){var M=$("mid");[].forEach.call(EXP9.querySelectorAll(".card .body > .s8i"),function(b){var w=M.querySelector(".why9.ok");if(w){var o9=w.querySelector('.s8i');if(o9)o9.remove();w.appendChild(b)}});
- [].forEach.call(EXP9.querySelectorAll(".q > .s8i"),function(b){var t=b.parentNode.querySelector("b"),w=t&&M.querySelector('.why9[data-o="'+t.textContent.trim().charAt(0)+'"]');if(w){var o9=w.querySelector('.s8i');if(o9)o9.remove();w.appendChild(b)}})}
+function moveChips9(){var M=$("mid"),main=M.querySelector(".why9.ok");if(!main)return;var found=[].slice.call(EXP9.querySelectorAll(".card .s8i"));if(!found.length)return;
+ [].forEach.call(M.querySelectorAll(".why9 .s8i"),function(x){x.remove()});
+ found.forEach(function(x){var q=x.closest(".q"),t=q&&q.querySelector("b"),w=t&&M.querySelector('.why9[data-o="'+t.textContent.trim().charAt(0)+'"]');(w||main).appendChild(x)})}
 new MutationObserver(function(){if(EXP9.parentNode!==HOME9&&EXP9.querySelector(".card .s8i"))moveChips9()}).observe(EXP9,{childList:true,subtree:true});
 
 /* ---------- key words and hint ---------- */
@@ -4415,6 +4418,37 @@ function map9(){
  if(!order.length)return;order.sort(function(a,b){return a.c/a.n-b.c/b.n||b.n-a.n});GO9=order;
  grid.insertAdjacentHTML("afterend",'<div class="weak9"><h3>Your lessons here, weakest first</h3>'+order.map(function(x,i){return '<button type="button" onclick="var g=GO9['+i+'];openLsn(g.s,g.m,g.l)"><span><b>'+h(x.l)+'</b><em style="font-style:normal">'+x.c+'/'+x.n+'</em></span><i><u style="width:'+x.c/x.n*100+'%"></u></i></button>'}).join("")+'</div>')}
 var _rl9x=renderLeft;renderLeft=function(){var r=_rl9x.apply(this,arguments);try{map9()}catch(e){console.error(e)}return r};
+
+/* ---------- calmer question page: separate colours, nothing piled underneath, save beside the clock ---------- */
+(function(){var st=document.createElement("style");st.textContent=
+"body.v-block #mid{background:#e9efec}#mid .conf{display:none}"+
+"#mid .opt{background:var(--white);border:1px solid #cfd9d4}#mid .opt.good{background:var(--okbg);border-color:var(--ok)}#mid .opt.bad{background:var(--badbg);border-color:var(--bad)}#mid .opt.miss{border-color:var(--ok)}#mid .opt.sel{background:var(--p100);border-color:var(--p500)}"+
+"#mid .why9{margin:-2px 0 14px 22px;background:#dde6ee;border-left-color:#8aa2b8}#mid .why9.ok{background:#d5ebdc;border-left-color:var(--ok)}#mid .why9.no{background:#f6dcdc;border-left-color:var(--bad)}"+
+".tk9{margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.12)}"+
+"#mid>#exp{display:none}#mid>#exp.notes9{display:block}#mid>#exp .et{display:none}"+
+"body.dark9 #mid{background:#0f1413}body.dark9 #mid .opt{border-color:#3a4441}body.dark9 #mid .opt.good{background:var(--okbg);border-color:var(--ok)}body.dark9 #mid .opt.bad{background:var(--badbg);border-color:var(--bad)}body.dark9 #mid .why9{background:#1e2a35}body.dark9 #mid .why9.ok{background:#16311f}body.dark9 #mid .why9.no{background:#361b1b}body.dark9 .tk9{border-top-color:rgba(255,255,255,.15)}"+
+"#mid .mt .hb.save9 svg{width:22px;height:22px}#mid .mt .hb.save9.on svg{fill:#e8a800;stroke:#e8a800}";
+document.head.appendChild(st)})();
+function dark9(){var m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);document.body.classList.toggle("dark9",!!m&&(+m[0]+ +m[1]+ +m[2])<240)}
+var MARK9='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+function head9(){
+ if(S.v!=="block"||S.done)return;var c=cur(),M=$("mid"),mt=M.querySelector(".mt");if(!c||!mt)return;dark9();
+ var fl=mt.querySelector('.hb[onclick="toggleFlag()"]');if(!fl)return;var k=key(c.s,c.q);
+ fl.classList.add("save9");fl.innerHTML=MARK9;fl.title=S.flag[k]?"Saved (F)":"Save this question (F)";fl.setAttribute("role","button");fl.tabIndex=0;fl.setAttribute("aria-pressed",!!S.flag[k]);fl.setAttribute("aria-label","Save this question");
+ fl.onkeydown=function(e){if(e.key==="Enter")toggleFlag()};
+ var clock=mt.querySelectorAll(".tchip");if(clock.length)mt.insertBefore(fl,clock[clock.length-1].nextSibling);
+ var id=c.d[9]&&c.d[9].cloud&&c.d[9].id;
+ if(id&&(DB.role==="admin"||DB.role==="editor")&&typeof editQ7==="function"){var e=document.createElement("div");e.className="hb";e.title="Edit this question";e.innerHTML=ic2("note",20);e.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';e.onclick=function(){editQ7(id)};mt.insertBefore(e,mt.querySelector(".pn"))}
+ var kh=M.querySelector(".kh");if(kh)kh.innerHTML=kh.innerHTML.replace("F flag","F save")}
+var _rm9h=renderMid;renderMid=function(){var r=_rm9h.apply(this,arguments);try{head9()}catch(e){console.error(e)}return r};
+var _on9=openNotes;openNotes=function(){if(S.tab==="Notes"&&document.body.classList.contains("exp-open")){S.tab="Explanation";closeExp();renderExp();return}_on9()};
+
+/* the home list and block title use the same word as the button */
+var _rh9s=renderHome;renderHome=function(){var r=_rh9s.apply(this,arguments);try{[].forEach.call($("home").querySelectorAll("*"),function(e){if(!e.children.length&&e.textContent==="Flagged for review")e.textContent="Saved questions"})}catch(e){}return r};
+
+/* after sign-in, take the login key out of the address bar */
+(function(){var n=0,iv=setInterval(function(){if(++n>60)return clearInterval(iv);if(!/access_token=/.test(location.hash))return clearInterval(iv);if(!CLOUD.client)return;
+ CLOUD.client.auth.getSession().then(function(r){if(r&&r.data&&r.data.session&&/access_token=/.test(location.hash)){history.replaceState(null,"",location.pathname+location.search);clearInterval(iv)}})},500)})();
 
 start();
 </script>
