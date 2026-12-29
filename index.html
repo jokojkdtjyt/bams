@@ -2890,7 +2890,7 @@ function docsTab(){var ds=AS8.docs;if(ds===null){loadDocs8();return '<div class=
 function upDoc8(){if(AS8.dbusy)return;var code=($("d8-code").value||"").trim(),title=($("d8-title").value||"").trim(),f=$("d8-file").files[0],mod=$("d8-mod").value||null,les=$("d8-les").value||null,fac=$("d8-fac").value||null,un=$("d8-unit").value||null,yr=$("d8-yr").value;
  if(!/^[A-Za-z0-9._-]{2,60}$/.test(code))return toast("Code: 2-60 letters, numbers, dash or dot","flag","#ffd166");if(!title)return toast("Give it a title","flag","#ffd166");if(!f)return toast("Choose a PDF file","flag","#ffd166");if(!yr||!un)return toast("Choose the year and the unit","flag","#ffd166");if(un==="none"&&!mod)return toast("Choose the module","flag","#ffd166");
  if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
- AS8.dbusy=true;AS8.dmsg="Checking the PDF...";renderAdmin();var path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=null;
+ AS8.dbusy=true;AS8.dmsg="Checking the PDF...";renderAdmin();var path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf",pages=null;
  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return store9.put(path,f,{contentType:"application/pdf"})})
  .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:mod,lesson_id:les,unit_id:(!mod&&un!=="none")?un:null,faculty:fac}).select().single()})
  .then(function(r){if(r.error){store9.del([path]);throw r.error}AS8.dmsg="Uploaded. Reading the text...";renderAdmin();return lib8().then(function(L){return pdfOf8(r.data)}).then(function(pdf){return indexPdf8(pdf,r.data.id,function(a,n){AS8.dmsg="Reading text: page "+a+" of "+n;renderAdmin()})}).then(function(k){AS8.dmsg="Uploaded: "+title+" ("+pages+" pages, "+k+" with readable text).";AS8.dbusy=false;loadDocs8()},function(){AS8.dmsg="Uploaded, but the text could not be read. Use Read text on the document.";AS8.dbusy=false;loadDocs8()})})
@@ -3700,7 +3700,7 @@ function newVer8(id){var d=AS8.docs.filter(function(x){return x.id===id})[0];if(
  ov9('<h2 style="margin-bottom:6px">New version of \u201c'+h(d.title)+'\u201d</h2><p class="sub" style="margin-bottom:10px">Upload this year\u2019s PDF. We copy every source highlight onto it and look for the same sentence. The ones we find are ready. The ones we cannot find are marked for you to check. The old PDF is kept, but students stop seeing it.</p><label class="sub">School year<input id="nv-y" class="oin" value="'+guess+'" style="margin:4px 0 10px"></label><label class="sub">New PDF file<input id="nv-f" type="file" accept="application/pdf" style="margin-top:4px"></label><div class="adr" style="margin-top:12px"><div class="btn pri" onclick="runVer8(\''+id+'\')">Start</div><div class="btn sec" onclick="closeOv9()">Cancel</div></div>')}
 function runVer8(id){if(AS8.dbusy)return;var d=AS8.docs.filter(function(x){return x.id===id})[0],f=$("nv-f").files[0],yr=($("nv-y").value||"").trim();if(!f)return toast("Choose the new PDF","flag","#ffd166");if(!yr)return toast("Write the school year","flag","#ffd166");if(f.size>52428800)return toast("The file is bigger than 50 MB","flag","#ffd166");
  closeOv9();AS8.dbusy=true;AS8.dmsg="Checking the new PDF...";renderAdmin();
- var base=d.code.replace(/-\d{4}(-\d{2})?$/,""),code=(base+"-"+yr).replace(/[^A-Za-z0-9._-]/g,"-"),path=code.toLowerCase()+"-"+Date.now().toString(36)+".pdf",pages=0,nd=null,npdf=null,total=0,okN=0,badN=0;
+ var base=d.code.replace(/-\d{4}(-\d{2})?$/,""),code=(base+"-"+yr).replace(/[^A-Za-z0-9._-]/g,"-"),path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf",pages=0,nd=null,npdf=null,total=0,okN=0,badN=0;
  lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;AS8.dmsg="Uploading "+pages+" pages...";renderAdmin();return store9.put(path,f,{contentType:"application/pdf"})})
  .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:d.title,file_path:path,page_count:pages,module_id:d.module_id,lesson_id:d.lesson_id,unit_id:d.unit_id,faculty:d.faculty,school_year:yr,replaces:d.id}).select().single()})
  .then(function(r){if(r.error){store9.del([path]);throw r.error}nd=r.data;AS8.dmsg="Reading the text of the new PDF...";renderAdmin();return pdfOf8(nd)})
@@ -3792,7 +3792,7 @@ function bulkRun9(){
   var code=bulkSlug9(un+"-"+mo+"-"+title)+"-"+new Date().getFullYear().toString().slice(2)+(new Date().getFullYear()+1).toString().slice(2);
   if(have[code]){say("Already there: "+title);return next()}
   if(f.size>52428800){say("Too big (50 MB max): "+f.name);return next()}
-  var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;
+  var path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf",pages=null;
   say("Uploading: "+title);
   lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})}).then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
   .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:(m?title:mo+": "+title),file_path:path,page_count:pages,module_id:m?m.id:null,lesson_id:null,unit_id:m?null:u.id,faculty:fac,school_year:"2026-2027"}).select().single()})
@@ -4128,7 +4128,7 @@ function fuOne9(g,it,fac,tally){
   if(have){if(have.lesson_id){tally.had++;fuSay9("Already there: "+title);return}
    return cl().from("documents").update({lesson_id:les.id}).eq("id",have.id).select().then(function(r){if(r.error)throw r.error;have.lesson_id=les.id;tally.had++;fuSay9("Already uploaded, now attached to its lesson: "+title)})}
   if(f.size>52428800)throw new Error("too big (50 MB max)");
-  var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;fuSay9("Uploading: "+title);
+  var path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf",pages=null;fuSay9("Uploading: "+title);
   return lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})})
    .then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
    .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:m.id,lesson_id:les.id,unit_id:null,faculty:fac,school_year:yy+"-"+(yy+1)}).select().single()})
@@ -4235,7 +4235,7 @@ fuOne9=function(g,it,fac,tally){
    if(have.lesson_id){tally.had++;fuSay9("Already there: "+title);return}
    return cl().from("documents").update({lesson_id:les.id}).eq("id",have.id).select().then(function(r){if(r.error)throw r.error;have.lesson_id=les.id;tally.had++;fuSay9("Already uploaded, now attached to its lesson: "+title)})}
   if(f.size>52428800)throw new Error("too big (50 MB max)");
-  var path=code+"-"+Date.now().toString(36)+".pdf",pages=null;fuSay9("Uploading: "+title);
+  var path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf",pages=null;fuSay9("Uploading: "+title);
   return lib8().then(function(L){return f.arrayBuffer().then(function(ab){return L.getDocument({data:new Uint8Array(ab)}).promise})})
    .then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
    .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:m.id,lesson_id:les.id,unit_id:null,faculty:fac,school_year:yy+"-"+(yy+1)}).select().single()})
