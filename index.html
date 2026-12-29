@@ -4285,6 +4285,15 @@ var _dt73=docsTab;docsTab=function(){var o=_dt73();if(!BAD9||!BAD9.length||AS8.d
  var box='<div class="adc ed7"><h3>'+BAD9.length+' highlight'+(BAD9.length===1?'':'s')+' did not work</h3>'+BAD9.map(function(a){var q=((a.questions&&a.questions.stem)||"Question").replace(/\s+/g," ");return '<div style="margin-top:10px;padding:10px;border:1px solid #e0a13a;border-radius:12px"><p class="sub" style="margin:0"><b>'+h(q.length>110?q.slice(0,110)+"\u2026":q)+'</b></p><p class="sub" style="margin:4px 0">'+h((a.documents&&a.documents.title)||"PDF")+', page '+a.page+(a.anchor&&a.anchor!=="correct"?', option '+h(a.anchor):'')+'</p><p class="sub" style="margin:4px 0">Sentence: \u201c'+h(a.source_text)+'\u201d</p>'+(WHY9[a.source_text]?'<p class="sub" style="margin:4px 0">Why: '+h(WHY9[a.source_text])+'</p>':'')+'</div>'}).join("")+'</div>';
  return box+o};
 
+/* ---------- highlights on picture pages: find the line in the text read from the picture ---------- */
+var _lc74=locate8;
+locate8=function(pdf,pageNo,text){return _lc74(pdf,pageNo,text).then(function(r){if(!r.scan)return r;
+ return ocrDoc9(pdf).then(function(o){var pg=o.pages[pageNo],q=nz8(text);if(!pg||!pg.lines.length)return r;
+  var big="",map=[];pg.lines.forEach(function(l,i){var n=nz8(l.text);for(var k=0;k<n.length;k++){big+=n.charAt(k);map.push(i)}});
+  var at=big.indexOf(q);if(at<0)return{ok:false,why:"The sentence was not found in the picture on page "+pageNo+"."};
+  var f=function(v){return Math.round(v*10000)/10000},rects=[],i;for(i=map[at];i<=map[at+q.length-1];i++){var b=pg.lines[i].box;rects.push({x:f(b.x),y:f(b.y),w:f(b.w),h:f(b.h)})}
+  return{ok:true,multi:big.indexOf(q,at+1)>-1,rects:rects}})})};
+
 start();
 </script>
 </body>
