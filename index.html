@@ -4276,6 +4276,15 @@ var _card72=folderCard9;folderCard9=function(){var o=_card72(),all=FU9.bad.map(f
  var box='<div style="margin-top:12px;padding:12px;border:1px solid #e0a13a;border-radius:12px"><b>'+all.length+' need a retry</b>'+all.map(function(x){return'<p class="sub" style="margin:4px 0"><b>'+h(x[0])+'</b> \u2014 '+h(x[1])+'</p>'}).join("")+(FU9.busy?'':'<div class="adr" style="margin-top:8px"><div class="btn pri sm" onclick="fuRetry9()">Retry failed ('+all.length+')</div></div>')+'</div>';
  var i=o.lastIndexOf("</div>");return o.slice(0,i)+box+o.slice(i)};
 
+/* ---------- Studio: show which highlights could not be matched, and why ---------- */
+var WHY9={},BAD9=null,_la73=locateAny8;
+locateAny8=function(pdf,page,text){return _la73(pdf,page,text).then(function(x){if(!x.ok)WHY9[text]=x.why;return x})};
+function badLoad9(){if(!cl())return;cl().from("annotations").select("id,page,source_text,anchor,documents(title),questions(stem)").eq("status","review").order("created_at").limit(100).then(function(r){BAD9=(r&&r.data)||[];renderAdmin()},function(){})}
+var _cp73=countPend8;countPend8=function(cb){badLoad9();return _cp73(cb)};
+var _dt73=docsTab;docsTab=function(){var o=_dt73();if(!BAD9||!BAD9.length||AS8.dbusy)return o;
+ var box='<div class="adc ed7"><h3>'+BAD9.length+' highlight'+(BAD9.length===1?'':'s')+' did not work</h3>'+BAD9.map(function(a){var q=((a.questions&&a.questions.stem)||"Question").replace(/\s+/g," ");return '<div style="margin-top:10px;padding:10px;border:1px solid #e0a13a;border-radius:12px"><p class="sub" style="margin:0"><b>'+h(q.length>110?q.slice(0,110)+"\u2026":q)+'</b></p><p class="sub" style="margin:4px 0">'+h((a.documents&&a.documents.title)||"PDF")+', page '+a.page+(a.anchor&&a.anchor!=="correct"?', option '+h(a.anchor):'')+'</p><p class="sub" style="margin:4px 0">Sentence: \u201c'+h(a.source_text)+'\u201d</p>'+(WHY9[a.source_text]?'<p class="sub" style="margin:4px 0">Why: '+h(WHY9[a.source_text])+'</p>':'')+'</div>'}).join("")+'</div>';
+ return box+o};
+
 start();
 </script>
 </body>
