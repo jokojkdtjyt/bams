@@ -98,3 +98,29 @@ function exam9(art,u,lk){Q[u].forEach(function(d,q){if(modOf(d)!==lk.m||lessonOf
  tag.onclick=function(){S.unit=u;S.pm=lk.m;openBlock(u,lk.m,undefined,lk.l);var i=blockQs().map(function(p){return key(p[0],p[1])}).indexOf(key(u,q));if(i>0)pickQ(i)};el.appendChild(tag)})}
 var _rlp9x=renderLessonPage;renderLessonPage=function(){var r=_rlp9x.apply(this,arguments);try{fold9()}catch(e){console.error(e)}return r};
 var _ls9=lsnScroll;lsnScroll=function(i){var h2=document.getElementById("lsn-s"+i);if(h2&&h2.set9)h2.set9(true);_ls9(i)};
+
+/* ---------- question list: a number map, with the lessons you are weak in ---------- */
+(function(){var st=document.createElement("style");st.textContent=
+".map9{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px}"+
+"#left .map9 .qrow{display:flex;align-items:center;justify-content:center;position:relative;width:36px;height:36px;min-height:0;margin:0;padding:0;border:2px solid var(--line2)!important;border-radius:50%!important;background:var(--white);cursor:pointer;justify-self:center}"+
+"#left .map9 .qrow .sn,#left .map9 .qrow .dot{display:none}#left .map9 .qrow .n{width:auto;margin:0;padding:0;font-size:14px;font-weight:bold;color:var(--med);background:none}"+
+"#left .map9 .qrow.g{background:var(--ok);border-color:var(--ok)!important}#left .map9 .qrow.r{background:var(--bad);border-color:var(--bad)!important}#left .map9 .qrow.p{background:#e0a100;border-color:#e0a100!important}#left .map9 .qrow.b{background:var(--p100);border-color:var(--p500)!important}"+
+"#left .map9 .qrow.g .n,#left .map9 .qrow.r .n,#left .map9 .qrow.p .n{color:#fff}#left .map9 .qrow.on{box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--p500)}"+
+"#left .map9 .qrow .fl{position:absolute;top:-7px;right:-7px;transform:scale(.7)}"+
+".weak9{padding:6px 14px 70px;border-top:var(--hair) solid var(--line)}.weak9 h3{font-size:14px;margin:10px 0 4px;color:var(--sub)}"+
+".weak9 button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;padding:9px 0;cursor:pointer;color:inherit}.weak9 span{display:flex;justify-content:space-between;gap:10px;font-size:14px}"+
+".weak9 i{display:block;height:4px;border-radius:2px;background:var(--badbg);margin-top:5px;overflow:hidden}.weak9 i u{display:block;height:100%;background:var(--ok);text-decoration:none}";
+document.head.appendChild(st)})();
+var GO9=[];
+function map9(){
+ if(S.v!=="block")return;var L=$("left"),rows=[].slice.call(L.querySelectorAll(":scope > .qrow"));if(!rows.length)return;
+ var grid=document.createElement("div");grid.className="map9";L.insertBefore(grid,rows[0]);var list=blockQs();
+ rows.forEach(function(r,i){var dot=r.querySelector(".dot");if(dot)["g","r","p","b"].forEach(function(c){if(dot.classList.contains(c))r.classList.add(c)});
+  var sn=r.querySelector(".sn");r.title=sn?sn.textContent:"";r.tabIndex=0;r.setAttribute("role","button");r.setAttribute("aria-label","Question "+(i+1)+(r.classList.contains("g")?", correct":r.classList.contains("r")?", wrong":""));
+  r.onkeydown=function(e){if(e.key==="Enter")pickQ(i)};grid.appendChild(r)});
+ if(S.bm==="test"&&!S.submitted)return;
+ var by={},order=[];list.forEach(function(p){var d=Q[p[0]][p[1]],k=key(p[0],p[1]);if(!isDone(k)||A(k)===undefined)return;var l=lessonOf(p[0],p[1]);if(!l||l==="General")return;
+  var m=modOf(d),id=p[0]+"|"+m+"|"+l;if(!by[id]){by[id]={s:p[0],m:m,l:l,c:0,n:0};order.push(by[id])}by[id].n++;if(okAns(d,A(k)))by[id].c++});
+ if(!order.length)return;order.sort(function(a,b){return a.c/a.n-b.c/b.n||b.n-a.n});GO9=order;
+ grid.insertAdjacentHTML("afterend",'<div class="weak9"><h3>Your lessons here, weakest first</h3>'+order.map(function(x,i){return '<button type="button" onclick="var g=GO9['+i+'];openLsn(g.s,g.m,g.l)"><span><b>'+h(x.l)+'</b><em style="font-style:normal">'+x.c+'/'+x.n+'</em></span><i><u style="width:'+x.c/x.n*100+'%"></u></i></button>'}).join("")+'</div>')}
+var _rl9x=renderLeft;renderLeft=function(){var r=_rl9x.apply(this,arguments);try{map9()}catch(e){console.error(e)}return r};
