@@ -1518,28 +1518,78 @@ function revMark9(){var old=$("rev9");if(old&&old.parentNode)old.parentNode.remo
 var _rs75=renderExp;renderExp=function(){_rs75();try{revMark9()}catch(e){}};
 var _qt75=qTab;qTab=function(){return _qt75().replace(/(<div class="sr7"><div class="tt" onclick="s7edit\('questions','([^']+)'\)">[\s\S]*?<span>)/g,function(m,a,id){return revOf9(id)?a+'<b style="color:#d92d20">NEEDS REVIEW</b> \u00b7 ':m})};
 
-/* ---------- landing page for signed-out visitors (white with green dots) + the small sign in card ---------- */
+/* ---------- landing page for signed-out visitors + the small sign in card ----------
+   Layout rhythm: white bar, centred hero, moving strip, tabbed visual, arrow cards, dark tiles, device tabs, closing banner */
 var LD9={open:false,timer:0};
-(function(){var st=document.createElement("style");st.textContent=
-"#gate.ld9{display:block;padding:0;overflow-x:hidden;overflow-y:auto;background:#e9eee9;color:#22322c}#gate.ld9.gone{display:none}"+
-".ld *{box-sizing:border-box}.ld h1,.ld h2,.ld h3,.ld p{margin:0}.ld button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:0}.ld a{color:inherit;text-decoration:none}.ld :focus-visible{outline:3px solid #3d7560;outline-offset:2px}"+
-".ld-wave{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}"+
-".ld-w{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:100%;max-width:520px;margin:0 auto;padding:72px 20px 20px}"+
-".ld .ld-lang{position:absolute;top:20px;right:20px;display:flex;gap:6px}.ld .ld-lang button{min-width:44px;min-height:36px;border-radius:50px;border:1px solid #b4c9be;background:#f4f6f2;color:#2b5445;font-size:14px}.ld .ld-lang button.on{background:#3d7560;border-color:#3d7560;color:#fff}"+
-".ld h1{font-size:46px;line-height:1;font-weight:800;color:#2b5445}.ld .ld-tg{font-size:22px;line-height:1.35;margin-top:14px;min-height:62px}.ld-tw{font-weight:800;color:#3d7560}"+
-".ld-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.ld-ch{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:50px;background:#f4f6f2;border:1px solid #b4c9be;color:#2b5445;font-size:17px;transition:background .3s,color .3s,transform .3s}.ld-ch::before{content:'';width:10px;height:10px;border-radius:50%;background:#3d7560}.ld-ch.hl{background:#3d7560;border-color:#3d7560;color:#fff;transform:scale(1.08)}.ld-ch.hl::before{background:#fff}"+
-".ld .ld-note{margin-top:14px;font-size:16px;color:#4d615a}"+
-".ld .ld-go{margin-top:auto;width:100%;max-width:380px;min-height:52px;border-radius:14px;background:#3d7560;color:#fff;font-size:19px;font-weight:700}"+
+(function(){var st=document.createElement("style");st.textContent=`
+#gate.ld9{display:block;padding:0;overflow-x:hidden;overflow-y:auto;background:#f7f9f7;color:#263a33;scroll-behavior:smooth}#gate.ld9.gone{display:none}
+.ld *{box-sizing:border-box}.ld h1,.ld h2,.ld h3,.ld p{margin:0}.ld button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:0}.ld a{color:inherit;text-decoration:none}.ld :focus-visible{outline:3px solid #3d7560;outline-offset:2px}
+.ld-w{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
+.ld-top{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #e5ebe7}.ld-nav{display:flex;align-items:center;gap:28px;height:64px}.ld-logo{font-size:20px;font-weight:800;color:#1f4a3b;letter-spacing:.02em}.ld-links{display:flex;gap:24px;margin-right:auto;font-size:14px}.ld-links a{transition:color .2s}.ld-links a:hover{color:#3d7560}.ld-act{display:flex;gap:8px;align-items:center;margin-left:auto}
+.ld .ld-btn,.ld .ld-line,.ld .ld-lang{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;transition:background-color .2s,border-color .2s,transform .3s}
+.ld .ld-btn{background:#3d7560;color:#fff}.ld .ld-btn:hover{background:#2f5f4d}.ld .ld-line{border:1px solid #d5ded9;background:#fff}.ld .ld-line:hover{border-color:#3d7560}.ld .ld-lang{padding:0 8px;color:#5c6f67}
+.ld .ld-big{min-height:48px;padding:0 24px;font-size:16px;font-weight:600}
+.ld-hero{position:relative;overflow:hidden;background:#e9eee9;text-align:center}.ld-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ld-hero .ld-w{position:relative;padding-top:96px;padding-bottom:104px}
+.ld h1{font-size:clamp(34px,5vw,52px);line-height:1.2;font-weight:600;color:#1f3d32;max-width:720px;margin:0 auto}.ld .ld-sub{font-size:18px;line-height:1.65;max-width:600px;margin:24px auto 0}.ld .ld-tg{font-size:17px;margin-top:16px;min-height:26px;color:#4d615a}.ld-tw{font-weight:700;color:#2f6650}.ld .ld-hero .ld-btn{margin-top:32px}
+.ld-strip{background:#173a2f;color:#cfe0d8;overflow:hidden;white-space:nowrap;padding:28px 0}.ld-run{display:inline-flex;animation:ldRun 32s linear infinite}.ld-run span{font-size:20px;font-weight:500;padding:0 36px}@keyframes ldRun{to{transform:translateX(-50%)}}
+.ld-sec{padding-top:96px;padding-bottom:96px;scroll-margin-top:64px}.ld .ld-kick{font-size:13px;font-weight:600;color:#3d7560;margin-bottom:12px}.ld h2{font-size:clamp(28px,4vw,44px);line-height:1.25;font-weight:600;max-width:680px}.ld .ld-text{font-size:17px;line-height:1.8;color:#566a62;margin-top:20px;max-width:640px}
+.ld-mid{text-align:center}.ld-mid h2,.ld-mid .ld-text{margin-left:auto;margin-right:auto}
+.ld-stage{margin-top:48px;height:360px;border-radius:16px;background:#dfe8e3;display:grid;place-items:center;padding:20px}.ld-pane{display:none;width:100%;max-width:520px;background:#fff;border-radius:14px;padding:24px;text-align:left;box-shadow:0 18px 44px rgba(23,58,47,.12);animation:ldUp .3s ease}.ld-pane.on{display:block}
+.ld .ld-meta{font-size:12px;color:#6b7d76;margin-bottom:8px}.ld .ld-stem{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:10px}.ld-opt{display:flex;gap:10px;background:#f3f5f3;border-radius:8px;padding:9px 12px;margin-top:6px;font-size:13px;line-height:1.4}.ld-opt.ok{background:#dcefe5}.ld-opt.no{background:#f7e4e2}.ld-mark{background:#fbe9a6;padding:2px 4px}.ld-bar{height:6px;border-radius:6px;background:#e6ece8;overflow:hidden;margin:6px 0 14px}.ld-bar i{display:block;height:100%;background:#3d7560;width:40%}
+.ld-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px}.ld .ld-tab{border-top:2px solid #dfe6e2;padding:20px 16px 0;text-align:center;transition:border-color .3s}.ld .ld-tab.on{border-top-color:#2f6650}.ld-tab b{display:block;font-size:18px;font-weight:600;margin-bottom:8px}.ld-tab span{display:block;font-size:14px;line-height:1.7;color:#5c6f67}
+.ld-white{background:#fff}.ld-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:48px}.ld .ld-card2{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;border:1px solid #e5ebe7;border-radius:14px;padding:24px;transition:box-shadow .3s,transform .3s}.ld .ld-card2:hover{box-shadow:0 10px 30px rgba(23,58,47,.1);transform:translateY(-2px)}.ld-card2 b{display:block;font-size:19px;font-weight:600}.ld-card2 span{display:block;font-size:14px;color:#5c6f67;margin-top:4px}.ld-card2 i{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #d5ded9;display:grid;place-items:center;font-style:normal;transition:background-color .2s,color .2s}.ld-card2:hover i{background:#2f6650;color:#fff}
+.ld-dark{background:#1d4a3b;color:#fff}.ld-dark .ld-kick{color:#a9cbbc}.ld-bento{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:48px}.ld-tile{border-radius:16px;padding:24px;background:#2a6450;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}.ld-tile.light{background:#f4f7f5;color:#263a33}.ld-tile.wide{grid-column:1/-1;min-height:0}.ld-tile h3{font-size:14px;font-weight:600;margin-bottom:10px}.ld-tile p{font-size:22px;line-height:1.45}.ld-tile .ld-opt{color:#263a33}.ld-tile small{font-size:13px;opacity:.75}
+.ld-dev{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:48px}.ld .ld-side{display:block;width:100%;text-align:left;border-left:2px solid #dfe6e2;padding:16px 20px;transition:border-color .3s}.ld .ld-side.on{border-left-color:#2f6650}.ld-side small{display:block;font-size:12px;font-weight:600;color:#3d7560}.ld-side b{font-size:22px;font-weight:600}
+.ld-screen{display:none;margin:0 auto;background:#fff;border:8px solid #1f3d32;animation:ldUp .3s ease}.ld-screen.on{display:block}.ld-phone{width:250px;border-radius:36px;padding:24px 14px}.ld-desk{width:100%;border-radius:14px;padding:24px}
+.ld-end{background:#1d4a3b;color:#fff;text-align:center;border-radius:24px 24px 0 0;padding:88px 24px}.ld-end h2{margin:0 auto}.ld .ld-end .ld-btn{margin-top:32px;background:#fff;color:#1d4a3b}
+.ld-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:32px;padding-bottom:40px;font-size:13px;color:#5c6f67}
+.ld-rev{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}.ld-rev.in{opacity:1;transform:none}
+`+
 ".ld-m{position:fixed;inset:0;z-index:5;background:rgba(10,25,19,.45);display:none;align-items:center;justify-content:center;padding:16px}.ld-m.on{display:flex}.ld-card{position:relative;width:100%;max-width:340px;background:#f4f6f2;border-radius:16px;padding:32px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:ldUp .2s ease-out}.ld-card h2{font-size:20px;font-weight:600;margin-bottom:20px}.ld .ld-x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px;color:#5b6c66}.ld-card .lg56 .btn,.ld-card .lg56 .oin{height:48px;font-size:15px;border-radius:10px}.ld-card .ld-t{font-size:12px;color:#5b6c66;margin-top:16px}.ld .ld-card .ld-t a{text-decoration:underline}"+
-"@media(prefers-reduced-motion:reduce){.ld *{animation:none!important;transition:none!important}}";
+`@media(max-width:860px){.ld-links{display:none}.ld-nav{gap:8px}.ld-hero .ld-w{padding-top:56px;padding-bottom:64px}.ld-sec{padding-top:64px;padding-bottom:64px}.ld-tabs,.ld-cards,.ld-bento,.ld-dev{grid-template-columns:1fr}.ld-stage{height:auto;min-height:420px;padding:12px}.ld-tabs{gap:8px}.ld .ld-tab{padding-bottom:8px}.ld-dev{gap:32px}}
+@media(max-width:420px){.ld .ld-line{display:none}.ld-w{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.ld *{animation:none!important;transition:none!important}.ld-rev{opacity:1;transform:none}}`;
 document.head.appendChild(st)})();
-function ldHtml9(){var fr=S.set.lang==="fr",T=function(x){return fr&&FRD[x]||x};
- return '<canvas class="ld-wave" aria-hidden="true"></canvas><div class="ld ld-w"><div class="ld-lang">'+["en","fr"].map(function(l){return '<button class="'+((fr?"fr":"en")===l?"on":"")+'" onclick="ldLang9(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join("")+'</div>'+
- '<h1>BAMS</h1><p class="ld-tg">'+T("Practice questions for")+' <span class="ld-tw"></span></p>'+
- '<div class="ld-chips">'+TW.map(function(w){return '<div class="ld-ch">'+T(w[0])+'</div>'}).join("")+'</div>'+
- '<p class="ld-note">'+T("Takes about 30 seconds to set up")+'</p>'+
- '<button class="ld-go" onclick="ldOpen9(true)">'+T("Get started")+'</button></div>'+
+function ldHtml9(){var fr=S.set.lang==="fr",T=function(e,f){return fr?f:e};
+ var go=function(t,c){return '<button class="'+c+'" onclick="ldOpen9(true)">'+t+'</button>'};
+ var opt=function(k,t,c){return '<div class="ld-opt '+(c||"")+'"><b>'+k+'</b><span>'+t+'</span></div>'};
+ var stem=T("In reverse mode, the Na+/Ca2+ exchanger:","En mode inverse, l'\u00e9changeur Na+/Ca2+ :");
+ var oa=T("Moves 3 Na+ out and 1 Ca2+ in","Fait sortir 3 Na+ et entrer 1 Ca2+"),od=T("Helps sustain the plateau phase","Participe au maintien du plateau");
+ var quote='<span class="ld-mark">3 Na\u207a are extruded from the cell and 1 Ca\u00b2\u207a enters</span>';
+ var src=T("Cardiac electrophysiology, page 31","\u00c9lectrophysiologie cardiaque, page 31");
+ var q='<p class="ld-meta">'+T("Cardiovascular, Physiology","Cardiovasculaire, Physiologie")+'</p><p class="ld-stem">'+stem+'</p>';
+ var panes=[q+opt("A",oa)+opt("D",od)+opt("E",T("Delays repolarisation","Retarde la repolarisation")),
+  q+opt("A",oa,"ok")+opt("D",od+". "+T("That is the forward mode.","C'est le mode direct."),"no")+'<p class="ld-meta" style="margin-top:16px">'+src+'</p><p style="font-size:14px">'+quote+'</p>',
+  '<p class="ld-meta">'+T("Timed test","Examen chronom\u00e9tr\u00e9")+'</p><div class="ld-bar"><i></i></div><p class="ld-stem">'+stem+'</p>'+opt("A",oa)+opt("D",od)];
+ var tabs=[[T("Question bank","Banque de questions"),T("The questions your faculty has already asked, sorted by module.","Les questions d\u00e9j\u00e0 pos\u00e9es par votre facult\u00e9, class\u00e9es par module.")],
+  [T("Explanations","Explications"),T("Why the right answer is right, with the line from your course.","Pourquoi la bonne r\u00e9ponse est juste, avec la ligne de votre cours.")],
+  [T("Timed tests","Examens chronom\u00e9tr\u00e9s"),T("Sit a module the way you will on exam day.","Passez un module comme le jour de l'examen.")]];
+ var cards=[[T("Practise by module","R\u00e9viser par module"),T("Work through one module at a time","Avancez module par module")],[T("Take a timed test","Passer un examen chronom\u00e9tr\u00e9"),T("Check you are ready","V\u00e9rifiez que vous \u00eates pr\u00eat")],[T("Read your courses","Lire vos cours"),T("Courses beside their questions","Les cours \u00e0 c\u00f4t\u00e9 des questions")],[T("Second year, Algiers","Deuxi\u00e8me ann\u00e9e, Alger"),T("Where BAMS starts today","Le point de d\u00e9part de BAMS")]];
+ var subj=TW.map(function(w){return '<span>'+(fr&&FRD[w[0]]||w[0])+'</span>'}).join(""),run=subj+subj;
+ return '<div class="ld">'+
+ '<header class="ld-top"><nav class="ld-w ld-nav"><span class="ld-logo">BAMS</span><div class="ld-links"><a href="#" onclick="return ldTo9(\'ld-study\')">'+T("What you get","Le contenu")+'</a><a href="#" onclick="return ldTo9(\'ld-how\')">'+T("How it works","Comment \u00e7a marche")+'</a><a href="#" onclick="return ldTo9(\'ld-any\')">'+T("Devices","Appareils")+'</a></div><div class="ld-act"><button class="ld-lang" onclick="ldLang9(\''+(fr?"en":"fr")+'\')">'+(fr?"EN":"FR")+'</button>'+go(T("Log in","Connexion"),"ld-line")+go(T("Sign up","S\'inscrire"),"ld-btn")+'</div></nav></header>'+
+ '<main><section class="ld-hero"><canvas class="ld-wave" aria-hidden="true"></canvas><div class="ld-w"><h1>'+T("Your faculty\'s past exams, explained by your own courses","Les anciens examens de votre facult\u00e9, expliqu\u00e9s par vos cours")+'</h1><p class="ld-sub">'+T("A question bank and courses for medical students, in one place.","Une banque de questions et des cours pour les \u00e9tudiants en m\u00e9decine, au m\u00eame endroit.")+'</p><p class="ld-tg">'+T("Practice questions for","Questions d\'entra\u00eenement pour")+' <span class="ld-tw"></span></p>'+go(T("Get started","Commencer"),"ld-btn ld-big")+'</div></section>'+
+ '<div class="ld-strip" aria-hidden="true"><div class="ld-run">'+run+run+'</div></div>'+
+ '<section class="ld-w ld-sec ld-mid" id="ld-study"><div class="ld-rev"><p class="ld-kick">'+T("What you get","Le contenu")+'</p><h2>'+T("Answer, understand, then test yourself","R\u00e9pondre, comprendre, puis se tester")+'</h2><p class="ld-text">'+T("Every part is tied to the same courses, so you never have to hunt for where an answer comes from.","Tout est reli\u00e9 aux m\u00eames cours : vous savez toujours d\'o\u00f9 vient une r\u00e9ponse.")+'</p></div>'+
+ '<div class="ld-rev"><div class="ld-stage">'+panes.map(function(p,i){return '<div class="ld-pane'+(i===1?" on":"")+'">'+p+'</div>'}).join("")+'</div><div class="ld-tabs">'+tabs.map(function(t,i){return '<button class="ld-tab'+(i===1?" on":"")+'" onclick="ldTab9(\'ld-tab\',\'ld-pane\','+i+')"><b>'+t[0]+'</b><span>'+t[1]+'</span></button>'}).join("")+'</div></div></section>'+
+ '<section class="ld-white"><div class="ld-w ld-sec"><div class="ld-rev"><p class="ld-kick">'+T("Start where you are","Commencez o\u00f9 vous en \u00eates")+'</p><h2>'+T("Built around how your year is examined","Con\u00e7u autour des examens de votre ann\u00e9e")+'</h2></div><div class="ld-cards ld-rev">'+cards.map(function(c){return go('<div><b>'+c[0]+'</b><span>'+c[1]+'</span></div><i aria-hidden="true">\u2197</i>',"ld-card2")}).join("")+'</div></div></section>'+
+ '<section class="ld-dark" id="ld-how"><div class="ld-w ld-sec"><div class="ld-rev"><p class="ld-kick">'+T("How it works","Comment \u00e7a marche")+'</p><h2>'+T("Three steps for every question","Trois \u00e9tapes pour chaque question")+'</h2></div><div class="ld-bento ld-rev">'+
+  '<div class="ld-tile"><div><h3>1. '+T("Answer","R\u00e9pondre")+'</h3><p>'+T("Pick your answers as you would in the exam.","Cochez vos r\u00e9ponses comme \u00e0 l\'examen.")+'</p></div></div>'+
+  '<div class="ld-tile light"><div><h3>2. '+T("Understand","Comprendre")+'</h3><p>'+T("See what was right and why yours was not.","Voyez la bonne r\u00e9ponse et pourquoi la v\u00f4tre ne l\'\u00e9tait pas.")+'</p></div><div>'+opt("A",oa,"ok")+opt("D",od,"no")+'</div></div>'+
+  '<div class="ld-tile light wide"><div><h3>3. '+T("Check your course","V\u00e9rifier dans le cours")+'</h3><p>'+quote+'</p></div><small>'+src+'</small></div></div></div></section>'+
+ '<section class="ld-w ld-sec" id="ld-any"><div class="ld-rev"><p class="ld-kick">'+T("Devices","Appareils")+'</p><h2>'+T("Study wherever you are","R\u00e9visez o\u00f9 que vous soyez")+'</h2><p class="ld-text">'+T("BAMS opens in your browser. There is nothing to install.","BAMS s\'ouvre dans votre navigateur. Rien \u00e0 installer.")+'</p></div><div class="ld-dev ld-rev"><div>'+
+  [[T("Phone","T\u00e9l\u00e9phone"),T("In your pocket","Dans votre poche")],[T("Computer","Ordinateur"),T("At your desk","\u00c0 votre bureau")]].map(function(d,i){return '<button class="ld-side'+(i?"":" on")+'" onclick="ldTab9(\'ld-side\',\'ld-screen\','+i+')"><small>'+d[0]+'</small><b>'+d[1]+'</b></button>'}).join("")+
+  '</div><div><div class="ld-screen ld-phone on">'+panes[1]+'</div><div class="ld-screen ld-desk">'+panes[0]+'</div></div></div></section>'+
+ '<section class="ld-end"><h2>'+T("See what BAMS can do for your next exam","Voyez ce que BAMS apporte \u00e0 votre prochain examen")+'</h2>'+go(T("Get started","Commencer"),"ld-btn ld-big")+'</section></main>'+
+ '<footer class="ld-w ld-foot"><span>'+T("BAMS is a study aid, not medical advice","BAMS est une aide \u00e0 la r\u00e9vision, pas un avis m\u00e9dical")+'</span><a href="terms.html" target="_blank" rel="noopener">'+T("Terms and privacy","Conditions et confidentialit\u00e9")+'</a></footer></div>'+
  '<div class="ld ld-m" id="ldm" onclick="if(event.target===this)ldOpen9(false)"><div class="ld-card" id="ldc" role="dialog" aria-modal="true" aria-label="Sign in"></div></div>'}
+function ldTab9(tab,pane,i){var g=$("gate");[tab,pane].forEach(function(c){g.querySelectorAll("."+c).forEach(function(e,k){e.classList.toggle("on",k===i)})})}
+function ldTo9(id){var e=$(id);if(e)e.scrollIntoView({behavior:"smooth"});return false}
+/* each block rises into place the first time it is scrolled to */
+function ldReveal9(){var g=$("gate"),els=g.querySelectorAll(".ld-rev");
+ if(!window.IntersectionObserver){els.forEach(function(e){e.classList.add("in")});return}
+ var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{root:g,threshold:.12});
+ els.forEach(function(e){io.observe(e)})}
 /* the background dots drift in a slow, shallow swell; still if the device asks for less motion */
 function ldWave9(){cancelAnimationFrame(LD9.raf);var g=$("gate"),c=g&&g.querySelector(".ld-wave");if(!c)return;
  var x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1553,9 +1603,9 @@ function ldWave9(){cancelAnimationFrame(LD9.raf);var g=$("gate"),c=g&&g.querySel
 /* types each subject in turn and lights up its chip */
 function ldType9(){clearTimeout(LD9.timer);var w=0,n=0,del=false;
  (function step(){var g=$("gate"),t=g&&g.querySelector(".ld-tw");if(!t||g.classList.contains("gone"))return;
-  var chips=g.querySelectorAll(".ld-ch"),word=chips[w].textContent;chips.forEach(function(e,k){e.classList.toggle("hl",k===w)});
+  var words=TW.map(function(x){return S.set.lang==="fr"&&FRD[x[0]]||x[0]}),word=words[w];
   n+=del?-1:1;t.textContent=word.slice(0,n);var wait=del?45:95;
-  if(n>=word.length){del=true;wait=1400}else if(del&&n<=0){del=false;w=(w+1)%chips.length;wait=250}
+  if(n>=word.length){del=true;wait=1400}else if(del&&n<=0){del=false;w=(w+1)%words.length;wait=250}
   LD9.timer=setTimeout(step,wait)})()}
 function ldLang9(l){setLang(l);var g=$("gate");g.innerHTML="";renderGate()}
 function ldOpen9(on){LD9.open=on;var m=$("ldm");if(!m)return;m.classList.toggle("on",on);if(on){ldCard9();var b=m.querySelector(".btn");if(b){b.tabIndex=0;b.setAttribute("role","button");b.focus()}}}
@@ -1564,6 +1614,6 @@ function ldCard9(){var c=$("ldc");if(!c)return;var code=AS.L.step==="code";
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&LD9.open)ldOpen9(false)});
 renderGate=function(){var g=$("gate");if(!g)return;if(!CLOUD.on||CLOUD.user||!AS.gate){g.classList.add("gone");LD9.open=false;return}
  g.classList.remove("gone");g.classList.add("ld9");if(AS.L.msg||AS.L.step==="code")LD9.open=true;
- if(!g.querySelector("#ldm")){g.innerHTML=ldHtml9();ldWave9();ldType9()}
+ if(!g.querySelector("#ldm")){g.innerHTML=ldHtml9();ldWave9();ldType9();ldReveal9()}
  var m=$("ldm");m.classList.toggle("on",LD9.open);if(LD9.open)ldCard9()};
 if($("gate")&&!$("gate").classList.contains("gone"))renderGate();
