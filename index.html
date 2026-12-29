@@ -4133,7 +4133,7 @@ function fuOne9(g,it,fac,tally){
    .then(function(pdf){pages=pdf.numPages;return store9.put(path,f,{contentType:"application/pdf"})})
    .then(function(r){if(r.error)throw r.error;return cl().from("documents").insert({code:code,title:title,file_path:path,page_count:pages,module_id:m.id,lesson_id:les.id,unit_id:null,faculty:fac,school_year:yy+"-"+(yy+1)}).select().single()})
    .then(function(r){if(r.error){store9.del([path]);throw r.error}if(AS8.docs)AS8.docs.push(r.data);
-    return pdfOf8(r.data).then(function(pdf){return indexPdf8(pdf,r.data.id)}).then(function(){tally.ok++;fuSay9("OK: "+title+" ("+pages+" pages)")},function(){tally.ok++;fuSay9("Uploaded, but its text could not be read: "+title)})})})}
+    return Promise.race([pdfOf8(r.data).then(function(pdf){return indexPdf8(pdf,r.data.id)}),new Promise(function(_,no){setTimeout(function(){no(new Error("took too long"))},120000)})]).then(function(){tally.ok++;fuSay9("OK: "+title+" ("+pages+" pages)")},function(){tally.ok++;fuSay9("Uploaded, but its text could not be read: "+title)})})})}
 function fuRun9(){
  if(FU9.busy||!cl())return;if(!FU9.yr)return toast("Choose the year","flag","#ffd166");
  var plan=fuPlan9();if(!plan.length)return toast("Choose a folder","flag","#ffd166");
