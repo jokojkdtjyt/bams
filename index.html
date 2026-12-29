@@ -4294,6 +4294,16 @@ locate8=function(pdf,pageNo,text){return _lc74(pdf,pageNo,text).then(function(r)
   var f=function(v){return Math.round(v*10000)/10000},rects=[],i;for(i=map[at];i<=map[at+q.length-1];i++){var b=pg.lines[i].box;rects.push({x:f(b.x),y:f(b.y),w:f(b.w),h:f(b.h)})}
   return{ok:true,multi:big.indexOf(q,at+1)>-1,rects:rects}})})};
 
+/* ---------- red "needs review" note on flagged questions, team accounts only ---------- */
+function revOf9(id){if(!DB.role||!id)return "";var r=DB.questions.filter(function(x){return x.id===id})[0];return (r&&r.extra&&r.extra.review)||""}
+function revMark9(){var old=$("rev9");if(old&&old.parentNode)old.parentNode.removeChild(old);
+ if(S.v!=="block"||S.done)return;var c=cur();if(!c||!c.d[9]||!c.d[9].cloud)return;var note=revOf9(c.d[9].id);if(!note)return;
+ var st=document.querySelector(".stem");if(!st||!st.parentNode)return;var n=document.createElement("div");n.id="rev9";
+ n.style.cssText="border:2px solid #d92d20;background:rgba(217,45,32,.08);color:#d92d20;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.45";
+ n.innerHTML='<b>PS: needs review</b><br>'+h(note);st.parentNode.insertBefore(n,st)}
+var _rs75=renderExp;renderExp=function(){_rs75();try{revMark9()}catch(e){}};
+var _qt75=qTab;qTab=function(){return _qt75().replace(/(<div class="sr7"><div class="tt" onclick="s7edit\('questions','([^']+)'\)">[\s\S]*?<span>)/g,function(m,a,id){return revOf9(id)?a+'<b style="color:#d92d20">NEEDS REVIEW</b> \u00b7 ':m})};
+
 start();
 </script>
 </body>
