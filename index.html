@@ -4194,13 +4194,14 @@ var _qt55=qTab;qTab=function(){var o=_qt55();return typeof o==="string"?examCard
  ".lg56 .lg-ts{width:100%;min-height:65px}.lg56 .lg-msg{margin:0;font-size:14px;line-height:1.5}.lg56 .lg-link{cursor:pointer;color:var(--p500);font-size:14px;padding:4px}"+
  ".gate-c .lg-terms{margin:20px 0 0;font-size:12.5px;line-height:1.6}@media(max-width:400px){#gate{padding:12px}.gate-c{padding:28px 20px 20px}}";
  document.head.appendChild(st)})();
+var EMAILCODE9=false; /* set true once an email sender (SMTP) is set up in Supabase */
 loginForm=function(){var L=AS.L,msg=L.msg?'<p class="sub lg-msg" style="color:'+(L.err?'var(--bad)':'var(--ok)')+'">'+h(L.msg)+'</p>':'';
  if(L.step==="code")return '<div class="lg56"><p class="sub lg-msg">Enter the code sent to <b>'+h(L.email)+'</b>, or tap the link in that email.</p>'+
   '<input id="l7c" class="oin lg-code" inputmode="numeric" maxlength="8" placeholder="000000" aria-label="Code from the email" autocomplete="one-time-code" onkeydown="if(event.key===\'Enter\')verCode()">'+
   '<div class="btn pri" onclick="verCode()">Verify</div>'+msg+'<span class="lg-link" onclick="AS.L.step=\'start\';AS.L.msg=\'\';rl7()">Use a different email</span></div>';
- return '<div class="lg56"><div class="btn pri" onclick="gIn()">Continue with Google</div><div class="lg-or">or use your email</div>'+
+ return '<div class="lg56"><div class="btn pri" onclick="gIn()">Continue with Google</div>'+(!EMAILCODE9?msg+'</div>':'<div class="lg-or">or use your email</div>'+
   '<input id="l7e" type="email" class="oin" placeholder="you@gmail.com" aria-label="Email" autocomplete="email" value="'+esc(L.email)+'" onkeydown="if(event.key===\'Enter\')sendCode()">'+
-  (T7.sitekey?'<div id="ts7" class="lg-ts"></div>':'')+'<div class="btn sec" onclick="sendCode()">Send code</div>'+msg+'</div>'};
+  (T7.sitekey?'<div id="ts7" class="lg-ts"></div>':'')+'<div class="btn sec" onclick="sendCode()">Send code</div>'+msg+'</div>')};
 mountTs7=function(){var e=$("ts7");if(!e||!T7.sitekey||e.dataset.m)return;e.dataset.m=1;var go=function(){window.turnstile.render(e,{sitekey:T7.sitekey,size:"flexible",callback:function(t){AS.L.cap=t},"expired-callback":function(){AS.L.cap=""}})};
  if(window.turnstile)return go();var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=go;document.head.appendChild(s)};
 var _rg56=renderGate;renderGate=function(){_rg56();var g=$("gate");if(!g||g.classList.contains("gone"))return;var c=g.querySelector(".gate-c");if(!c)return;var code=AS.L.step==="code";
