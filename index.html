@@ -2742,7 +2742,7 @@ function dbIns(t,row){return cl().from(t).insert(row).select().single().then(fun
 function ensY(n){var y=DB.years.filter(function(x){return yNum(x)===n})[0];return y?Promise.resolve(y):dbIns("years",{name:"Year "+n,position:nextPos(DB.years),has_units:true,status:"published"})}
 function ensU(y,name){var u=DB.units.filter(function(x){return x.year_id===y.id&&x.name.toLowerCase()===name.toLowerCase()})[0];return u?Promise.resolve(u):dbIns("units",{year_id:y.id,name:name,icon:"book",position:nextPos(sibs("units",{year_id:y.id})),status:"published"})}
 function ensM(y,u,name){var m=DB.modules.filter(function(x){return x.year_id===y.id&&(x.unit_id||null)===(u?u.id:null)&&x.name.toLowerCase()===name.toLowerCase()})[0];return m?Promise.resolve(m):dbIns("modules",{year_id:y.id,unit_id:u?u.id:null,name:name,icon:"book",position:nextPos(sibs("modules",{year_id:y.id,unit_id:u?u.id:null})),status:"published"})}
-function ensL(m,title){if(!title)return Promise.resolve(null);var l=DB.lessons.filter(function(x){return x.module_id===m.id&&x.title.toLowerCase()===title.toLowerCase()})[0];return l?Promise.resolve(l):dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published"})}
+function ensL(m,title){if(!title)return Promise.resolve(null);var l=DB.lessons.filter(function(x){return x.module_id===m.id&&x.title.toLowerCase()===title.toLowerCase()})[0];return l?Promise.resolve(l):dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published",article_status:"published"})}
 var _adImp7=adImport;
 adImport=function(){if(!CLOUD.on||!cl())return _adImp7();var d=AD.dest,good=[],bad=0,dup=0,st=DB.role==="admin"?"published":"draft";
  AD.rows.forEach(function(r){var cr=cleanRow(r),mod=(r.module||d.module||"").trim(),yr=(r.year||d.year)|0;if(!r.q.trim()||cr.opts.length<2||!cr.cor.length||!mod||yr<1){bad++;return}good.push({_id:r._id,year:yr,unit:(r.unit||d.unit||"").trim(),module:mod,lesson:(r.lesson||d.lesson||"").trim(),q:r.q.trim(),opts:cr.opts,cor:cr.cor,why:r.why||"",src:r.src||"",img:r.img||"",video:r.video||""})});
@@ -4121,7 +4121,7 @@ function fuOne9(g,it,fac,tally){
  return ensM(g.year,g.unit,g.mod).then(function(mm){m=mm;
   var k=fuKey9(title);les=DB.lessons.filter(function(l){return l.module_id===m.id&&fuKey9(l.title)===k})[0];
   if(les)return les;
-  return dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published"})
+  return dbIns("lessons",{module_id:m.id,title:title,content:{},position:nextPos(sibs("lessons",{module_id:m.id})),status:"published",article_status:"published"})
  }).then(function(l){les=l;
   var code=bulkSlug9((g.unit?g.unit.name:g.year.name)+"-"+m.name+"-"+title+(fac?"-"+fac:""))+"-"+String(yy).slice(2)+String(yy+1).slice(2);
   var have=(AS8.docs||[]).filter(function(d){return !d.archived&&(d.code===code||(d.module_id===m.id&&fuKey9(d.title)===fuKey9(title)&&(!d.faculty||d.faculty===fac)))})[0];
