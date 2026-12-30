@@ -4618,6 +4618,70 @@ N+".hpage .masonry .mc,"+N+".m14-c,"+N+".m14-rec,"+N+".m14-card{animation:up9 .5
 "@media(prefers-reduced-motion:reduce){"+N+"*,"+N+"*:before,"+N+"*:after{animation:none!important;transition:none!important}}";
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st)})();
 
+/* ===== one lesson, several faculties =====
+   A section (body.sections[i].fac) or any block of its text (data-fac) can be kept for some faculties.
+   "Alger,Oran" = only these. "!Jijel" = everyone except. Nothing = everyone.
+   body.src remembers which course PDFs the lesson was checked against: [{d:document id,f:faculty,c:checksum,on:date}]. */
+var ED9=false;try{ED9=localStorage.getItem("bams_edit")==="1"}catch(e){}
+function facs9(s){s=String(s||"").trim();var no=s.charAt(0)==="!";return {no:no,l:(no?s.slice(1):s).split(",").map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i})}}
+function sees9(s,f){var x=facs9(s);return !x.l.length||(x.l.indexOf(f||"")>-1)!==x.no}
+function facTxt9(s){var x=facs9(s),n=x.l.length>3?x.l.slice(0,3).join(", ")+" +"+(x.l.length-3):x.l.join(", ");return !x.l.length?"Everyone":(x.no?"Not for ":"Only ")+n}
+function edAdm9(){return typeof isAdm==="function"&&isAdm()&&!!lesRow9(S.lu,S.lk&&S.lk.m,S.lk&&S.lk.l)}
+function facApply9(){var L=$("left");if(!L||S.v!=="lsn"||!S.lk)return;var r=lesRow9(S.lu,S.lk.m,S.lk.l),b=r&&(DB.arts[r.id]||DB.prev[r.id]);if(!b||!b.sections)return;
+ var ad=typeof isAdm==="function"&&isAdm(),f=ad?VA9.fac:fac9(),all=ad&&(!f||ED9),toc=[].slice.call(L.querySelectorAll(".la-toc a"));
+ b.sections.forEach(function(s,i){var h2=$("lsn-s"+i);if(!h2||!s.fac)return;
+  if(all){var t=document.createElement("small");t.className="fg9";t.textContent=facTxt9(s.fac);h2.appendChild(t)}
+  else if(!sees9(s.fac,f)){var x=h2.nextElementSibling;if(x&&x.classList.contains("sec9"))x.remove();h2.remove();if(toc[i])toc[i].remove()}});
+ [].forEach.call(L.querySelectorAll(".la-h [data-fac]"),function(e){var s=e.getAttribute("data-fac");if(all)e.setAttribute("data-fl9",facTxt9(s));else if(!sees9(s,f))e.remove()})}
+/* opening: highlights and, for the team, the edit switch, as round buttons beside the others */
+function tools9(){var L=$("left");if(!L||S.v!=="lsn"||!S.lk)return;var a=L.querySelector(".act9"),k=L.querySelector(".hlb9"),on=edAdm9();L.classList.toggle("edm9",on&&ED9);if(!a)return;
+ if(k){k.className="ln-btn hlb9";k.removeAttribute("style");k.tabIndex=0;k.setAttribute("role","button");a.appendChild(k)}
+ if(on&&DB.arts[lesRow9(S.lu,S.lk.m,S.lk.l).id]){var e=document.createElement("div");e.className="ln-btn eb9";e.tabIndex=0;e.setAttribute("role","button");e.setAttribute("aria-pressed",ED9);e.textContent=ED9?"Finish editing":"Edit lesson";e.onclick=edMode9;a.appendChild(e)}}
+function edMode9(){if(busy9())return;var L=$("left"),y=L.scrollTop;ED9=!ED9;try{localStorage.setItem("bams_edit",ED9?"1":"0")}catch(e){}render();L.scrollTop=y}
+var _rlpF9=renderLessonPage;renderLessonPage=function(){var r=_rlpF9.apply(this,arguments);try{facApply9();tools9()}catch(e){console.error(e)}return r};
+var _dcF9=decor9;decor9=function(o,r){o=_dcF9(o,r);var b=r&&DB.arts[r.id];if(!b||!(typeof isAdm==="function"&&isAdm()))return o;
+ return o.replace(/<i class="bad" onclick="delSec9\('([^']+)',(\d+)\)">/g,function(m,id,i){var s=b.sections[+i]||{};return '<i onclick="facSec9(\''+id+'\','+i+')">Who sees it: '+h(facTxt9(s.fac))+'</i>'+m})};
+/* the choice: everyone, only some faculties, everyone except some */
+var W9=null;
+function facAsk9(title,spec,done){var x=facs9(spec);W9={t:title,m:x.l.length?(x.no?"no":"only"):"all",l:x.l,done:done};facDraw9()}
+function facDraw9(){var w=W9;ov9('<h2 style="margin-bottom:6px">Who sees it?</h2><p class="sub" style="margin-bottom:16px">'+h(w.t)+'</p><div class="wm9">'+[["all","Everyone"],["only","Only some faculties"],["no","Everyone except some"]].map(function(o){return '<button type="button"'+(w.m===o[0]?' class="on"':'')+' onclick="W9.m=\''+o[0]+'\';facDraw9()">'+o[1]+'</button>'}).join("")+'</div>'+(w.m==="all"?'':'<div class="wf9">'+FAC.map(function(f,i){return '<button type="button"'+(w.l.indexOf(f)>-1?' class="on"':'')+' aria-pressed="'+(w.l.indexOf(f)>-1)+'" onclick="facTog9('+i+')">'+h(f)+'</button>'}).join("")+'</div>')+'<div class="adr" style="margin-top:20px"><div class="btn pri" onclick="facOk9()">Save</div><div class="btn sec" onclick="closeOv9()">Cancel</div></div>')}
+function facTog9(i){var f=FAC[i],n=W9.l.indexOf(f);if(n>-1)W9.l.splice(n,1);else W9.l.push(f);var o=document.querySelector("#ov9 .ov9c"),y=o?o.scrollTop:0;facDraw9();o=document.querySelector("#ov9 .ov9c");if(o)o.scrollTop=y}
+function facOk9(){var w=W9;if(w.m!=="all"&&!w.l.length)return toast("Choose at least one faculty","flag","#ffd166");closeOv9();w.done(w.m==="all"?"":(w.m==="no"?"!":"")+w.l.join(","))}
+function facSec9(id,i){if(busy9())return;var s=DB.arts[id].sections[i];facAsk9('Section "'+s.h+'"',s.fac,function(v){if(v)s.fac=v;else delete s.fac;save9(id,"Saved")})}
+/* same choice for one paragraph, table or box inside the editor */
+function facBox9(){var c=$("ed9c"),s=window.getSelection(),n=s&&s.rangeCount?s.getRangeAt(0).startContainer:null;if(!c||!n||n===c||!c.contains(n))return toast("Click in a paragraph or a box first","flag","#ffd166");
+ while(n.parentNode!==c)n=n.parentNode;if(n.nodeType!==1)return toast("Click in a paragraph or a box first","flag","#ffd166");
+ facAsk9(n.textContent.replace(/\s+/g," ").trim().slice(0,90),n.getAttribute("data-fac"),function(v){if(v){n.setAttribute("data-fac",v);n.setAttribute("data-fl9",facTxt9(v))}else{n.removeAttribute("data-fac");n.removeAttribute("data-fl9")}})}
+var _edF9=edSec9;edSec9=function(){var had=!!document.querySelector(".ed9");_edF9.apply(this,arguments);var tb=document.querySelector(".ed9tb");if(had||!tb)return;tb.insertAdjacentHTML("beforeend",'<span class="ed9k" onmousedown="event.preventDefault()" onclick="facBox9()">Who sees this part</span>');
+ [].forEach.call(document.querySelectorAll("#ed9c [data-fac]"),function(e){e.setAttribute("data-fl9",facTxt9(e.getAttribute("data-fac")))})};
+/* the cleaner used to drop the block numbers, so saving an edit lost the students' highlights in that section */
+var _clF9=clean9;clean9=function(src,pend){var K=[],d=new DOMParser().parseFromString("<body>"+src+"</body>","text/html");
+ [].forEach.call(d.querySelectorAll("[data-block-id],[data-fac]"),function(e){var b=e.getAttribute("data-block-id"),f=facs9(e.getAttribute("data-fac")),l=f.l.filter(function(x){return FAC.indexOf(x)>-1||x==="Other"}),o={};if(/^b\d+$/.test(b||""))o["data-block-id"]=b;if(l.length)o["data-fac"]=(f.no?"!":"")+l.join(",");K.push(o);var c="k9-"+(K.length-1);CLS9[c]=c;e.classList.add(c)});
+ var out=_clF9(d.body.innerHTML,pend);K.forEach(function(o,i){delete CLS9["k9-"+i]});if(!K.length||typeof out!=="string")return out;
+ var t=new DOMParser().parseFromString("<body>"+out+"</body>","text/html"),seen={};[].forEach.call(t.querySelectorAll("[class*='k9-']"),function(e){var m=/(?:^|\s)k9-(\d+)(?=\s|$)/.exec(e.className),o=m&&K[+m[1]];if(!o)return;e.classList.remove("k9-"+m[1]);if(!e.className)e.removeAttribute("class");
+  Object.keys(o).forEach(function(a){if(a==="data-block-id"){if(seen[o[a]])return;seen[o[a]]=1}e.setAttribute(a,o[a])})});return t.body.innerHTML};
+edSave9=function(id,i){var b=DB.arts[id],old=b.sections[i],c=$("ed9c").cloneNode(true);[].forEach.call(c.querySelectorAll("img[data-lm]"),function(m){m.removeAttribute("src")});
+ b.sections[i]=Object.assign({},old,{h:($("ed9t").value||"").trim()||"Section",html:clean9(c.innerHTML)||"<p></p>"});delete b.sections[i].p;delete b.sections[i].ul;delete b.sections[i].ex;delete b.sections[i].note;save9(id,"Section saved")};
+/* saving: table cells get a number too, so they can be highlighted, and the free preview uses parts every faculty shares */
+function cellIds9(b){var n=+b.bn||0,all=JSON.stringify(b.sections||[]).match(/data-block-id=\\"b(\d+)/g)||[];all.forEach(function(x){n=Math.max(n,+x.replace(/\D+/g,""))});
+ (b.sections||[]).forEach(function(s){if(s.html)s.html=s.html.replace(/<(td|th)(?![^>]*data-block-id)(\s[^>]*)?>/g,function(m,t,a){n++;return "<"+t+' data-block-id="b'+n+'"'+(a||"")+">"})});b.bn=n}
+var _paF9=pushArt9;pushArt9=function(id,body){try{cellIds9(body)}catch(e){}return _paF9(id,body).then(function(){var sh=(body.sections||[]).filter(function(s){return !s.fac});if(sh.length===(body.sections||[]).length&&JSON.stringify(sh[0]||"").indexOf("data-fac")<0)return;
+ return cl().from("lesson_previews").upsert({lesson_id:id,body:prevF9(body,sh),updated_at:new Date().toISOString()}).then(function(r){if(r&&r.error)throw r.error})})};
+function prevF9(b,sh){return {lead:b.lead||"",facts:b.facts||[],sections:sh.slice(0,1).map(function(s){var n=noImg9(s);if(n.html!==undefined){var d=new DOMParser().parseFromString("<body>"+n.html+"</body>","text/html");[].forEach.call(d.querySelectorAll("[data-fac]"),function(e){e.remove()});n.html=d.body.innerHTML}return n}),heads:sh.map(function(s){return s.h}),mins:b.mins}}
+(function(){var L="body.v-lsn #left",css=
+L+" .lh9 .act9 .hlb9{order:0;margin:0!important;border-radius:999px;min-height:54px;padding:8px 28px;font-size:18px;font-weight:500;border:1px solid var(--ed9);color:var(--ink9);background:transparent}"+L+" .act9 .hlb9:hover,"+L+" .act9 .eb9:hover{background-color:var(--st9)}"+L+" .act9 .eb9{border-color:var(--ac9);color:var(--ac9)}"+L+".edm9 .act9 .eb9{background-color:var(--st9)}"+
+L+" .ed9bar,"+L+" .la-b h2 .ed9b,"+L+" .la-info .ed9b{display:none!important}"+
+L+".edm9 .ed9bar{display:flex!important;margin:0 0 30px;padding:14px 0;border-radius:0;background:none;border-top:1px solid var(--li9);border-bottom:1px solid var(--li9);font-size:16px}"+L+".edm9 .ed9bar span{color:var(--so9)}"+
+L+".edm9 .la-b h2.fold9{flex-wrap:wrap}"+L+".edm9 .la-b h2.fold9 .ed9b{display:flex!important;flex-wrap:wrap!important;min-width:0;width:100%;overflow:visible;position:static!important;transform:none!important;opacity:1!important;pointer-events:auto!important;order:10;flex:1 0 100%;margin:2px 0 0;padding:0;background:none;box-shadow:none;font-size:15px;gap:8px;letter-spacing:0;line-height:1.3}"+
+L+".edm9 .ed9b i,"+L+".edm9 .ed9bar i{padding:7px 14px;border:1px solid var(--ed9);background:transparent!important;color:var(--ink9)!important;font-weight:500;transition:background-color .3s}"+L+".edm9 .ed9b i:hover,"+L+".edm9 .ed9bar i:hover{background:var(--st9)!important;filter:none;box-shadow:none}"+L+".edm9 .ed9b i.bad{color:var(--bad)!important}"+
+L+" .fg9{font-size:15px;font-weight:500;letter-spacing:0;line-height:1.3;color:var(--ac9);background:var(--st9);padding:4px 12px;border-radius:999px;white-space:nowrap}"+L+" [data-fl9]:not(table):before{content:attr(data-fl9);display:block;margin:0 0 6px;font-size:14px;font-weight:500;line-height:1.3;color:var(--ac9)}"+
+L+" .ed9,"+L+" .ed9 input,"+L+" .ed9 textarea,"+L+" .ed9c{color:var(--ink9)}"+L+" .ed9{border:1px solid var(--li9);border-radius:24px;padding:22px;box-shadow:var(--sw9);background:var(--cd9)}"+L+" .ed9>label{display:block;margin:0 0 10px;font-size:16px;color:var(--so9)}"+L+" .ed9k{border-radius:999px}"+
+"html mark.hl9{background:#fbe9a1;border-radius:4px;padding:1px 2px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}html[data-theme=dark] mark.hl9{background:rgba(255,214,90,.3)}@media(prefers-color-scheme:dark){html:not([data-theme=light]) mark.hl9{background:rgba(255,214,90,.3)}}"+
+".hlbar9{border-radius:999px;padding:5px 6px}.hlbar9 span{border-radius:999px}"+
+".wm9,.wf9{display:flex;flex-wrap:wrap;gap:8px}.wf9{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.wm9 button,.wf9 button{font:inherit;font-size:16px;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer;transition:background-color .3s,border-color .3s}.wm9 button:hover,.wf9 button:hover{border-color:#1d7a57}.wm9 button.on,.wf9 button.on{background:#1d7a57;border-color:#1d7a57;color:#fff}"+
+"@media(max-width:640px){#hd:has(.hxs) #ht,#hd:has(.hxs) .htab,#hx:has(.hxs) .hxc:not(.adm){display:none!important}#hd:has(.hxs) #logo{display:none}#hx .hxs{max-width:88px;font-size:14px}}@media(min-width:641px){#ov9 .ov9c:has(.wm9){max-width:620px}}";
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st)})();
+
 start();
 </script>
 </body>
