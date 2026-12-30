@@ -193,8 +193,14 @@ L+" .tabs9 .ln-mod{display:none;margin-bottom:64px}"+L+" .tabs9 .ln-mod.on9{disp
 L+" .mv9 .ln-t{animation:row9 .5s var(--mv9) backwards;animation-delay:calc(min(var(--i),9)*32ms)}@keyframes row9{from{opacity:0;transform:translateX(var(--dx,28px))}}"+
 L+" .ln-btns{display:flex;flex-wrap:wrap;gap:12px}"+L+" .ln-hero .ln-pr{max-width:640px!important}"+L+" .ln-pr .lr,"+L+" .ln-pr .bar{max-width:520px}"+L+" .nt9{margin:16px 0 0!important;font-size:17px!important;color:var(--so9)}"+L+" .nt9 b{font-weight:500;color:var(--ink9)}"+
 "@media(max-width:900px){"+L+" .tb9{flex-direction:column-reverse;align-items:stretch;position:static;padding-top:0;background:none}"+L+" .tb9 .ln-sr{margin:0;flex:none;max-width:none}"+L+" .tbl9{margin-right:calc(var(--pd9)*-1);padding-right:var(--pd9);-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}}"+
+/* calm: one message per screen. The first shows where you are and one next step, the list comes after, and details wait until you point at a lesson or open it */
+L+" .ln-hero>div:not(.pic9):not(.ln-pr)>p,"+L+" .ln-pr .lr span+span{display:none}"+L+" .ln-hero h1{font-size:clamp(38px,min(5vw,10vh),76px);margin-bottom:0}"+L+" .ln-pr .lr{border:0;padding:0;margin-bottom:14px;font-size:18px}"+L+" .ln-pr .lr b{font-weight:500}"+L+" .ln-pr .bar{max-width:300px}"+L+" .ln-hero .ln-pr{border:0;margin-top:26px}"+L+" .ln-btns{margin-top:40px}"+L+" .nt9{margin-top:20px!important;color:var(--qu9)}"+L+" .nt9 b{color:var(--so9)}"+
+L+" .tbl9 button{font-size:20px;font-weight:500;letter-spacing:-.005em}"+L+" .tbl9 button[aria-selected=true]{font-weight:500}"+L+" .tbl9 button span{display:none}"+L+" .tbl9 i{height:2px}"+L+" .tb9 .ln-sr{flex:0 1 220px}"+L+" .tb9 .ln-sr input{height:44px;padding:0 20px;border-color:var(--li9);font-size:16px}"+
+L+" #lsn-body{padding-top:22px}"+L+" .ln-t,"+L+" .ln-t:hover{min-height:80px;grid-template-columns:minmax(0,1fr) auto 72px;border-color:color-mix(in srgb,var(--li9) 70%,transparent)}"+L+" .ln-t b,"+L+" .ln-t.nx9 b{font-size:22px;font-weight:500;color:var(--tx9)}"+L+" .ln-t .ck,"+L+" .ln-t .lk9{font-weight:400}"+L+" .tabs9 .ln-t small{opacity:0;transform:translateX(8px);transition:opacity .35s,transform .45s var(--mv9)}"+L+" .tabs9 .ln-t:focus-visible small{opacity:1;transform:none}@media(hover:hover){"+L+" .tabs9 .ln-t:hover small{opacity:1;transform:none}}@media(hover:none){"+L+" .tabs9 .ln-t small{display:none}}"+
+"@media(min-width:901px){"+L+" .ln-hero{min-height:max(400px,calc(100vh - 48px - 104px));display:flex;flex-flow:column nowrap;justify-content:center;align-items:flex-start;gap:0;padding:16px 0 28px}"+L+" .ln-hero>div:not(.pic9){flex:none;margin-left:0;margin-right:0}"+L+" .ln-hero .ln-pr{width:100%}"+L+" .ln-hero .pic9{height:calc(100% - 10px)}}@media(max-width:900px){"+L+" .tb9 .ln-sr{flex:none}}"+
+"@media(max-width:640px){"+L+" .tabs9 .ln-t small{display:none}"+L+" .ln-t,"+L+" .ln-t:hover{min-height:72px;grid-template-columns:minmax(0,1fr) auto}"+L+" .ln-t b,"+L+" .ln-t.nx9 b{font-size:19px}"+L+" .ln-btns{margin-top:28px}"+L+" .tbl9 button{font-size:19px}}"+
 /* the lesson to go on with is lit, like the open line of the landing page */
-L+" .ln-t.nx9:before{opacity:1}"+L+" .ln-t.nx9 b{color:var(--ink9)}"+
+L+" .ln-t.nx9:before{opacity:.55}"+L+" .ln-t.nx9 b{color:var(--ink9)}"+
 /* the answer of a worked example sits on the same soft green */
 L+" .la-ex b{display:block;position:relative;margin:10px 0 8px;padding:10px 0;isolation:isolate}"+L+" .la-ex b:before{content:'';position:absolute;z-index:-1;inset:0 0 0 -32px;background:linear-gradient(90deg,transparent,var(--st9) 12%,transparent 88%)}"+
 /* arriving on a page: once, softly */
@@ -231,7 +237,7 @@ function last9(u,lk){var k="bams_last_"+u;try{if(lk)localStorage.setItem(k,JSON.
 function next9(u){var f=lsnFlat(u),p=last9(u),i=-1,j;if(p)f.forEach(function(x,n){if(MODS[x.m]===p[0]&&x.l===p[1])i=n});if(i>-1)for(j=i;j<f.length;j++)if(!LRD[lkey(u,f[j].m,f[j].l)])return f[j];return lsnNext(u)}
 /* two buttons at the top: go on, or start again from the first lesson */
 function btns9(w,go){var bs=w.querySelector(".ln-btns"),rows=w.querySelectorAll(".ln-t"),nx=next9(S.lu),rd=w.querySelector(".ln-t.rd")||last9(S.lu);if(!bs||!go||!rows.length)return;
- if(nx){go.onclick=function(){openLsn(S.lu,nx.m,nx.l)};go.textContent=rd?"Continue where you left off":"Start the first lesson";var n=document.createElement("p");n.className="nt9";n.innerHTML="Next: <b>"+h(nx.l)+"</b>, "+h(MODS[nx.m]);bs.parentNode.appendChild(n)}
+ if(nx){go.onclick=function(){openLsn(S.lu,nx.m,nx.l)};go.textContent=rd?"Continue where you left off":"Start the first lesson";var n=document.createElement("p");n.className="nt9";n.innerHTML="Next: <b>"+h(nx.l)+"</b>";bs.parentNode.appendChild(n)}
  var b=document.createElement("div");b.className="ln-btn";b.textContent=rd?"Start from the beginning":"Choose a lesson";
  b.onclick=rd?function(){var o=order9(w)[0],t=o&&o.querySelector(".ln-t");if(t)t.click()}:function(){var t=document.querySelector("#left .tb9");if(t)$("left").scrollTo({top:t.offsetTop-10,behavior:"smooth"})};bs.appendChild(b)}
 function pick9q(){var q=$("lsq"),v=q.value;q.value="";pick9(MOD9[S.lu]);q.value=v}
@@ -239,7 +245,7 @@ function name9(s){return s.querySelector("h2").textContent}
 function order9(w){return [].slice.call(w.querySelectorAll("#lsn-body>.ln-mod")).map(function(s,i){var k=ORD9.indexOf(name9(s));return {s:s,k:k<0?50+i:k}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.s})}
 document.addEventListener("scroll",function(e){if(S.v!=="lsn"||e.target.id!=="left")return;var b=e.target.querySelector(".tb9");if(b)b.classList.toggle("stk9",getComputedStyle(b).position==="sticky"&&b.getBoundingClientRect().top<=e.target.getBoundingClientRect().top+1)},true);
 /* one module at a time: the text and the logic of the list are untouched, we only choose which part is shown */
-function tabs9(w){var b=$("lsn-body"),sr=w.querySelector(".ln-sr"),ms=order9(w);if(!b||!sr||!ms.length)return;
+function tabs9(w){var b=$("lsn-body"),sr=w.querySelector(".ln-sr"),ms=order9(w).filter(function(s){return s.querySelector(".ln-t")});if(!b||!sr||!ms.length)return;
  var bar=document.createElement("div"),tl=document.createElement("div");bar.className="tb9";tl.className="tbl9";tl.setAttribute("role","tablist");tl.setAttribute("aria-label","Modules");
  ms.forEach(function(s){var t=document.createElement("button"),n=name9(s);t.type="button";t.setAttribute("role","tab");t.dataset.n=n;t.innerHTML=h(n)+"<span>"+s.querySelectorAll(".ln-t").length+"</span>";t.onclick=function(){pick9(n,1)};tl.appendChild(t)});
  tl.appendChild(document.createElement("i"));tl.onkeydown=function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var a=[].slice.call(tl.querySelectorAll("button")),t=a[(a.indexOf(document.activeElement)+d+a.length)%a.length];e.preventDefault();t.focus();t.click()};
@@ -251,7 +257,7 @@ function pick9(n,go){var b=$("lsn-body"),q=$("lsq"),L=$("left"),tl=L.querySelect
  a.forEach(function(t,i){t.setAttribute("aria-selected",i===now);t.tabIndex=i===now?0:-1});
  b.classList.add("tabs9");b.classList.remove("mv9");b.style.setProperty("--dx",(now<was?-28:28)+"px");
  [].forEach.call(b.querySelectorAll(".ln-mod"),function(s){var on=name9(s)===n;s.classList.toggle("on9",on);if(on)[].forEach.call(s.querySelectorAll(".ln-t"),function(t,i){t.style.setProperty("--i",i)})});
- if(go){void b.offsetWidth;b.classList.add("mv9");var bar=tl.parentNode,y=b.offsetTop-bar.offsetHeight-8;if(L.scrollTop>y&&getComputedStyle(bar).position==="sticky")L.scrollTo({top:y,behavior:"smooth"})}
+ if(go){void b.offsetWidth;b.classList.add("mv9");var bar=tl.parentNode,y=b.offsetTop-bar.offsetHeight-8;if(getComputedStyle(bar).position==="sticky")L.scrollTo({top:y,behavior:"smooth"})}
  line9();if(go&&tl.scrollWidth>tl.clientWidth)tl.scrollTo({left:a[now].offsetLeft-40,behavior:"smooth"})}
 function line9(){var tl=document.querySelector("#left .tbl9");if(!tl)return;var i=tl.querySelector("i"),t=tl.querySelector("[aria-selected=true]");i.style.opacity=t?1:0;if(t)i.style.transform="translateX("+t.offsetLeft+"px) scaleX("+t.offsetWidth/100+")"}
 window.addEventListener("resize",line9);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(line9);
