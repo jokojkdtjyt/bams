@@ -339,11 +339,11 @@ function facApply9(){var L=$("left");if(!L||S.v!=="lsn"||!S.lk)return;var r=lesR
   else if(!sees9(s.fac,f)){var x=h2.nextElementSibling;if(x&&x.classList.contains("sec9"))x.remove();h2.remove();if(toc[i])toc[i].remove()}});
  [].forEach.call(L.querySelectorAll(".la-h [data-fac]"),function(e){var s=e.getAttribute("data-fac");if(all)e.setAttribute("data-fl9",facTxt9(s));else if(!sees9(s,f))e.remove()})}
 /* opening: highlights and, for the team, the edit switch, as round buttons beside the others */
-function tools9(){var L=$("left");if(!L||S.v!=="lsn"||!S.lk)return;var a=L.querySelector(".act9"),k=L.querySelector(".hlb9"),on=edAdm9();L.classList.toggle("edm9",on&&ED9);if(!a)return;
+function ltools9(){var L=$("left");if(!L||S.v!=="lsn"||!S.lk)return;var a=L.querySelector(".act9"),k=L.querySelector(".hlb9"),on=edAdm9();L.classList.toggle("edm9",on&&ED9);if(!a)return;
  if(k){k.className="ln-btn hlb9";k.removeAttribute("style");k.tabIndex=0;k.setAttribute("role","button");a.appendChild(k)}
  if(on&&DB.arts[lesRow9(S.lu,S.lk.m,S.lk.l).id]){var e=document.createElement("div");e.className="ln-btn eb9";e.tabIndex=0;e.setAttribute("role","button");e.setAttribute("aria-pressed",ED9);e.textContent=ED9?"Finish editing":"Edit lesson";e.onclick=edMode9;a.appendChild(e)}}
 function edMode9(){if(busy9())return;var L=$("left"),y=L.scrollTop;ED9=!ED9;try{localStorage.setItem("bams_edit",ED9?"1":"0")}catch(e){}render();L.scrollTop=y}
-var _rlpF9=renderLessonPage;renderLessonPage=function(){var r=_rlpF9.apply(this,arguments);try{facApply9();tools9()}catch(e){console.error(e)}return r};
+var _rlpF9=renderLessonPage;renderLessonPage=function(){var r=_rlpF9.apply(this,arguments);try{facApply9();ltools9()}catch(e){console.error(e)}return r};
 var _dcF9=decor9;decor9=function(o,r){o=_dcF9(o,r);var b=r&&DB.arts[r.id];if(!b||!(typeof isAdm==="function"&&isAdm()))return o;
  return o.replace(/<i class="bad" onclick="delSec9\('([^']+)',(\d+)\)">/g,function(m,id,i){var s=b.sections[+i]||{};return '<i onclick="facSec9(\''+id+'\','+i+')">Who sees it: '+h(facTxt9(s.fac))+'</i>'+m})};
 /* the choice: everyone, only some faculties, everyone except some */
