@@ -34,3 +34,12 @@ Reference: the landing page and its sign-in card (last block of `src/v8.js`). Us
 - Icons or logos as decoration, boxes inside boxes, extra colours, filler text.
 - Red and green for right and wrong answers stay as they are.
 - Hover must not hide anything on phones: show it all there.
+
+## Colours and light (owner, 30 December 2026)
+
+These replace the older page colours above for the app.
+
+- Light: page `#e5ebe7`, cards `#f1f4f2`. Never pure white over a whole screen: it hurt his eyes.
+- Dark: background stays `#101513`. Labels, links and the logo are sage `#a9c5b5`, main buttons `#28694f`. No mint or neon green.
+- The green shade is one layer (`#amb9`, end of `src/v9.js`) behind the top line and the page. It drifts very slowly (27 to 38 s), stops during a question or a popup, and fades out as you read a lesson. Do not paint a second shade on a page.
+- Results are shown as a plain number, no circle around it.

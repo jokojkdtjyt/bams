@@ -4424,9 +4424,9 @@ function labBtn9(){var lk=S.lk,id=lk&&lab9(lk.m,lk.l),art=document.querySelector
 var _rlpL9=renderLessonPage;renderLessonPage=function(){var r=_rlpL9.apply(this,arguments);try{labBtn9()}catch(e){console.error(e)}return r};
 
 /* ---------- lessons in the landing page and lab style: only the look, every action stays as it was ---------- */
-(function(){var L="body.v-lsn",dark="--pg:#101513;--ink9:#f1f7f4;--tx9:#cfd9d4;--so9:#a9bab2;--qu9:#93a59d;--li9:#26312c;--ed9:#46584f;--ac9:#5fd0a2;--sh9:16 21 19;--st9:rgba(95,208,162,.14);--gs9:#1b3a2d;--cd9:#18211d;--sw9:0 24px 64px rgba(0,0,0,.35)";
+(function(){var L="body.v-lsn",dark="--pg:#101513;--ink9:#f1f7f4;--tx9:#cfd9d4;--so9:#a9bab2;--qu9:#93a59d;--li9:#26312c;--ed9:#46584f;--ac9:#a9c5b5;--sh9:16 21 19;--st9:rgba(158,196,175,.12);--gs9:#1b3a2d;--cd9:#18211d;--sw9:0 24px 64px rgba(0,0,0,.35)";
 var css=
-L+"{--pg:#f6faf8;--ink9:#14241d;--tx9:#33463f;--so9:#4d605a;--qu9:#5b6c66;--li9:#dfe9e4;--ed9:#9bbcae;--ac9:#1d7a57;--sh9:246 250 248;--st9:rgba(29,122,87,.13);--gs9:#d6e6dc;--cd9:#fff;--sw9:0 1px 2px rgba(18,81,59,.05),0 24px 64px rgba(18,81,59,.13);--mv9:cubic-bezier(.2,.7,.2,1);--pd9:clamp(20px,4.4vw,72px)}"+
+L+"{--pg:#e5ebe7;--ink9:#17261f;--tx9:#33443d;--so9:#495b54;--qu9:#53635c;--li9:#cdd8d2;--ed9:#92b0a3;--ac9:#1a6b4d;--sh9:229 235 231;--st9:rgba(29,122,87,.13);--gs9:#c6d9cd;--cd9:#f1f4f2;--sw9:0 1px 2px rgba(18,81,59,.05),0 24px 64px rgba(18,81,59,.13);--mv9:cubic-bezier(.2,.7,.2,1);--pd9:clamp(20px,4.4vw,72px)}"+
 "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) "+L+"{"+dark+"}}:root[data-theme=dark] "+L+"{"+dark+"}"+
 L+","+L+" #left{background:var(--pg)}"+L+" #left{color:var(--tx9)}"+
 /* the top line and the side line belong to the same page */
@@ -4568,8 +4568,8 @@ var _rnS9=render;render=function(){var r=_rnS9.apply(this,arguments);if(S.v!=="l
 
 /* ---------- the whole app between the old boxes and the landing page: calm titles, green shade, light top line, but cards and answers keep a clear edge. Only the look. ---------- */
 (function(){var H="html ",N="html body:not(.v-lsn) ";
-var lt="--text:#14241d;--med:#33463f;--sub:#5b6c66;--sub2:#6b7d75;--bg:#f6faf8;--white:#fff;--pri:#eef5f1;--line:#d9e5df;--line2:#b9cec4;--bar:#e0ebe5;--rail:#6b7d75;--red:#14241d;--p100:#e4f1ea;--gs9:#d6e6dc;--st9:rgba(29,122,87,.12);--ac9:#1d7a57;--veil9:rgba(233,243,238,.62);--sh9c:0 1px 2px rgba(18,81,59,.04),0 10px 30px rgba(18,81,59,.06)";
-var dk="--text:#f1f7f4;--med:#cfd9d4;--sub:#a3b4ac;--sub2:#8fa299;--bg:#101513;--white:#171f1b;--pri:#1f2a25;--line:#2b3933;--line2:#46584f;--bar:#2b3933;--rail:#93a59d;--red:#f1f7f4;--p100:#17342a;--gs9:#1b3a2d;--st9:rgba(95,208,162,.13);--ac9:#5fd0a2;--veil9:rgba(9,14,12,.66);--sh9c:0 10px 30px rgba(0,0,0,.25)";
+var lt="--text:#17261f;--med:#33443d;--sub:#4f5f58;--sub2:#57675f;--bg:#e5ebe7;--white:#f1f4f2;--pri:#dde6e1;--line:#cdd8d2;--line2:#aabfb4;--bar:#d2ddd7;--rail:#5c6d65;--red:#17261f;--p100:#d9e6de;--gs9:#c6d9cd;--st9:rgba(29,122,87,.12);--ac9:#1a6b4d;--veil9:rgba(214,224,218,.62);--sh9c:0 1px 2px rgba(18,81,59,.04),0 10px 30px rgba(18,81,59,.06)";
+var dk="--text:#f1f7f4;--med:#cfd9d4;--sub:#a3b4ac;--sub2:#8fa299;--bg:#101513;--white:#171f1b;--pri:#1f2a25;--line:#2b3933;--line2:#46584f;--bar:#2b3933;--rail:#93a59d;--red:#f1f7f4;--p100:#17342a;--gs9:#1b3a2d;--st9:rgba(158,196,175,.11);--ac9:#a9c5b5;--c:#a9c5b5;--p500:#467f66;--p550:#a9c5b5;--ok:#5fa779;--bad:#dd7d7d;--veil9:rgba(9,14,12,.66);--sh9c:0 10px 30px rgba(0,0,0,.25)";
 var css="html:root{"+lt+";--mv9:cubic-bezier(.2,.7,.2,1)}@media (prefers-color-scheme:dark){html:root:not([data-theme=light]){"+dk+"}}html:root[data-theme=dark]{"+dk+"}"+
 H+"h1,"+H+"h2,"+H+"h3{font-weight:600;letter-spacing:-.02em}"+
 /* top line, side line, page */
@@ -4933,6 +4933,31 @@ O+".pw9n,"+O+".pw9n.soon{background:none;padding:0;border-radius:0}"+O+".pw9n b{
 O+".pw9st div{font-size:17px;font-weight:500;margin:18px 0 8px}"+O+".pw9st i{background:none;border:1px solid var(--ac9);color:var(--ac9);width:26px;height:26px;box-sizing:border-box;font-size:15px;font-weight:600}"+O+".pw9r{border:1px solid var(--line2);border-radius:14px;padding:12px 16px}"+O+".pw9r i{color:var(--ac9);font-size:16px;font-weight:500}"+O+".pw9nt{font-size:16px}"+O+".pw9x{gap:24px;justify-content:flex-start;font-size:16px;margin-top:18px}"+O+".pw9x span:hover{color:var(--text)}"+
 "@media(max-width:640px){"+O+".st9c>*:not(.xb9){margin-left:22px;margin-right:22px}"+O+".st9c .mvr9>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}"+O+".st9c .mvr9>div>span{grid-column:1/-1;font-size:16px;color:var(--ac9)}"+O+".wide .pw9h{padding:28px 22px 0}"+O+".pw9g{grid-template-columns:minmax(0,1fr);margin:0 22px!important}"+O+".xb9{top:16px;right:14px}}";
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st)})();
+
+/* ===== calmer light, no neon, a glow that drifts, no circles =====
+   One layer (#amb9) behind the whole app carries the green shade, so the top line and the page move as one.
+   Only transform moves (cheap for the phone). It rests while a question or a popup is open. */
+(function(){var H="html ",B="html body ",D=function(c){return "@media (prefers-color-scheme:dark){html:root:not([data-theme=light]) "+c+"}html:root[data-theme=dark] "+c};
+var css=B+"#hd,"+B+"#hd#hd{background:transparent}"+B+"#main:before,"+B+".sh9{display:none!important}"+"html body.v-lsn #left{background:transparent}"+
+"#amb9{position:fixed;z-index:0;top:0;left:0;right:0;height:78%;overflow:hidden;pointer-events:none}#amb9 i{position:absolute;display:block;border-radius:50%;will-change:transform;background:radial-gradient(closest-side,var(--gs9),color-mix(in srgb,var(--gs9) 88%,transparent) 30%,color-mix(in srgb,var(--gs9) 52%,transparent) 58%,color-mix(in srgb,var(--gs9) 16%,transparent) 82%,transparent)}"+
+"#amb9 .a9g{right:-26%;top:-78%;width:92%;height:176%;animation:amA9 38s ease-in-out infinite alternate}#amb9 .b9g{right:6%;top:-70%;width:58%;height:130%;opacity:.7;animation:amB9 27s ease-in-out infinite alternate}"+
+"@keyframes amA9{from{transform:translate3d(6%,-3%,0) scale(1)}to{transform:translate3d(-16%,9%,0) scale(1.12)}}@keyframes amB9{from{transform:translate3d(-26%,-8%,0) scale(.92)}to{transform:translate3d(30%,14%,0) scale(1.14)}}"+
+"body.v-block #amb9 i,body:has(#ov9) #amb9 i,body:has(#sheet.show) #amb9 i{animation-play-state:paused}"+
+"@media(max-width:755px){#amb9 .a9g{right:-70%;width:190%;top:-62%;height:130%}#amb9 .b9g{right:-10%;width:120%;top:-60%;height:104%}}@media(prefers-reduced-motion:reduce){#amb9 i{animation:none!important}}"+
+/* dark: buttons a little deeper, no mint left in the lessons */
+D(":is(.btn.pri:not(.wallet *),.ln-btn.pri,.tl9 .pri,.top9 i,.sub9 i){background:#28694f!important}")+D(":is(.btn.pri:not(.wallet *),.ln-btn.pri):hover{background:#317a5d!important}")+D(".la-h .bs9{color:#a9c5b5}")+D(".ed9b i{color:#a9c5b5}")+
+/* the number says it, the circle does not */
+H+".m14-ring svg,"+H+".rh-ring svg,"+H+".ring svg{display:none}"+H+".m14-ring,"+H+".rh-ring,"+H+".rh-ring.sm{width:auto;height:auto}"+H+".m14-ring>div,"+H+".rh-ring>div{position:static;align-items:flex-start}"+B+".m14-ring b,"+B+".rh-ring b{font-size:clamp(34px,3.4vw,48px);font-weight:600;line-height:1.05;letter-spacing:-.025em}"+B+".m14-ring span,"+B+".rh-ring span{font-size:17px}"+B+".m14-sum{gap:clamp(36px,5vw,64px)!important}"+B+".ring .big{font-size:clamp(34px,3.4vw,48px)}"+
+/* landing page: same softer light */
+H+"#gate.ld9,"+H+".ld,"+H+".ld-top{background:#e5ebe7}"+H+".ld-fade{background:linear-gradient(90deg,#e5ebe7 36%,rgba(229,235,231,.94) 44%,rgba(229,235,231,.55) 56%,rgba(229,235,231,0) 72%)}"+H+".ld-img:after{opacity:.95}"+H+".ld-row,"+H+".ld-row:last-child{border-color:#cdd8d2}@media(max-width:860px){"+H+".ld-fade{background:linear-gradient(180deg,#e5ebe7 55%,rgba(229,235,231,0) 78%)}}";
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+var a=document.createElement("div");a.id="amb9";a.setAttribute("aria-hidden","true");a.innerHTML='<i class="a9g"></i><i class="b9g"></i>';document.body.insertBefore(a,document.body.firstChild);
+/* in a lesson the shade belongs to the opening: it leaves as you read down */
+function fade(){var L=$("left");a.style.opacity=S.v==="lsn"&&L?Math.max(0,1-L.scrollTop/520):1}
+document.addEventListener("scroll",function(e){if(e.target&&e.target.id==="left")fade()},{capture:true,passive:true});
+var _rAm9=render;render=function(){var r=_rAm9.apply(this,arguments);fade();
+ /* no result yet: no lonely dash */
+ [].forEach.call(document.querySelectorAll("#left .m14-acc,#left .ract-acc"),function(x){var b=x.querySelector("b");if(b&&b.textContent==="\u2013")x.style.display="none"});return r}})();
 
 start();
 </script>
