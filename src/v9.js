@@ -663,3 +663,44 @@ document.addEventListener("scroll",function(e){if(e.target&&e.target.id==="left"
 var _rAm9=render;render=function(){var r=_rAm9.apply(this,arguments);fade();
  /* no result yet: no lonely dash */
  [].forEach.call(document.querySelectorAll("#left .m14-acc,#left .ract-acc"),function(x){var b=x.querySelector("b");if(b&&b.textContent==="\u2013")x.style.display="none"});return r}})();
+
+/* ===== the clock: a pause button, and leaving stops it =====
+   Pause hides the question, so a timed test stays fair. Leaving a timed test keeps it (order, answers, time left)
+   in this browser for this account, and "Continue where you stopped" opens it again. */
+var HOLD9=0,TK9="bams_test9",INT9=false;
+(function(){
+var k0=curK,rk=function(){return k0()},uid=function(){return (CLOUD.user&&CLOUD.user.id)||""};
+var adm=function(){var a=$("admin");return !!a&&!a.classList.contains("gone")};
+/* the ticking stops while paused or while the admin is open over the question */
+curK=function(){return HOLD9||adm()?null:rk()};
+qSecs=function(){var k=rk();return k?(S.T[k]||0)+S.cq:0};
+var live=function(){return S.v==="block"&&S.bm==="test"&&!S.submitted&&!S.done&&(S.bq||[]).length>0};
+window.keepT9=function(){if(!live())return;try{localStorage.setItem(TK9,JSON.stringify({u:uid(),t:Date.now(),b:S.block,m:S.mod,l:S.les===undefined?null:S.les,cfg:S.cfg||null,q:S.bq.map(function(p){return key(p[0],p[1])}),a:S.tans,left:S.left,i:S.qi}))}catch(e){}};
+window.dropT9=function(){try{localStorage.removeItem(TK9)}catch(e){}};
+window.readT9=function(){try{var x=JSON.parse(localStorage.getItem(TK9)||"null");return x&&x.u===uid()&&x.left>0&&x.q&&x.q.length&&Date.now()-x.t<14*864e5?x:null}catch(e){return null}};
+/* every way out of a question goes through flushQ: the time is written down and a pause ends */
+flushQ=function(){var k=rk();if(k&&S.cq>0)S.T[k]=(S.T[k]||0)+S.cq;S.cq=0;keepT9();HOLD9=0;document.body.classList.remove("hold9")};
+window.addEventListener("pagehide",keepT9);
+document.addEventListener("visibilitychange",function(){if(document.hidden)keepT9()});
+setInterval(keepT9,5000);
+window.hold9=function(on){if(S.v!=="block"||S.done)return;if(on){flushQ();save();HOLD9=Date.now()}else{try{if(AL9.t0)AL9.t0+=Date.now()-HOLD9}catch(e){}HOLD9=0}renderMid();var b=document.querySelector(on?"#mid .hp9 .btn":"#mid .hb.hb9");if(b)b.focus({preventScroll:true})};
+window.contT9=function(){var x=readT9();if(!x)return false;var at={};Q.forEach(function(a,s){(a||[]).forEach(function(d,q){at[key(s,q)]=[s,q]})});var l=x.q.map(function(k){return at[k]}).filter(Boolean);if(!l.length){dropT9();return false}
+ if(x.cfg)S.cfg=x.cfg;openBlock(x.b,x.m===null?undefined:x.m,"test",x.l===null?undefined:x.l);if(S.v!=="block"||S.bm!=="test")return true;
+ S.bq=l;S.tans=x.a||{};S.left=x.left;S.qi=Math.min(x.i||0,l.length-1);if(S.last)S.last.qi=S.qi;S.cq=0;keepT9();render();return true};
+var _ra=resetAll;resetAll=function(){if(SH.rs)dropT9();return _ra.apply(this,arguments)};
+var _rs=resume;resume=function(){var l=S.last,x=l&&l.mode==="test"?readT9():null;if(x&&x.b===l.b&&contT9())return;return _rs.apply(this,arguments)};
+var _st=stop9;stop9=function(){var x=readT9();if(x)return {u:0,m:null,l:"Timed test, "+fmt(x.left)+" left",n:{t:x.q.length,a:Object.keys(x.a||{}).length},last:true,t9:true};return _st.apply(this,arguments)};
+var _gs=goStop9;goStop9=function(){if(STOP9&&STOP9.t9&&contT9())return;return _gs.apply(this,arguments)};
+var _fn=finish;finish=function(){var t=S.bm==="test",r=_fn.apply(this,arguments);if(t)dropT9();return r};
+var PI='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>',GO='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+var _rm=renderMid;renderMid=function(){var r=_rm.apply(this,arguments);try{var M=$("mid"),mt=M.querySelector(".mt"),k=rk(),ck=mt&&mt.querySelectorAll(".tchip"),run=S.v==="block"&&!S.done&&k&&!(S.bm==="tutor"&&isDone(k))&&!S.submitted;
+ if(!run)HOLD9=0;document.body.classList.toggle("hold9",!!HOLD9);if(!run||!ck||!ck.length)return r;
+ var b=document.createElement("button");b.type="button";b.className="hb hb9";b.innerHTML=HOLD9?GO:PI;b.title=HOLD9?"Continue (P)":"Pause (P)";b.setAttribute("aria-label",HOLD9?"Continue":"Pause the timer");b.onclick=function(){hold9(!HOLD9)};mt.insertBefore(b,ck[ck.length-1].nextSibling);
+ if(HOLD9){var p=document.createElement("div");p.className="hp9";p.innerHTML='<h2>Paused</h2><p>'+(S.bm==="test"?fmt(S.left)+" left. The question is hidden until you continue.":"The clock is stopped. Take your time.")+'</p><button type="button" class="btn pri" onclick="hold9(false)">Continue</button>';M.appendChild(p)}
+}catch(e){console.error(e)}return r};
+var _rd=render;render=function(){var r=_rd.apply(this,arguments);var now=live();if(INT9&&!now&&S.v!=="block"&&readT9())toast("Your test is saved. Continue it from Home.","clock","#ffd166");INT9=now;return r};
+/* P pauses. While paused the answer keys do nothing. */
+window.addEventListener("keydown",function(e){if(S.v!=="block"||S.done||adm()||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||"")||e.target.isContentEditable)return;var p=e.key.toLowerCase()==="p";
+ if(p&&document.querySelector("#mid .hb9")&&!$("ov9")&&$("sheet").classList.contains("gone")){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)hold9(!HOLD9)}
+ else if(HOLD9&&e.key!=="Tab")e.stopImmediatePropagation()},true);
+var st=document.createElement("style");st.textContent="html body #mid .mt button.hb9{border:0;background:none;padding:0;font:inherit;margin-right:2px}html body #mid .mt button.hb9:hover{background:var(--st9)}body.hold9 #mid>*:not(.mt):not(.hp9){display:none!important}html body .hp9{padding:clamp(48px,14vh,130px) 20px;text-align:center}.hp9 h2{font-size:clamp(34px,4vw,52px);font-weight:600;letter-spacing:-.025em;line-height:1.1;margin:0;color:var(--text)}.hp9 p{font-size:18px;line-height:1.5;color:var(--sub);margin:12px 0 28px}html body .hp9 .btn{width:auto!important;display:inline-flex!important;padding:0 34px!important;align-items:center;justify-content:center;min-height:52px;min-width:220px;border:0;font:inherit;font-size:18px;font-weight:500;cursor:pointer}@media(max-width:755px){html body #mid .mt button.hb9{width:34px}html body #mid .mt .tchip:has(#ltm)+.tchip{display:none}}";document.head.appendChild(st)})();
