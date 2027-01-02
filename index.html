@@ -5064,6 +5064,87 @@ var r0=renderLessonPage;renderLessonPage=function(){var r=r0.apply(this,argument
 var e0=edSec9;edSec9=function(){[].forEach.call(document.querySelectorAll("#left .p3d,#left .t3d,#left [data-3d]"),function(b){b.remove()});[].forEach.call(document.querySelectorAll("#left .o3d"),function(o){o.classList.remove("o3d")});[].forEach.call(document.querySelectorAll("#left .f3d"),function(f){f.classList.remove("f3d")});[].forEach.call(document.querySelectorAll("#left .w3d"),function(w){w.classList.remove("w3d","on");if(!w.className)w.removeAttribute("class")});return e0.apply(this,arguments)};
 })();
 
+/* ---------- PDFs of several faculties: BAMS compares the text inside, decides alone, and never makes the same lesson twice ----------
+   The comparison is the database function doc_match. Verdicts: same, changed, part, doubt, other_year, thin, new.
+   same    = one more faculty label on the same file (doc_join), with the same highlights
+   changed = same lesson, this faculty's own file, highlights moved
+   Everything a person would have to judge goes to the table doc_intake, which Claude works through. Nothing is asked here. */
+(function(){
+var now=new Date(),y0=now.getMonth()>=7?now.getFullYear():now.getFullYear()-1,YR=[y0,y0+1].map(function(y){return y+"-"+(y+1)});
+FU9.sy=YR[0];FU9.sum=null;FU9.wait=null;FU9.ask=false;
+function ck(r){if(r.error)throw r.error;return r.data}
+function thrice(fn){var n=0;return (function go(){return Promise.resolve().then(fn).catch(function(e){if(++n>=3)throw new Error(fuWhy9(e));return new Promise(function(r){setTimeout(r,FUW9*n)}).then(go)})})()}
+/* read one PDF on this computer and ask which lesson it belongs to */
+function look(it,fac,yid){var f=it.f,k=(fac||"")+"|"+yid;if(f._tw&&f._tw.k===k){it.m=f._tw.m;it.sha=f._tw.sha;it.n=f._tw.n;return Promise.resolve(it)}
+ if(f.size>52428800)return Promise.reject(new Error("too big (50 MB max)"));
+ return thrice(function(){return lib8().then(function(L){return f.arrayBuffer().then(function(ab){return sha9(ab.slice(0)).then(function(s){it.sha=s;return L.getDocument({data:new Uint8Array(ab)}).promise})})}).then(function(pdf){it.n=pdf.numPages;var P=[],p=1;
+   function nx(){if(p>it.n)return P;var c=p++;return pageText8(pdf,c).then(function(t){P.push({p:c,t:String(t||"").replace(/\u0000/g,"")});return nx()})}
+   return Promise.resolve(nx()).then(function(){return cl().rpc("doc_match",{p_pages:P,p_sha:it.sha,p_fac:fac,p_year:yid})}).then(ck).then(function(m){it.m=m;f._tw={k:k,m:m,sha:it.sha,n:it.n};try{pdf.destroy()}catch(e){}return it})})})}
+function joins(m){return !!(m&&m.year_ok&&m.lesson&&(m.verdict==="same"||m.verdict==="changed"||(m.verdict==="part"&&m.a>=.6)))}
+/* the folder may have another name ("Anatomie"): the PDFs that were recognised say which module it is */
+function place(g){if(g.module)return;var v={},n=0,top=null;g.items.forEach(function(it){if(joins(it.m)&&it.m.module){v[it.m.module]=(v[it.m.module]||0)+1;n++}});
+ Object.keys(v).forEach(function(k){if(!top||v[k]>v[top])top=k});if(!top||v[top]*2<=n)return;
+ var m=mOf(top);if(!m)return;g.module=m;g.unit=m.unit_id?uOf(m.unit_id):null;g.ok=true}
+function code(a,title,fac){var c=bulkSlug9(a+"-"+title+(fac?"-"+fac:""))+"-"+FU9.sy.slice(2,4)+FU9.sy.slice(7,9),b=c,i=1;while((AS8.docs||[]).some(function(d){return d.code===c}))c=b+"-"+(++i);return c}
+function place2(m){var u=m.unit_id?uOf(m.unit_id):null,y=yOf(m.year_id);return (u?u.name:y?y.name:"")+"-"+m.name}
+/* highlights of the other PDFs of this lesson, found again in the new file. Another faculty's exam questions stay with that faculty. */
+function carry(ids,doc,fac){ids=ids.filter(function(x,i){return x&&x!==doc.id&&ids.indexOf(x)===i});var R={ok:0,lost:[]};if(!ids.length)return Promise.resolve(R);
+ return Promise.all([cl().from("annotations").select("*,questions(faculty)").in("document_id",ids).eq("status","ok").then(ck),cl().from("annotations").select("question_id,anchor,source_text").eq("document_id",doc.id).then(ck)]).then(function(z){
+  var seen={},key=function(a){return a.question_id+"|"+a.anchor+"|"+a.source_text},rows=[],i=0;z[1].forEach(function(a){seen[key(a)]=1});
+  var L=z[0].filter(function(a){var q=(a.questions||{}).faculty;if((q&&fac&&q!==fac)||seen[key(a)])return false;seen[key(a)]=1;return true});if(!L.length)return R;
+  return pdfOf8(doc).then(function(pdf){function nx(){if(i>=L.length)return;var a=L[i++];return locateAny8(pdf,a.page,a.source_text).catch(function(){return{ok:false}}).then(function(x){
+     if(x.ok)rows.push({question_id:a.question_id,document_id:doc.id,page:x.moved?x.page:a.page,source_text:a.source_text,anchor:a.anchor,lesson_ref:a.lesson_ref,position:a.position,status:"ok",rects:x.rects});else R.lost.push(a.id);return nx()})}
+   return Promise.resolve(nx()).then(function(){return rows.length?cl().from("annotations").insert(rows).then(ck):0}).then(function(){R.ok=rows.length;S8.ann={};return R})})})}
+function retire(id){return cl().from("documents").update({archived:true}).eq("id",id).then(ck).then(function(){var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(d)d.archived=true})}
+function note(it,fac,docId,v,info,done){var m=it.m||{},near=Math.max(m.a||0,m.b||0)>=.25;
+ return cl().from("doc_intake").insert({faculty:fac,school_year:FU9.sy,document_id:docId,title:it.title,verdict:v,match_doc:near?m.doc:null,score_new:m.a==null?null:m.a,score_old:m.b==null?null:m.b,info:Object.assign({pages:m.pages||[],gone:m.gone||[],lesson:m.lesson||null},info||{}),state:done?"done":"todo"}).then(ck)}
+function share(les,fac){var o=les.only_for;if(!o||(fac&&o.indexOf(fac)>-1))return Promise.resolve();var v=fac?o.concat([fac]):null;return cl().from("lessons").update({only_for:v}).eq("id",les.id).then(ck).then(function(){les.only_for=v})}
+function send(it,fac,m,les,rep){var path="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".pdf";
+ return store9.put(path,it.f,{contentType:"application/pdf"}).then(ck).then(function(){return cl().from("documents").insert({code:code(place2(m),it.title,fac),title:it.title,file_path:path,page_count:it.n,module_id:m.id,lesson_id:les.id,unit_id:null,faculty:fac,school_year:FU9.sy,replaces:rep||null}).select().single()})
+  .then(function(r){if(r.error){store9.del([path]);throw r.error}if(AS8.docs)AS8.docs.push(r.data);return r.data})}
+function act(g,it,fac,S){var m=it.m,older=m.older&&m.older_year<FU9.sy?m.older:null,t=it.title,who=fac||"all faculties",as=m.title&&fuKey9(m.title)!==fuKey9(t)?" (it is \u201c"+m.title+"\u201d)":"";
+ if(joins(m)&&m.verdict==="same"){
+  if(m.mine){S.had++;var d=(AS8.docs||[]).filter(function(x){return x.id===m.mine})[0];
+   if(d&&d.faculty===fac&&String(d.school_year||"")<FU9.sy)return cl().from("documents").update({school_year:FU9.sy}).eq("id",d.id).then(ck).then(function(){d.school_year=FU9.sy;fuSay9("Nothing changed, now also for "+FU9.sy+": "+t+as)});
+   fuSay9("Already there: "+t+as);return Promise.resolve()}
+  return cl().rpc("doc_join",{p_master:m.doc,p_fac:fac,p_year:FU9.sy,p_code:code(place2(mOf(m.module)),t,fac),p_title:t,p_older:older}).then(ck).then(function(n){if(n.had){S.had++;fuSay9("Already there: "+t+as);return}
+   if(AS8.docs)AS8.docs.push(n);return carry(older?[older]:[],n,fac).then(function(c){return older?retire(older).then(function(){return c}):c}).then(function(c){return note(it,fac,n.id,"same",{marks:(n.marks||0)+c.ok,lost:c.lost},!c.lost.length)}).then(function(){S.same++;fuSay9("Same PDF, no new lesson, now also for "+who+": "+t+as)})})}
+ if(joins(m)){var les=lOf(m.lesson),mod=mOf(les.module_id);fuSay9("Uploading: "+t);
+  return send(it,fac,mod,les,older).then(function(doc){return carry([m.doc,m.older],doc,fac).then(function(c){return (older?retire(older):Promise.resolve()).then(function(){return share(les,fac)}).then(function(){return note(it,fac,doc.id,m.verdict,{marks:c.ok,lost:c.lost})}).then(function(){S.changed++;
+   fuSay9("Same lesson, "+(m.verdict==="part"?"only a part of it":m.pages.length===1?"1 page is different":m.pages.length+" pages are different")+": "+t+as+(c.ok||c.lost.length?". Highlights moved: "+c.ok+" of "+(c.ok+c.lost.length):""));fuRead9(doc,t)})})})}
+ var made=false;fuSay9("Uploading: "+t);
+ return fuLock9(function(){var gk=g.key+"|"+(g.module?g.module.id:"");if(!FUQ9.mods[gk])FUQ9.mods[gk]=Promise.resolve(g.module||ensM(g.year,g.unit,g.mod)).catch(function(e){delete FUQ9.mods[gk];throw e});
+   return FUQ9.mods[gk].then(function(mm){var k=fuKey9(t),old=it.les||DB.lessons.filter(function(l){return l.module_id===mm.id&&fuKey9(l.title)===k})[0];
+    return Promise.resolve(old||dbIns("lessons",{module_id:mm.id,title:t,content:{},position:nextPos(sibs("lessons",{module_id:mm.id})),status:"published",article_status:"published",only_for:fac?[fac]:null}).then(function(l){made=true;return l})).then(function(l){it.les=l;return[mm,l]})})})
+  .then(function(x){return send(it,fac,x[0],x[1]).then(function(doc){return share(x[1],fac).then(function(){return note(it,fac,doc.id,m.verdict==="new"&&!made?"same_title":m.verdict,{lesson:x[1].id,like:m.lesson||null})}).then(function(){S.fresh++;fuSay9((made?"New lesson":"Another course on the same lesson")+(fac?" for "+fac:"")+": "+t);fuRead9(doc,t)})})})}
+fuOne9=function(g,it,fac,tally){var S=FU9.sum;return look(it,fac,g.year.id).then(function(){place(g);if(!joins(it.m)&&!g.ok)throw new Error("choose its unit, then retry");return act(g,it,fac,S)}).then(function(){tally.ok++},function(e){if(!FU9.bad.some(function(j){return j.it.f===it.f}))FU9.bad.push({g:g,it:it,fac:fac,why:fuWhy9(e)});throw e})};
+function pool(L,n,fn){var i=0;function one(){if(i>=L.length)return Promise.resolve();return Promise.resolve(fn(L[i++])).then(one)}var a=[];while(n--)a.push(one());return Promise.all(a)}
+function wait(){if(!cl()||!DB.role)return;cl().from("doc_intake").select("id",{count:"exact",head:true}).eq("state","todo").then(function(r){var v=(r&&r.count)||0;if(v!==FU9.wait){FU9.wait=v;renderAdmin()}},function(){})}
+fuRun9=function(){if(FU9.busy||!cl())return;if(!FU9.yr)return toast("Choose the year","flag","#ffd166");var plan=fuPlan9();if(!plan.length)return toast("Choose a folder","flag","#ffd166");
+ var fac=FU9.fac||null,jobs=[],done=0,seen={},tally={ok:0,had:0,bad:0},S=FU9.sum={same:0,changed:0,fresh:0,had:0};
+ plan.forEach(function(g){g.items.forEach(function(it){jobs.push({g:g,it:it})})});FU9.busy=true;FU9.ask=false;FU9.bad=[];FU9.unread=[];FUQ9.mods={};FU9.log=[];fuSay9("Comparing "+jobs.length+(jobs.length===1?" PDF":" PDFs")+" with everything in BAMS. Keep this page open.");
+ new Promise(function(res){loadDocs8(function(){res()})}).then(function(){return pool(jobs,3,function(j){return look(j.it,fac,j.g.year.id).catch(function(e){j.no=1;FU9.bad.push({g:j.g,it:j.it,fac:fac,why:fuWhy9(e)})}).then(function(){done++;if(done%5===0&&done<jobs.length)fuSay9("Compared "+done+" of "+jobs.length)})})})
+ .then(function(){plan.forEach(place);
+  if(plan.some(function(g){return !g.ok&&g.items.some(function(it){return it.m&&!joins(it.m)})})){FU9.ask=true;FU9.busy=false;FU9.sum=null;fuSay9("One thing is missing: tap the unit of the folder above, then press the button again. The comparison is kept.");return}
+  var go=jobs.filter(function(j){if(j.no)return false;if(seen[j.it.sha]){fuSay9("Twice in this folder, used once: "+j.it.title);return false}seen[j.it.sha]=1;return true});
+  return pool(go,3,function(j){return fuOne9(j.g,j.it,fac,tally).catch(function(e){tally.bad++;fuSay9("Failed: "+j.it.title+" - "+fuWhy9(e))})}).then(function(){FU9.busy=false;FU9.files=[];fuSay9("Done."+(FUQ9.left?" Still reading the text of "+FUQ9.left+" - leave the page open.":""));wait();loadDocs8()})})
+ .catch(function(e){FU9.busy=false;fuSay9("Stopped: "+fuWhy9(e)+". Press the button again.")})};
+window.fuSy9=function(i){FU9.sy=YR[i];renderAdmin()};
+var c0=folderCard9;folderCard9=function(){if(FU9.wait===null){FU9.wait=0;wait()}var o=c0(),S=FU9.sum,n=FU9.files.length,P=function(a,b){return a===1?"1 "+b:a+" "+b+"s"};
+ o=o.replace(/<p class="sub">The folder name is the[\s\S]*?<\/p>/,'<p class="sub">Choose the faculty and its folder of PDFs (one folder per module). BAMS reads every PDF, sees which lessons it already has, and does the rest alone.</p>').replace("<label>State</label>","<label>Faculty</label>").replace(">All states<",">All faculties<")
+  .replace("<label>Folder</label>",'<label>School year</label><div style="display:flex;flex-wrap:wrap">'+YR.map(function(y,i){return fuChip9(FU9.sy===y,y,"fuSy9("+i+")")}).join("")+'</div><label>Folder</label>');
+ if(n)o=o.replace("btn pri sm\" style=\"opacity:.5\" onclick=\"fuRun9()","btn pri sm\" onclick=\"fuRun9()").replace(">Upload "+n+" PDFs<",">Compare and upload "+P(n,"PDF")+"<");
+ if(n&&!FU9.ask)o=o.replace(/<span class="sub">Which unit\?<\/span>/g,'<span class="sub">Which unit? You can leave this, BAMS looks for it.</span>').replace(/<span class="pill8">new module<\/span> /g,"").replace(/<span class="sub">(\d+) lesson(s?)<\/span>/g,'<span class="sub">$1 PDF$2</span>');
+ var b="";if(S&&!FU9.busy&&!n)b+='<div style="margin-top:12px"><p style="margin:0"><b>'+P(S.same,"PDF")+'</b> you already had, label added</p><p style="margin:4px 0 0"><b>'+P(S.changed,"PDF")+'</b> with changes, on the same lesson</p><p style="margin:4px 0 0"><b>'+P(S.fresh,"new course")+'</b></p>'+(S.had?'<p style="margin:4px 0 0"><b>'+S.had+'</b> already there for this faculty</p>':'')+'</div>';
+ if(FU9.wait)b+='<p class="sub" style="margin-top:12px"><b>'+P(FU9.wait,"PDF")+' waiting for Claude.</b> Tell him \u201cdo the PDF list\u201d. You have nothing to check here.</p>';
+ var i=o.lastIndexOf("</div>");return o.slice(0,i)+b+o.slice(i)};
+
+/* a course that only some faculties have is not shown to the others */
+var all=null,shown=null,b7=build7;build7=function(){if(DB.lessons!==shown)all=DB.lessons;if(DB.role)DB.lessons=all;else{var f=fac9();DB.lessons=f?all.filter(function(l){return !l.only_for||l.only_for.indexOf(f)>-1}):all}shown=DB.lessons;return b7.apply(this,arguments)};
+/* a highlight of another faculty's PDF comes back without its PDF: leave it out */
+var a8=annLoad8;annLoad8=function(q){return a8(q).then(function(L){if(isAdm())return L;L=(L||[]).filter(function(a){return a.documents});S8.ann[q]=L;return L})};
+})();
+
 start();
 </script>
 </body>
