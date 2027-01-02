@@ -872,3 +872,11 @@ var a8=annLoad8;annLoad8=function(q){if(isAdm())return a8(q);if(S8.ann[q])return
 var h8=chip8;chip8=function(a){var o=h8(a);return a.old?o.replace(/<\/span>$/," \u00b7 "+h(a.old)+" course</span>"):o};
 var l8=srcLabel8;srcLabel8=function(a){return l8(a)+(a.old?" \u00b7 from the "+a.old+" course":"")};
 })();
+
+/* ---------- which exam a question comes from, next to "Question 3 of 20" and the timer ----------
+   exam_source is "UEI 2, 07/12/2025". A question asked in several exams has them all, separated by ";". The school year starts in August. */
+(function(){var st=document.createElement("style");st.textContent=".xyr9{display:inline-block;margin-left:10px;padding:3px 11px;border-radius:12px;border:var(--hair) solid var(--line2);background:var(--white);color:inherit;font-size:13px;font-weight:600;white-space:nowrap;vertical-align:middle}@media(max-width:560px){.mt .c:has(.xyr9){flex:1 0 100%;margin-bottom:6px}.xyr9{padding:2px 9px;font-size:12px}}";document.head.appendChild(st);
+function parts(src){return String(src||"").split(";").map(function(x){x=x.trim();var d=x.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/),s=x.match(/(20\d\d)-(20\d\d)/),y=s?+s[1]:d?(+d[2]>=8?+d[3]:+d[3]-1):0,a=x.split(",")[0].replace(/rattrapage|remplacement/i,"").replace(/\s*20\d\d.*$/,"").trim();return{y:y,a:a,r:/rattrapage|remplacement/i.test(x)}}).filter(function(p){return p.y}).sort(function(a,b){return b.y-a.y})}
+window.exYear9=function(src){var P=parts(src);if(!P.length)return"";var ys=[];P.forEach(function(p){var t=p.y+"-"+(p.y+1)+(p.r?" (resit)":"");if(ys.indexOf(t)<0)ys.push(t)});return"Exam "+ys.slice(0,2).join(", ")+(ys.length>2?" +"+(ys.length-2):"")+(P[0].a?" \u00b7 "+P[0].a:"")};
+var r0=renderMid;renderMid=function(){var r=r0.apply(this,arguments);try{var c=S.v==="block"&&cur(),box=$("mid")&&$("mid").querySelector(".mt .c"),q=c&&row9(c.d),t=q&&exYear9(q.exam_source);if(box&&t&&!box.querySelector(".xyr9")){var e=document.createElement("span");e.className="xyr9";e.textContent=t;e.title=q.exam_source;box.appendChild(e)}}catch(e){console.error(e)}return r};
+})();
