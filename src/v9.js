@@ -792,13 +792,25 @@ function place(g){if(g.module)return;var v={},n=0,top=null;g.items.forEach(funct
  var m=mOf(top);if(!m)return;g.module=m;g.unit=m.unit_id?uOf(m.unit_id):null;g.ok=true}
 function code(a,title,fac){var c=bulkSlug9(a+"-"+title+(fac?"-"+fac:""))+"-"+FU9.sy.slice(2,4)+FU9.sy.slice(7,9),b=c,i=1;while((AS8.docs||[]).some(function(d){return d.code===c}))c=b+"-"+(++i);return c}
 function place2(m){var u=m.unit_id?uOf(m.unit_id):null,y=yOf(m.year_id);return (u?u.name:y?y.name:"")+"-"+m.name}
+/* The sentence was reworded. Accepted alone only when nothing but small words changed ("the", "is"): "increases" and "decreases",
+   another number or a "not" change the meaning, so those go to Claude with the nearest sentence. */
+var SMALL={};"a an the is are it its this that these those of and which therefore thus also so then le la les l des du de d et est sont ce cette ces qui que donc aussi".split(" ").forEach(function(w){SMALL[w]=1});
+function ws(t){var o=[],r=/[\p{L}\p{N}\p{M}]+/gu,m;while((m=r.exec(t)))o.push({w:nz8(m[0]),a:m.index,b:m.index+m[0].length});return o.filter(function(x){return x.w})}
+function alike(pdf,text){var q=ws(text).map(function(x){return x.w}),K=q.filter(function(w){return !SMALL[w]}),best=null,p=1;if(K.length<4)return Promise.resolve(null);
+ function nx(){if(p>pdf.numPages)return best;var c=p++;return pageText8(pdf,c).then(function(t){t=String(t||"");var W=ws(t),k=W.filter(function(x){return !SMALL[x.w]}),i,j;
+   for(i=0;i+1<=k.length;i++){var hit=0,n=Math.min(K.length,k.length-i);for(j=0;j<n;j++)if(k[i+j].w===K[j])hit++;var sc=hit/K.length;
+    if(sc<1){var S={};for(j=0;j<n;j++)S[k[i+j].w]=1;sc=Math.max(sc,.95*K.filter(function(w){return S[w]}).length/K.length)}
+    if(sc>=.6&&(!best||sc>best.sc)){var a=k[i].a,b=k[i+n-1].b;if(b-a<text.length*1.8)best={sc:sc,sure:sc===1,page:c,text:t.slice(a,b).replace(/\s+/g," ")}}}
+   return best&&best.sure?best:nx()})}
+ return Promise.resolve(nx())}
 /* highlights of the other PDFs of this lesson, found again in the new file. Another faculty's exam questions stay with that faculty. */
-function carry(ids,doc,fac){ids=ids.filter(function(x,i){return x&&x!==doc.id&&ids.indexOf(x)===i});var R={ok:0,lost:[]};if(!ids.length)return Promise.resolve(R);
+function carry(ids,doc,fac){ids=ids.filter(function(x,i){return x&&x!==doc.id&&ids.indexOf(x)===i});var R={ok:0,lost:[],near:{}};if(!ids.length)return Promise.resolve(R);
  return Promise.all([cl().from("annotations").select("*,questions(faculty)").in("document_id",ids).eq("status","ok").then(ck),cl().from("annotations").select("question_id,anchor,source_text").eq("document_id",doc.id).then(ck)]).then(function(z){
-  var seen={},key=function(a){return a.question_id+"|"+a.anchor+"|"+a.source_text},rows=[],i=0;z[1].forEach(function(a){seen[key(a)]=1});
-  var L=z[0].filter(function(a){var q=(a.questions||{}).faculty;if((q&&fac&&q!==fac)||seen[key(a)])return false;seen[key(a)]=1;return true});if(!L.length)return R;
-  return pdfOf8(doc).then(function(pdf){function nx(){if(i>=L.length)return;var a=L[i++];return locateAny8(pdf,a.page,a.source_text).catch(function(){return{ok:false}}).then(function(x){
-     if(x.ok)rows.push({question_id:a.question_id,document_id:doc.id,page:x.moved?x.page:a.page,source_text:a.source_text,anchor:a.anchor,lesson_ref:a.lesson_ref,position:a.position,status:"ok",rects:x.rects});else R.lost.push(a.id);return nx()})}
+  var seen={},key=function(a){return a.question_id+"|"+a.anchor+"|"+a.source_text},rows=[],i=0;var has={};z[1].forEach(function(a){has[a.question_id+"|"+a.anchor]=1});
+  var L=z[0].filter(function(a){var q=(a.questions||{}).faculty;if((q&&fac&&q!==fac)||has[a.question_id+"|"+a.anchor]||seen[key(a)])return false;seen[key(a)]=1;return true});if(!L.length)return R;
+  return pdfOf8(doc).then(function(pdf){function nx(){if(i>=L.length)return;var a=L[i++];return locateAny8(pdf,a.page,a.source_text).catch(function(){return{ok:false}}).then(function(x){if(x.ok)return x;
+     return alike(pdf,a.source_text).then(function(y){if(!y)return x;if(!y.sure){R.near[a.id]={page:y.page,text:y.text};return x}return locate8(pdf,y.page,y.text).then(function(z){if(z.ok){z.moved=true;z.page=y.page;z.text=y.text}else R.near[a.id]={page:y.page,text:y.text};return z})}).catch(function(){return x})}).then(function(x){
+     if(x.ok)rows.push({question_id:a.question_id,document_id:doc.id,page:x.moved?x.page:a.page,source_text:x.text||a.source_text,anchor:a.anchor,lesson_ref:a.lesson_ref,position:a.position,status:"ok",rects:x.rects});else R.lost.push(a.id);return nx()})}
    return Promise.resolve(nx()).then(function(){return rows.length?cl().from("annotations").insert(rows).then(ck):0}).then(function(){R.ok=rows.length;S8.ann={};return R})})})}
 function retire(id){return cl().from("documents").update({archived:true}).eq("id",id).then(ck).then(function(){var d=(AS8.docs||[]).filter(function(x){return x.id===id})[0];if(d)d.archived=true})}
 function note(it,fac,docId,v,info,done){var m=it.m||{},near=Math.max(m.a||0,m.b||0)>=.25;
@@ -813,9 +825,9 @@ function act(g,it,fac,S){var m=it.m,older=m.older&&m.older_year<FU9.sy?m.older:n
    if(d&&d.faculty===fac&&String(d.school_year||"")<FU9.sy)return cl().from("documents").update({school_year:FU9.sy}).eq("id",d.id).then(ck).then(function(){d.school_year=FU9.sy;fuSay9("Nothing changed, now also for "+FU9.sy+": "+t+as)});
    fuSay9("Already there: "+t+as);return Promise.resolve()}
   return cl().rpc("doc_join",{p_master:m.doc,p_fac:fac,p_year:FU9.sy,p_code:code(place2(mOf(m.module)),t,fac),p_title:t,p_older:older}).then(ck).then(function(n){if(n.had){S.had++;fuSay9("Already there: "+t+as);return}
-   if(AS8.docs)AS8.docs.push(n);return carry(older?[older]:[],n,fac).then(function(c){return older?retire(older).then(function(){return c}):c}).then(function(c){return note(it,fac,n.id,"same",{marks:(n.marks||0)+c.ok,lost:c.lost},!c.lost.length)}).then(function(){S.same++;fuSay9("Same PDF, no new lesson, now also for "+who+": "+t+as)})})}
+   if(AS8.docs)AS8.docs.push(n);return carry(older?[older]:[],n,fac).then(function(c){return older?retire(older).then(function(){return c}):c}).then(function(c){return note(it,fac,n.id,"same",{marks:(n.marks||0)+c.ok,lost:c.lost,near:c.near},!c.lost.length)}).then(function(){S.same++;fuSay9("Same PDF, no new lesson, now also for "+who+": "+t+as)})})}
  if(joins(m)){var les=lOf(m.lesson),mod=mOf(les.module_id);fuSay9("Uploading: "+t);
-  return send(it,fac,mod,les,older).then(function(doc){return carry([m.doc,m.older],doc,fac).then(function(c){return (older?retire(older):Promise.resolve()).then(function(){return share(les,fac)}).then(function(){return note(it,fac,doc.id,m.verdict,{marks:c.ok,lost:c.lost})}).then(function(){S.changed++;
+  return send(it,fac,mod,les,older).then(function(doc){return carry([m.doc,m.older],doc,fac).then(function(c){return (older?retire(older):Promise.resolve()).then(function(){return share(les,fac)}).then(function(){return note(it,fac,doc.id,m.verdict,{marks:c.ok,lost:c.lost,near:c.near})}).then(function(){S.changed++;
    fuSay9("Same lesson, "+(m.verdict==="part"?"only a part of it":m.pages.length===1?"1 page is different":m.pages.length+" pages are different")+": "+t+as+(c.ok||c.lost.length?". Highlights moved: "+c.ok+" of "+(c.ok+c.lost.length):""));fuRead9(doc,t)})})})}
  var made=false;fuSay9("Uploading: "+t);
  return fuLock9(function(){var gk=g.key+"|"+(g.module?g.module.id:"");if(!FUQ9.mods[gk])FUQ9.mods[gk]=Promise.resolve(g.module||ensM(g.year,g.unit,g.mod)).catch(function(e){delete FUQ9.mods[gk];throw e});
@@ -823,6 +835,11 @@ function act(g,it,fac,S){var m=it.m,older=m.older&&m.older_year<FU9.sy?m.older:n
     return Promise.resolve(old||dbIns("lessons",{module_id:mm.id,title:t,content:{},position:nextPos(sibs("lessons",{module_id:mm.id})),status:"published",article_status:"published",only_for:fac?[fac]:null}).then(function(l){made=true;return l})).then(function(l){it.les=l;return[mm,l]})})})
   .then(function(x){return send(it,fac,x[0],x[1]).then(function(doc){return share(x[1],fac).then(function(){return note(it,fac,doc.id,m.verdict==="new"&&!made?"same_title":m.verdict,{lesson:x[1].id,like:m.lesson||null})}).then(function(){S.fresh++;fuSay9((made?"New lesson":"Another course on the same lesson")+(fac?" for "+fac:"")+": "+t);fuRead9(doc,t)})})})}
 fuOne9=function(g,it,fac,tally){var S=FU9.sum;return look(it,fac,g.year.id).then(function(){place(g);if(!joins(it.m)&&!g.ok)throw new Error("choose its unit, then retry");return act(g,it,fac,S)}).then(function(){tally.ok++},function(e){if(!FU9.bad.some(function(j){return j.it.f===it.f}))FU9.bad.push({g:g,it:it,fac:fac,why:fuWhy9(e)});throw e})};
+/* a highlight made on one faculty's PDF is looked for in the other faculties' PDFs of the same lesson. Runs after each folder; Claude runs it after he adds an old exam. */
+window.fillHl9=function(){return cl().from("documents").select("*").eq("archived",false).then(ck).then(function(D){var by={},jobs=[],R={docs:0,ok:0,lost:0};
+  D.forEach(function(d){if(d.lesson_id)(by[d.lesson_id]=by[d.lesson_id]||[]).push(d)});
+  Object.keys(by).forEach(function(k){by[k].forEach(function(d){if(d.same_as)return;var o=by[k].filter(function(x){return x.id!==d.id&&x.faculty!==d.faculty&&x.same_as!==d.id}).map(function(x){return x.id});if(o.length)jobs.push([o,d])})});
+  return pool(jobs,2,function(j){return carry(j[0],j[1],j[1].faculty).then(function(c){R.docs++;R.ok+=c.ok;R.lost+=c.lost.length},function(){})}).then(function(){return R})})};
 function pool(L,n,fn){var i=0;function one(){if(i>=L.length)return Promise.resolve();return Promise.resolve(fn(L[i++])).then(one)}var a=[];while(n--)a.push(one());return Promise.all(a)}
 function wait(){if(!cl()||!DB.role)return;cl().from("doc_intake").select("id",{count:"exact",head:true}).eq("state","todo").then(function(r){var v=(r&&r.count)||0;if(v!==FU9.wait){FU9.wait=v;renderAdmin()}},function(){})}
 fuRun9=function(){if(FU9.busy||!cl())return;if(!FU9.yr)return toast("Choose the year","flag","#ffd166");var plan=fuPlan9();if(!plan.length)return toast("Choose a folder","flag","#ffd166");
@@ -832,7 +849,7 @@ fuRun9=function(){if(FU9.busy||!cl())return;if(!FU9.yr)return toast("Choose the 
  .then(function(){plan.forEach(place);
   if(plan.some(function(g){return !g.ok&&g.items.some(function(it){return it.m&&!joins(it.m)})})){FU9.ask=true;FU9.busy=false;FU9.sum=null;fuSay9("One thing is missing: tap the unit of the folder above, then press the button again. The comparison is kept.");return}
   var go=jobs.filter(function(j){if(j.no)return false;if(seen[j.it.sha]){fuSay9("Twice in this folder, used once: "+j.it.title);return false}seen[j.it.sha]=1;return true});
-  return pool(go,3,function(j){return fuOne9(j.g,j.it,fac,tally).catch(function(e){tally.bad++;fuSay9("Failed: "+j.it.title+" - "+fuWhy9(e))})}).then(function(){FU9.busy=false;FU9.files=[];fuSay9("Done."+(FUQ9.left?" Still reading the text of "+FUQ9.left+" - leave the page open.":""));wait();loadDocs8()})})
+  return pool(go,3,function(j){return fuOne9(j.g,j.it,fac,tally).catch(function(e){tally.bad++;fuSay9("Failed: "+j.it.title+" - "+fuWhy9(e))})}).then(function(){fillHl9().catch(function(){});FU9.busy=false;FU9.files=[];fuSay9("Done."+(FUQ9.left?" Still reading the text of "+FUQ9.left+" - leave the page open.":""));wait();loadDocs8()})})
  .catch(function(e){FU9.busy=false;fuSay9("Stopped: "+fuWhy9(e)+". Press the button again.")})};
 window.fuSy9=function(i){FU9.sy=YR[i];renderAdmin()};
 var c0=folderCard9;folderCard9=function(){if(FU9.wait===null){FU9.wait=0;wait()}var o=c0(),S=FU9.sum,n=FU9.files.length,P=function(a,b){return a===1?"1 "+b:a+" "+b+"s"};
@@ -846,6 +863,12 @@ var c0=folderCard9;folderCard9=function(){if(FU9.wait===null){FU9.wait=0;wait()}
 
 /* a course that only some faculties have is not shown to the others */
 var all=null,shown=null,b7=build7;build7=function(){if(DB.lessons!==shown)all=DB.lessons;if(DB.role)DB.lessons=all;else{var f=fac9();DB.lessons=f?all.filter(function(l){return !l.only_for||l.only_for.indexOf(f)>-1}):all}shown=DB.lessons;return b7.apply(this,arguments)};
-/* a highlight of another faculty's PDF comes back without its PDF: leave it out */
-var a8=annLoad8;annLoad8=function(q){return a8(q).then(function(L){if(isAdm())return L;L=(L||[]).filter(function(a){return a.documents});S8.ann[q]=L;return L})};
+/* students: this year's PDF first. If a sentence is no longer in it, the page of the older course is shown, with its school year. */
+var a8=annLoad8;annLoad8=function(q){if(isAdm())return a8(q);if(S8.ann[q])return Promise.resolve(S8.ann[q]);
+ return cl().from("annotations").select("*,documents(id,code,title,file_path,page_count,faculty,archived,school_year)").eq("question_id",q).order("position").order("created_at").then(function(r){if(r.error)return[];
+  var L=(r.data||[]).filter(function(a){var d=a.documents;return d&&(!d.faculty||d.faculty===fac9())}),now={},last={},k=function(a){return a.anchor||"correct"};
+  L.forEach(function(a){if(!a.documents.archived)now[k(a)]=1;else if(!last[k(a)]||String(a.documents.school_year)>last[k(a)])last[k(a)]=String(a.documents.school_year)});
+  return S8.ann[q]=L.filter(function(a){if(!a.documents.archived)return true;if(now[k(a)]||String(a.documents.school_year)!==last[k(a)])return false;a.old=a.documents.school_year;return true})},function(){return[]})};
+var h8=chip8;chip8=function(a){var o=h8(a);return a.old?o.replace(/<\/span>$/," \u00b7 "+h(a.old)+" course</span>"):o};
+var l8=srcLabel8;srcLabel8=function(a){return l8(a)+(a.old?" \u00b7 from the "+a.old+" course":"")};
 })();
