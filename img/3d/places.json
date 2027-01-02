@@ -55,7 +55,7 @@
 [
 "3d-aw-canal",
 "b32",
-"The inguinal canal and its two rings. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+"The inguinal canal, opened layer by layer on the left side. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
 ],
 [
 "3d-aw-back",
@@ -83,6 +83,11 @@
 "3d-co-signs",
 "b18",
 "The bands, the haustra and the omental appendages. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-wall",
+"b18",
+"The wall of the colon, opened layer by layer. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
 ],
 [
 "3d-co-caecum",
@@ -315,6 +320,11 @@
 "What holds the liver. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
 ],
 [
+"3d-lv-bare",
+"b16",
+"The liver from behind and above: the bare area between the two layers of the coronary ligament. Seen from behind and above. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
 "3d-lv-portal",
 "@lv-portal",
 "The portal vein and the hepatic artery. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
@@ -349,7 +359,7 @@
 [
 "3d-pe-fasciae",
 "b27",
-"The fasciae and the ligaments of the liver. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+"The fasciae and the ligaments of the liver. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
 ],
 [
 "3d-pe-omenta",
@@ -379,7 +389,7 @@
 [
 "3d-pe-bursa",
 "b64",
-"The omental bursa and its two doors. Seen from the front and the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+"Behind the stomach: the back wall of the omental bursa, and its two doors. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
 ]
 ],
 "salivary glands": [
@@ -498,6 +508,18 @@
 "3d-ip-rectum-full",
 "b100",
 "The rectum is full. The stretch receptors feel it, the canal tastes what comes. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"intestinal digestion and absorption": [
+[
+"3d-ia-wall",
+"b4",
+"The wall of the small intestine, cut: villi above, muscles below"
+],
+[
+"3d-ia-villus",
+"b50",
+"Inside the villi: sugars go to the capillaries, chylomicrons go to the lacteal"
 ]
 ]
 }
