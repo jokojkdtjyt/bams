@@ -521,5 +521,17 @@
 "b50",
 "Inside the villi: sugars go to the capillaries, chylomicrons go to the lacteal"
 ]
+],
+"gastric physiology": [
+[
+"3d-gp-wall",
+"b10",
+"The wall of the body of the stomach, cut: the fundic glands open at the bottom of the pits"
+],
+[
+"3d-gp-cells",
+"b11",
+"Inside a fundic gland: parietal cells make the acid, chief cells make pepsinogen"
+]
 ]
 }
