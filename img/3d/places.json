@@ -1,0 +1,503 @@
+{
+"anatomy of the oesophagus": [
+[
+"3d-oe-parts",
+"b7",
+"The parts of the oesophagus. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-narrow",
+"b8",
+"The four narrow places and what makes them. Seen from the front and the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-neck",
+"b13",
+"The oesophagus in the neck, behind the trachea. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-above",
+"@oe-above",
+"Above the arches. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-between",
+"b18",
+"Between the arches. Seen from behind and the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-below",
+"@oe-below",
+"Below the arches. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-hiatus",
+"b27",
+"The passage through the diaphragm, and the abdominal part. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oe-vessels",
+"b29",
+"Its vessels. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"abdominal wall": [
+[
+"3d-aw-edges",
+"b4",
+"The bones you can touch around the abdomen. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-aw-rectus",
+"b19",
+"The rectus, the pyramidalis and the linea alba. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-aw-canal",
+"b32",
+"The inguinal canal and its two rings. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-aw-back",
+"b36",
+"The muscles behind, and the psoas. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-aw-arteries",
+"b40",
+"The arteries of the wall. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-aw-nerves",
+"b42",
+"The nerves of the wall. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"anatomy of the colon": [
+[
+"3d-co-parts",
+"@co-parts",
+"The parts of the colon. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-signs",
+"b18",
+"The bands, the haustra and the omental appendages. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-caecum",
+"b21",
+"The end of the caecum, with the valve, the appendix and its meso. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-appendix",
+"b26",
+"The appendix, the positions it can take, and the two skin points. Here McBurney's point is placed as in the atlases, where the lateral third meets the middle third. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-fixed",
+"b44",
+"What holds the colon. The greater omentum is taken away. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-relations",
+"b48",
+"The colon and its neighbours. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-arteries",
+"@co-arteries",
+"The arteries of the colon and their arcades. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-veins",
+"b66",
+"The veins of the colon, all to the portal vein. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-co-lymph",
+"b69",
+"The five groups of nodes and the nerves. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"anatomy of the pharynx": [
+[
+"3d-ph-position",
+"b4",
+"The three floors in front of the spine. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-naso",
+"b14",
+"The nasopharynx. Seen from the patient's right and behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-oro",
+"b19",
+"The oropharynx. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-laryngo",
+"b22",
+"The laryngopharynx. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-muscles",
+"@ph-muscles",
+"The constrictors and the elevators. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-neighbours",
+"@ph-neighbours",
+"The neighbours of the pharynx. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-vessels",
+"b39",
+"The vessels of the pharynx. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ph-nerves",
+"b45",
+"The nerves. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"anatomy of the rectum and anal canal": [
+[
+"3d-ra-limits",
+"b3",
+"The rectum between the sigmoid colon and the anal canal. Seen from the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-wall",
+"b11",
+"The layers of the wall. Seen from the front and the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-folds",
+"b15",
+"The rectum opened, with its transverse folds. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-peritoneum",
+"b18",
+"The peritoneum leaves the rectum and makes the pouch. Seen from the patient's right and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-men",
+"b23",
+"In front, in men. Seen from the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-women",
+"@ra-women",
+"In front, in women. Seen from the patient's right and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-behind",
+"b28",
+"What is behind and at the sides. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-canal",
+"@ra-canal",
+"Half of the anal canal, opened. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-sphincters",
+"@ra-sphincters",
+"The two sphincters and the sling of the puborectalis. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-arteries",
+"b46",
+"The arteries of the rectum and the anal canal. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-veins",
+"b48",
+"The veins, and the net where two systems meet. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ra-nerves",
+"b51",
+"The nodes and the nerves. Seen from the front and the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"anatomy of the stomach": [
+[
+"3d-st-position",
+"b4",
+"The stomach under the left ribs. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-parts",
+"@st-parts",
+"The parts of the stomach. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-wall",
+"b16",
+"The layers of the wall, in steps. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-ligaments",
+"b19",
+"What holds the stomach. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-front",
+"b21",
+"What is in front of the stomach. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-behind",
+"@st-behind",
+"What is behind the stomach. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-arteries",
+"@st-arteries",
+"The arteries of the stomach. The stomach is drawn like glass. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-st-nerves",
+"b50",
+"The veins, the nodes and the nerves. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"duodeno-pancreatic block and spleen": [
+[
+"3d-dp-block",
+"@dp-block",
+"The duodenum, the pancreas and the spleen, without the stomach. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-dp-duodenum",
+"b7",
+"The four parts of the duodenum. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-dp-pancreas",
+"@dp-pancreas",
+"The parts of the pancreas. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-dp-ducts",
+"b21",
+"The ducts and the two papillae. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-dp-vessels",
+"@dp-arteries",
+"The arteries and veins of the block. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-dp-spleen",
+"@dp-spleen",
+"The spleen and its neighbours. The stomach is drawn like glass. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"liver and bile ducts": [
+[
+"3d-lv-position",
+"b4",
+"The liver under the diaphragm. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-lv-under",
+"b12",
+"The visceral surface. Seen from below. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-lv-ligaments",
+"b16",
+"What holds the liver. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-lv-portal",
+"@lv-portal",
+"The portal vein and the hepatic artery. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-lv-segments",
+"@lv-segments",
+"The segments. The first one hides behind. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-lv-bile",
+"@lv-bile",
+"The bile ducts. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"peritoneum and peritoneal cavity": [
+[
+"3d-pe-layers",
+"b4",
+"The parietal peritoneum in front. Some organs show through it. Seen from the front and the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-folds",
+"b20",
+"The folds and the small fossae behind the anterior wall. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-mesos",
+"b25",
+"The mesos. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-fasciae",
+"b27",
+"The fasciae and the ligaments of the liver. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-omenta",
+"b36",
+"The omenta. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-above",
+"b43",
+"Above the transverse mesocolon. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-below",
+"@pe-spaces",
+"Below the transverse mesocolon. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-men",
+"b54",
+"The pelvis of a man, cut on the midline. Seen from the front and the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-women",
+"b54",
+"The pelvis of a woman, cut on the midline. Seen from the patient's right and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-pe-bursa",
+"b64",
+"The omental bursa and its two doors. Seen from the front and the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"salivary glands": [
+[
+"3d-sg-glands",
+"b3",
+"The main glands and the minor ones. Seen from the patient's left and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-bed",
+"b8",
+"The parotid in its bed. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-parotid",
+"@sg-parotid",
+"The two lobes and Stensen's duct. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-inside",
+"b27",
+"What crosses the parotid. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-behind",
+"b30",
+"What is behind the parotid. Seen from behind. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-nerves",
+"b33",
+"The nerves of the glands. Seen from the front and the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-submandibular",
+"b36",
+"The submandibular gland and Wharton's duct. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-sg-sublingual",
+"b48",
+"The sublingual gland and its ducts. Seen from the patient's right. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"small intestine": [
+[
+"3d-si-parts",
+"b4",
+"The mesentery opened like a fan, with the bowel on its edge. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-si-root",
+"b20",
+"The root of the mesentery and what it crosses. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-si-relations",
+"b30",
+"The small intestine and its neighbours. The greater omentum is taken away. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-si-vessels",
+"b33",
+"The vessels inside the mesentery. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-si-lymph",
+"b40",
+"The nodes and the nerves of the mesentery. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"the oral cavity": [
+[
+"3d-oc-limits",
+"b4",
+"The walls of the mouth. Seen from the patient's left and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-vestibule",
+"b7",
+"The vestibule, outside the teeth. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-teeth",
+"b15",
+"The teeth with their roots. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-palate",
+"b18",
+"The palate and the tonsils. Seen from the patient's left and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-floor",
+"b24",
+"The muscles of the floor of the mouth. Seen from below and the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-tongue",
+"b31",
+"The tongue and its muscles. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-oc-nerves",
+"b37",
+"The nerves and vessels of the tongue. Seen from the patient's left. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+],
+"intestinal phase - small intestine and colon": [
+[
+"3d-ip-rectum",
+"@ip-rectum",
+"At rest, everything is closed. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+],
+[
+"3d-ip-rectum-full",
+"b100",
+"The rectum is full. The stretch receptors feel it, the canal tastes what comes. Seen from the front. Made from our 3D lesson (Z-Anatomy, CC BY-SA 4.0)."
+]
+]
+}
